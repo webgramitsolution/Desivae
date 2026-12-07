@@ -168,14 +168,14 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           onPointerLeave={() => { isInteractingRef.current = false; }}
           onFocusCapture={() => { isInteractingRef.current = true; }}
           onBlurCapture={() => { isInteractingRef.current = false; }}
-          className={`flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-6 ${hasOverflow ? "justify-start" : "justify-center"}`}
+          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-4 sm:scroll-px-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-3 lg:overflow-visible lg:px-6 xl:gap-5 ${hasOverflow ? "justify-start" : "justify-center"}`}
         >
           {categories.map((category, i) => (
             <CardLink
               key={category.id}
               to={category.slug ? `/products?category=${encodeURIComponent(category.slug)}` : "/products"}
               ariaLabel={category.name}
-              className="group relative block w-[100px] shrink-0 snap-start no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[144px]"
+              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%-8.25rem)/12)] xl:w-[calc((100%-13.75rem)/12)]`}
             >
               <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <div className="h-full w-full overflow-hidden rounded-full border-2 border-accent/30 bg-muted shadow-sm">
@@ -184,7 +184,7 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
                   alt={category.name}
                   loading={i < 2 ? "eager" : "lazy"}
                   decoding="async"
-                  sizes="(max-width: 639px) 100px, (max-width: 1023px) 118px, 144px"
+                  sizes="(max-width: 639px) 20vw, (max-width: 1023px) 118px, 9vw"
                   className="h-full w-full object-cover object-center"
                 />
                 </div>
