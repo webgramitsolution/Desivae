@@ -106,7 +106,7 @@ serve(async (req) => {
       secure: port === 465,
       user: maskValue(user),
       passSet: Boolean(pass),
-      passMasked: pass ? "â€¢".repeat(12) : null,
+      passMasked: pass ? "•".repeat(12) : null,
       hostSet: Boolean(host),
       userSet: Boolean(user),
       bridgeConfigured: Boolean(Deno.env.get("MAIL_BRIDGE_URL")),

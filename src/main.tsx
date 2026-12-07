@@ -11,7 +11,7 @@ type BeforeInstallPromptEvent = Event & {
 
 declare global {
   interface Window {
-    houskaseDeferredInstallPrompt?: BeforeInstallPromptEvent;
+    desivaeDeferredInstallPrompt?: BeforeInstallPromptEvent;
   }
 }
 
@@ -20,7 +20,7 @@ const PLACEHOLDER = "/placeholder.svg";
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-    window.houskaseDeferredInstallPrompt = event as BeforeInstallPromptEvent;
+    window.desivaeDeferredInstallPrompt = event as BeforeInstallPromptEvent;
     window.dispatchEvent(new Event("desivae-beforeinstallprompt"));
   });
 
@@ -69,14 +69,7 @@ if (typeof window !== "undefined") {
 
 // Register minimal service worker for PWA installability (production only).
 if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-  const host = window.location.hostname;
-  const isLovableEditorPreview =
-    host.startsWith("id-preview--") ||
-    host.startsWith("preview--") ||
-    host.endsWith(".lovableproject.com") ||
-    host.endsWith(".lovableproject-dev.com") ||
-    host.endsWith(".beta.lovable.dev");
-  if (import.meta.env.PROD && !isLovableEditorPreview) {
+  if (import.meta.env.PROD) {
     window.addEventListener("load", async () => {
       try {
         // Sanity-check SW file is reachable (catches 404/422/HTML fallbacks on custom domains)

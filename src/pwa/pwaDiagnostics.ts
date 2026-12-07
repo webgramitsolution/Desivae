@@ -53,7 +53,7 @@ export type PWADiagnostics = {
 declare global {
   interface Window {
     __pwaDiag?: PWADiagnostics;
-    houskaseDeferredInstallPrompt?: Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+    desivaeDeferredInstallPrompt?: Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
   }
 }
 
@@ -165,7 +165,7 @@ export async function runPWADiagnostics(): Promise<PWADiagnostics> {
     manifestErrors.push("No <link rel='manifest'> tag found");
   }
 
-  const beforeInstallPromptFired = !!window.houskaseDeferredInstallPrompt;
+  const beforeInstallPromptFired = !!window.desivaeDeferredInstallPrompt;
   if (!beforeInstallPromptFired) {
     if (platform === "ios-safari") notes.push("iOS Safari never fires beforeinstallprompt — manual instructions required.");
     else if (platform === "ios-other") notes.push("iOS non-Safari browser cannot install PWAs — must use Safari.");

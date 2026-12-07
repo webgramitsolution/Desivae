@@ -28,7 +28,7 @@ interface FrequentlyBoughtTogetherProps {
 const priceOf = (p: FbtProduct) => (p.guest_price > 0 ? p.guest_price : p.retail_price);
 
 /**
- * Dista/Amazon-style bundle: the current product + up to 2 others from the same category.
+ * Bundle: the current product + up to 2 others from the same category.
  * ponytail: "bought together" = newest products in the same category without sizes; switch to order history when there is enough of it.
  */
 export function FrequentlyBoughtTogether({ currentProduct, currentPrice, categoryId, onAddCurrent, onAdd }: FrequentlyBoughtTogetherProps) {

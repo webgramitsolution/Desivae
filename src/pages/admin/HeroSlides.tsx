@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { SignedImage } from "@/components/common/SignedImage";
 
-/** Dista-style hero: each slide is just artwork + a link. Text belongs in the image. */
+/** Hero slider: each slide is just artwork + a link. Text belongs in the image. */
 interface HeroSlide {
   id: string;
   title: string | null;

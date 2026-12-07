@@ -5,21 +5,21 @@ import { CheckCircle2, ExternalLink } from "lucide-react";
 const steps = [
   {
     title: "Publish the latest build",
-    detail: "Click Publish in Lovable. Sitemap regenerates automatically with today's lastmod on every build.",
+    detail: "Build and deploy the site. Sitemap regenerates automatically with today's lastmod on every build.",
   },
   {
     title: "Verify sitemap loads in a browser",
-    detail: "Open https://houskase.com/sitemap.xml â€” it should show XML (not 404, not HTML).",
-    link: "https://houskase.com/sitemap.xml",
+    detail: "Open https://desivae.com/sitemap.xml — it should show XML (not 404, not HTML).",
+    link: "https://desivae.com/sitemap.xml",
   },
   {
     title: "Verify robots.txt points to your domain sitemap",
-    detail: "Open https://houskase.com/robots.txt â€” bottom line must read: Sitemap: https://houskase.com/sitemap.xml",
-    link: "https://houskase.com/robots.txt",
+    detail: "Open https://desivae.com/robots.txt — bottom line must read: Sitemap: https://desivae.com/sitemap.xml",
+    link: "https://desivae.com/robots.txt",
   },
   {
     title: "Open Google Search Console",
-    detail: "Go to Search Console â†’ select the houskase.com property (Domain property recommended).",
+    detail: "Go to Search Console â†’ select the desivae.com property (Domain property recommended).",
     link: "https://search.google.com/search-console",
   },
   {
@@ -32,11 +32,11 @@ const steps = [
   },
   {
     title: "Force a fresh fetch (optional)",
-    detail: "URL Inspection â†’ paste https://houskase.com/sitemap.xml â†’ Test Live URL â†’ Request Indexing.",
+    detail: "URL Inspection â†’ paste https://desivae.com/sitemap.xml â†’ Test Live URL â†’ Request Indexing.",
   },
   {
     title: "Wait for re-crawl",
-    detail: "Google usually re-fetches sitemaps within 24â€“48 hours. 'Discovered URLs' count will populate after that.",
+    detail: "Google usually re-fetches sitemaps within 24–48 hours. 'Discovered URLs' count will populate after that.",
   },
 ];
 
@@ -44,9 +44,9 @@ export default function SEOChecklist() {
   return (
     <div className="container mx-auto max-w-3xl px-4 py-10">
       <Helmet>
-        <title>Sitemap Re-Submit Checklist â€” desivae</title>
+        <title>Sitemap Re-Submit Checklist — desivae</title>
         <meta name="description" content="Step-by-step checklist to re-submit the desivae sitemap in Google Search Console." />
-        <link rel="canonical" href="https://houskase.com/seo-checklist" />
+        <link rel="canonical" href="https://desivae.com/seo-checklist" />
         <meta name="robots" content="noindex" />
       </Helmet>
 
@@ -83,8 +83,8 @@ export default function SEOChecklist() {
         <div className="text-sm">
           <strong>Current config:</strong>
           <ul className="list-disc pl-5 mt-2 space-y-1">
-            <li>Canonical domain: <code>https://houskase.com</code></li>
-            <li>Sitemap: <code>https://houskase.com/sitemap.xml</code> (auto-generated on every build)</li>
+            <li>Canonical domain: <code>https://desivae.com</code></li>
+            <li>Sitemap: <code>https://desivae.com/sitemap.xml</code> (auto-generated on every build)</li>
             <li>robots.txt: points to the sitemap above</li>
           </ul>
         </div>

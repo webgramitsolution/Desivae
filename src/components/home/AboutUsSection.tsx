@@ -34,8 +34,8 @@ export function AboutUsSection() {
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
 
               desivae is an Indian devotional brand bringing you thoughtfully prepared temple prasad, mithai,
-              dry fruit prasad and pooja samagri for homes and temples alike. We obsess over the small things â€”
-              purity of ingredients, hygienic packing, freshness in every box â€” so every offering feels truly blessed.
+              dry fruit prasad and pooja samagri for homes and temples alike. We obsess over the small things —
+              purity of ingredients, hygienic packing, freshness in every box — so every offering feels truly blessed.
             </p>
             <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
               From single boxes to bulk temple orders, we serve devotees across 20,000+ pincodes with honest pricing,

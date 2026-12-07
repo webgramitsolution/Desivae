@@ -12,20 +12,20 @@ interface SEOHeadProps {
 }
 
 export function SEOHead({
-  title = "desivae â€” A Divine Taste â€” Temple Prasad & Devotional Offerings",
+  title = "desivae — A Divine Taste — Temple Prasad & Devotional Offerings",
   description = "Discover desivae: premium temple prasad, mithai, pooja samagri and devotional offerings. Shop quality products, exclusive offers and track orders online.",
   canonical,
-  ogImage = "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/a390cef2-bad1-4afd-b4ad-0871686a4f01",
+  ogImage = "https://desivae.com/og-image.jpg",
   noIndex = false,
   keywords,
   jsonLd,
   ogType = "website",
 }: SEOHeadProps) {
   const fullTitle = title.includes("desivae") ? title : `${title} | desivae`;
-  const CANONICAL_HOST = "https://houskase.com";
+  const CANONICAL_HOST = "https://desivae.com";
   const path = `${window.location.pathname}${window.location.search}`;
   const absolute = (u: string) =>
-    /^https?:/i.test(u) ? u.replace(/^https?:\/\/(localhost|.*\.lovable\.app)(:\d+)?/i, CANONICAL_HOST) : `${CANONICAL_HOST}${u.startsWith("/") ? "" : "/"}${u}`;
+    /^https?:/i.test(u) ? u.replace(/^https?:\/\/localhost(:\d+)?/i, CANONICAL_HOST) : `${CANONICAL_HOST}${u.startsWith("/") ? "" : "/"}${u}`;
   const currentUrl = canonical ? absolute(canonical) : `${CANONICAL_HOST}${path === "/" ? "/" : path.replace(/\/$/, "")}`;
 
   const schemas = jsonLd

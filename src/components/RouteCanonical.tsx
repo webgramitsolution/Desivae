@@ -1,9 +1,9 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 
-const CANONICAL_HOST = "https://houskase.com";
+const CANONICAL_HOST = "https://desivae.com";
 
-// Routes that should NOT be indexed / canonicalized to houskase.com
+// Routes that should NOT be indexed / canonicalized to desivae.com
 const NOINDEX_PREFIXES = [
   "/admin",
   "/dashboard",
@@ -12,7 +12,6 @@ const NOINDEX_PREFIXES = [
   "/forgot-password",
   "/login",
   "/signup",
-  "/.lovable",
   "/pwa-diagnostics",
   "/seo-checklist",
   "/oauth",

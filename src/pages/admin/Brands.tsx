@@ -146,7 +146,7 @@ export default function AdminBrands() {
                     {b.name}
                     {!b.is_active && <Badge variant="secondary" className="text-[10px]">Inactive</Badge>}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">/{b.slug} â€¢ Order: {b.sort_order ?? 0}</p>
+                  <p className="text-xs text-muted-foreground truncate">/{b.slug} • Order: {b.sort_order ?? 0}</p>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => openEdit(b)}><Edit className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" onClick={() => remove(b.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>

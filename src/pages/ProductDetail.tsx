@@ -549,10 +549,10 @@ export default function ProductDetail() {
               sku: product.sku || "",
               brand: product.brand?.name || "",
               category: product.category?.name || "",
-              url: `https://houskase.com/product/${product.slug}`,
+              url: `https://desivae.com/product/${product.slug}`,
               inStock: (currentStock ?? 0) > 0,
             }),
-            "@id": `https://houskase.com/product/${product.slug}#product`,
+            "@id": `https://desivae.com/product/${product.slug}#product`,
             ...(reviewStats && reviewStats.total > 0
               ? {
                   aggregateRating: {
@@ -574,10 +574,10 @@ export default function ProductDetail() {
               : {}),
           },
           SchemaGenerators.breadcrumb([
-            { name: "Home", url: "https://houskase.com/" },
-            { name: "Products", url: "https://houskase.com/products" },
-            ...(product.category ? [{ name: product.category.name, url: `https://houskase.com/products?category=${product.category.name.toLowerCase()}` }] : []),
-            { name: product.name, url: `https://houskase.com/product/${product.slug}` },
+            { name: "Home", url: "https://desivae.com/" },
+            { name: "Products", url: "https://desivae.com/products" },
+            ...(product.category ? [{ name: product.category.name, url: `https://desivae.com/products?category=${product.category.name.toLowerCase()}` }] : []),
+            { name: product.name, url: `https://desivae.com/product/${product.slug}` },
           ]),
         ]}
       />
@@ -984,7 +984,7 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      {/* Image Zoom Modal - Amazon Style */}
+      {/* Image Zoom Modal */}
       {zoomOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setZoomOpen(false)}>
           <div

@@ -66,7 +66,7 @@ export default function EmailPreview() {
       const html = data.html || "";
       if (html) {
         setTestResults({
-          logo: html.includes('https://ik.imagekit.io/houskaseseepika/home%20(1)%20(1).png'),
+          logo: html.includes('https://desivae.com/cdn/desivae-logo-transparent.png'),
           footer: html.includes('#ad1e2a'),
           orderNumber: status.includes('order') ? html.includes('Order Number:') : true
         });
@@ -204,7 +204,7 @@ export default function EmailPreview() {
                 <label className="text-xs font-semibold uppercase text-muted-foreground">Quick Test Delivery</label>
                 <div className="flex gap-2">
                   <Input 
-                    placeholder="admin@houskase.com" 
+                    placeholder="admin@desivae.com" 
                     value={testEmail}
                     onChange={(e) => setTestEmail(e.target.value)}
                     className="flex-1"

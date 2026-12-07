@@ -43,8 +43,8 @@ export const PWAInstallPrompt = () => {
     if (isStandalone || withinCooldown) return;
     if (p === "ios-other") return;
 
-    if (window.houskaseDeferredInstallPrompt) {
-      setDeferred(window.houskaseDeferredInstallPrompt as BeforeInstallPromptEvent);
+    if (window.desivaeDeferredInstallPrompt) {
+      setDeferred(window.desivaeDeferredInstallPrompt as BeforeInstallPromptEvent);
       setVisible(true);
     }
 
@@ -57,8 +57,8 @@ export const PWAInstallPrompt = () => {
       sendPWATelemetry("install_available", diag, { dedupe: true });
     };
     const onStoredBeforeInstall = () => {
-      if (window.houskaseDeferredInstallPrompt) {
-        setDeferred(window.houskaseDeferredInstallPrompt as BeforeInstallPromptEvent);
+      if (window.desivaeDeferredInstallPrompt) {
+        setDeferred(window.desivaeDeferredInstallPrompt as BeforeInstallPromptEvent);
         setVisible(true);
         sendPWATelemetry("install_available", diag, { dedupe: true });
       }
@@ -95,8 +95,8 @@ export const PWAInstallPrompt = () => {
     }
     if (!deferred) {
       if (platform === "android-chrome")
-        toast.info("Chrome menu (â‹®) â†’ â€˜Install appâ€™ / â€˜Add to Home screenâ€™.");
-      else toast.info("Browser menu se â€˜Install appâ€™ select karein.");
+        toast.info("Chrome menu (â‹®) â†’ ‘Install app’ / ‘Add to Home screen’.");
+      else toast.info("Browser menu se ‘Install app’ select karein.");
       return;
     }
     await deferred.prompt();
@@ -104,7 +104,7 @@ export const PWAInstallPrompt = () => {
     sendPWATelemetry(choice.outcome === "accepted" ? "install_accepted" : "install_dismissed", diag, {
       outcome: choice.outcome,
     });
-    window.houskaseDeferredInstallPrompt = undefined as any;
+    window.desivaeDeferredInstallPrompt = undefined as any;
     setVisible(false);
     setDeferred(null);
   };
@@ -123,7 +123,7 @@ export const PWAInstallPrompt = () => {
       toast.success("Link copied");
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Copy failed â€” long-press the URL bar to copy.");
+      toast.error("Copy failed — long-press the URL bar to copy.");
     }
   };
 
@@ -220,7 +220,7 @@ export const PWAInstallPrompt = () => {
               </li>
               <li className="flex items-start gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">4</span>
-                <span>Tap <b>Add</b> â€” desivae icon will appear on your home screen.</span>
+                <span>Tap <b>Add</b> — desivae icon will appear on your home screen.</span>
               </li>
             </ol>
 

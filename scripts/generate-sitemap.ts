@@ -4,7 +4,7 @@
 import { writeFileSync } from "fs";
 import { resolve } from "path";
 
-const BASE_URL = "https://houskase.com";
+const BASE_URL = "https://desivae.com";
 
 interface Entry {
   path: string;

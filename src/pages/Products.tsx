@@ -323,24 +323,24 @@ export default function Products() {
   return (
     <div className="min-h-screen bg-background overflow-x-clip">
       <SEOHead
-        title={categoryBanner?.name ? `${categoryBanner.name} â€” Buy Online at desivae` : "Shop desivae Offerings â€” Temple Prasad, Mithai & Pooja Samagri"}
+        title={categoryBanner?.name ? `${categoryBanner.name} — Buy Online at desivae` : "Shop desivae Offerings — Temple Prasad, Mithai & Pooja Samagri"}
         description={categoryBanner?.name
           ? `Shop from desivae. Premium quality, trusted brand, fast delivery across India. Best prices & exclusive offers.`
-          : "Shop desivae Offerings â€” Temple Prasad, Mithai & Pooja Samagri. Premium temple prasad, mithai & sweets, and pooja samagri accessories with fast delivery."}
+          : "Shop desivae Offerings — Temple Prasad, Mithai & Pooja Samagri. Premium temple prasad, mithai & sweets, and pooja samagri accessories with fast delivery."}
         keywords={`${categoryBanner?.name || "desivae"}, buy ${categoryBanner?.name || "offerings"} online, temple prasad, mithai & sweets, pooja samagri, India`}
         jsonLd={[
           SchemaGenerators.collectionPage(
-            categoryBanner?.name ? `${categoryBanner.name} â€” desivae` : "All Products â€” desivae",
+            categoryBanner?.name ? `${categoryBanner.name} — desivae` : "All Products — desivae",
             categoryBanner?.name
               ? `Shop from desivae with fast delivery across India.`
               : "Browse the complete desivae catalogue of devotional offerings.",
-            "https://houskase.com/products"
+            "https://desivae.com/products"
           ),
           SchemaGenerators.breadcrumb([
-            { name: "Home", url: "https://houskase.com/" },
-            { name: "Products", url: "https://houskase.com/products" },
+            { name: "Home", url: "https://desivae.com/" },
+            { name: "Products", url: "https://desivae.com/products" },
             ...(categoryBanner?.name
-              ? [{ name: categoryBanner.name, url: `https://houskase.com/products?category=${encodeURIComponent(selectedCategory)}` }]
+              ? [{ name: categoryBanner.name, url: `https://desivae.com/products?category=${encodeURIComponent(selectedCategory)}` }]
               : []),
           ]),
         ]}
@@ -386,7 +386,7 @@ export default function Products() {
               even when the mobile banner is showing (no visible category h1). */}
           {!selectedCategory && (
             <h1 className="sr-only">
-              Shop desivae Offerings â€” Temple Prasad, Mithai & Pooja Samagri
+              Shop desivae Offerings — Temple Prasad, Mithai & Pooja Samagri
             </h1>
           )}
 
@@ -416,7 +416,7 @@ export default function Products() {
             </div>
           )}
 
-          {/* Active Filters (search only â€” category badge hidden) */}
+          {/* Active Filters (search only — category badge hidden) */}
           {searchQuery && (
             <div className="flex flex-wrap gap-2 mb-4">
               <Badge variant="secondary" className="gap-1 pr-1">

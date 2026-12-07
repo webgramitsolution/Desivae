@@ -53,7 +53,7 @@ export function WhyChoosedesivae() {
             <Flourish />
           </h2>
           <p className="mt-1 text-[11px] sm:text-xs md:text-sm tracking-wide text-[#8a4a2f]">
-            Pure â€¢ Traditional â€¢ Divine
+            Pure • Traditional • Divine
           </p>
         </div>
 

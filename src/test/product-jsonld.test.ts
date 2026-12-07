@@ -6,7 +6,7 @@ import { SchemaGenerators } from "@/components/SEOHead";
  * entity (with reviews nested inside it) plus one BreadcrumbList.
  */
 function buildProductPageSchemas() {
-  const origin = "https://houskase.com";
+  const origin = "https://desivae.com";
   const product = SchemaGenerators.product({
     name: "Test Product",
     description: "Overview copy",

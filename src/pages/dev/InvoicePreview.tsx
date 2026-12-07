@@ -13,7 +13,7 @@ const baseStore = {
 };
 
 const sampleItems = [
-  { name: "Premium Motichoor Laddu (Extra Large) â€” Traditional, Desi Ghee, 600g", quantity: 4, unit_price: 899, total_price: 3596, variation: "Ivory / 70x140 cm", hsn: "6302", discount: 200 },
+  { name: "Premium Motichoor Laddu (Extra Large) — Traditional, Desi Ghee, 600g", quantity: 4, unit_price: 899, total_price: 3596, variation: "Ivory / 70x140 cm", hsn: "6302", discount: 200 },
   { name: "Organic Pooja Samagri Set of 6", quantity: 2, unit_price: 1299, total_price: 2598, hsn: "6302" },
   { name: "Bhog Offering Combo Pack", quantity: 1, unit_price: 499, total_price: 499, hsn: "6304" },
 ];
@@ -71,7 +71,7 @@ const fixtures: Fixture[] = [
     },
   },
   {
-    label: "Asymmetric â€” long ship, short bill",
+    label: "Asymmetric — long ship, short bill",
     data: {
       invoice_number: "INV-1003",
       order_number: "ORD-1003",
@@ -83,7 +83,7 @@ const fixtures: Fixture[] = [
         city: "Pune", state: "MH", postal_code: "411001", country: "India",
       },
       shipping_address: {
-        full_name: "Meera S. â€” c/o Reception Desk, Tower C",
+        full_name: "Meera S. — c/o Reception Desk, Tower C",
         address: "Hiranandani Estate, Patlipada, Ghodbunder Road, Near Suraj Water Park, Behind D-Mart Hypermarket, Thane West",
         city: "Thane", state: "Maharashtra", postal_code: "400607", country: "India",
         phone: "+91 98200 99887",
@@ -100,7 +100,7 @@ const fixtures: Fixture[] = [
       date: "22-07-2026",
       buyer_name: "Test Bulk Buyer",
       billing_address: {
-        full_name: "Sh. Ramesh Chandra Aggarwal (Proprietor) â€” M/s Aggarwal Textile House & Distributors",
+        full_name: "Sh. Ramesh Chandra Aggarwal (Proprietor) — M/s Aggarwal Textile House & Distributors",
         address: "Shop No. 234-236, First Floor, Katra Neel, Nai Sarak, Chandni Chowk, Behind Central Bank of India Branch",
         city: "Delhi", state: "Delhi", postal_code: "110006", country: "India",
         phone: "+91 11 2325 6789", email: "orders@aggarwaltextilehouse.co.in",
@@ -112,7 +112,7 @@ const fixtures: Fixture[] = [
         city: "Delhi", state: "Delhi", postal_code: "110006", country: "India",
       },
       items: Array.from({ length: 22 }, (_, i) => ({
-        name: `Bulk Item Line ${i + 1} â€” Sample product description for pagination testing`,
+        name: `Bulk Item Line ${i + 1} — Sample product description for pagination testing`,
         quantity: 5 + i, unit_price: 250 + i * 10, total_price: (250 + i * 10) * (5 + i),
         hsn: "6302", ...(i % 3 === 0 ? { variation: `Color-${i}` } : {}),
       })),

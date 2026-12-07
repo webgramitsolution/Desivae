@@ -38,7 +38,7 @@ class SmtpClient {
     await this.expect(expected)
   }
   async login(user: string, pass: string) {
-    await this.command('EHLO houskase.com', [250])
+    await this.command('EHLO desivae.com', [250])
     await this.command('AUTH LOGIN', [334])
     await this.command(btoa(user), [334])
     await this.command(btoa(pass), [235])
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
 
     const itemRows = (items ?? []).map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #eee;font-size:14px;color:#444;">${escapeHtml(item.product_name)}${item.variation_details ? `<br><small style="color:#666">${escapeHtml(item.variation_details)}</small>` : ''}</td><td style="padding:12px;border-bottom:1px solid #eee;text-align:center;font-size:14px;color:#444;">${item.quantity}</td><td style="padding:12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;color:#444;font-weight:600;">â‚¹${Number(item.total_price ?? 0).toFixed(2)}</td></tr>`).join('')
     
-    const logoUrl = "/__l5e/assets-v1/d790c6ca-3f3e-4a9a-a2eb-aa297ef27f6b/desivae-logo-transparent.png";
+    const logoUrl = "https://desivae.com/cdn/desivae-logo-transparent.png";
     const headerBg = "#001B3D";
     const footerBg = "#ad1e2a";
     const accentColor = "#E94E63";
@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
           <p style="font-size: 14px; color: #666;">${parsed.data.type === 'order_delivered' ? 'Thank you for choosing desivae.' : 'You will receive the next update when your order status changes.'}</p>
 
           
-          <a href="https://houskase.com/dashboard" class="btn">VIEW YOUR ORDER</a>
+          <a href="https://desivae.com/dashboard" class="btn">VIEW YOUR ORDER</a>
           
           <table class="summary-table">
             <thead>
@@ -263,8 +263,8 @@ Deno.serve(async (req) => {
           <p>For any questions please send an email to <a href="mailto:info@webgramitsolution" style="color:#fff; font-weight:bold;">info@webgramitsolution</a></p>
           
           <div class="footer-links">
-            <a href="https://houskase.com/privacy-policy">Privacy Policy</a> | 
-            <a href="https://houskase.com/help">Help Center</a>
+            <a href="https://desivae.com/privacy-policy">Privacy Policy</a> | 
+            <a href="https://desivae.com/help">Help Center</a>
           </div>
         </div>
       </div>

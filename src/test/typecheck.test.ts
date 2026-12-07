@@ -9,7 +9,7 @@ import { execSync } from "node:child_process";
 describe("typecheck (CI guard)", () => {
   it("compiles the app with no TypeScript errors", () => {
     try {
-      execSync("npx tsc --noEmit -p tsconfig.app.json", {
+      execSync("npx tsc --noEmit -p tsconfig.json", {
         stdio: "pipe",
         encoding: "utf8",
       });

@@ -30,7 +30,7 @@ export default function Login() {
   const { signIn, user, isAdmin: authIsAdmin, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
 
-  // If a session is already active, don't get stuck on /login â€” send them on.
+  // If a session is already active, don't get stuck on /login — send them on.
   // (Fixes cases where /login appears blank because the user is already signed
   // in, e.g. after the OAuth consent redirect roundtrip.)
   useEffect(() => {

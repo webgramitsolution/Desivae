@@ -146,7 +146,7 @@ export default function AboutUs() {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="About desivae | A Divine Taste"
-        description="desivae brings you pure, blessed temple prasad, mithai, dry fruit prasad and pooja samagri â€” devotional offerings delivered with care from temple to your home."
+        description="desivae brings you pure, blessed temple prasad, mithai, dry fruit prasad and pooja samagri — devotional offerings delivered with care from temple to your home."
       />
       <Header />
       <main>
@@ -170,7 +170,7 @@ export default function AboutUs() {
                 <span className="text-brand-red">Crafted with Devotion</span>
               </h1>
               <p className="mt-5 max-w-lg text-sm leading-relaxed text-foreground md:text-[15px]">
-                desivae was born out of a simple belief â€” that every celebration deserves to be made special with pure,
+                desivae was born out of a simple belief — that every celebration deserves to be made special with pure,
                 authentic and delicious sweets. From traditional recipes passed down for generations to modern hygienic
                 packaging, we bring you the perfect blend of taste, purity and love.
               </p>
@@ -349,7 +349,7 @@ export default function AboutUs() {
           <div className="container relative mx-auto flex min-h-[210px] md:min-h-[260px] flex-col items-start justify-center gap-4 px-4 text-left">
             <div className="max-w-xl">
               <p className="font-display font-bold text-2xl md:text-3xl">
-                DESIVAE<sup className="text-lg">â„¢</sup> <span className="italic font-normal opacity-90">â€” A Divine Taste.</span>
+                DESIVAE<sup className="text-lg">™</sup> <span className="italic font-normal opacity-90">— A Divine Taste.</span>
               </p>
               <p className="mt-1 text-sm text-primary-foreground/80">Blessed Temple Prasad & Devotional Offerings, Delivered With Care.</p>
             </div>

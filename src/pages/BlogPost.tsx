@@ -46,7 +46,7 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={post ? post.meta_title || `${post.title} â€” desivae Blog` : "Blog â€” desivae"}
+        title={post ? post.meta_title || `${post.title} — desivae Blog` : "Blog — desivae"}
         description={
           post?.meta_description ||
           post?.excerpt ||
@@ -93,7 +93,7 @@ export default function BlogPost() {
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">{post.title}</h1>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {new Date(post.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
-              {post.author ? ` Â· ${post.author}` : ""}
+              {post.author ? ` · ${post.author}` : ""}
             </p>
             <div className="mt-5">
               <BlogContent content={post.content} />

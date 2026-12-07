@@ -19,4 +19,4 @@ Disallow: /checkout
 Disallow: /reset-password
 Disallow: /forgot-password
 
-Sitemap: https://houskase.com/sitemap.xml
+Sitemap: https://desivae.com/sitemap.xml

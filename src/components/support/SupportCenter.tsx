@@ -226,7 +226,7 @@ function ContactForm() {
   );
 }
 
-const shortcuts = [
+const shortcuts: { icon: typeof Truck; title: string; label: string; body: string; topic: string; tone: string; to?: string }[] = [
   { icon: RotateCcw, title: "Returns & Refunds", label: "View Policy", body: "Find answers about returns and refunds.", topic: "Returns & Warranty", tone: "bg-amber-100 text-amber-800" },
   { icon: Ticket, title: "Offers & Coupons", label: "Get Help", body: "Get help with discounts and coupon codes.", topic: "Offers & Coupons", tone: "bg-rose-100 text-rose-800" },
   { icon: UserRound, title: "Account & Payments", label: "View Guide", body: "Find help with billing and payments.", topic: "Payment & Invoicing", tone: "bg-sky-100 text-sky-800" },

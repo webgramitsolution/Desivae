@@ -39,8 +39,6 @@ const PWADiagnosticsPage = lazy(() => import("./pages/PWADiagnostics"));
 const SEOChecklist = lazy(() => import("./pages/SEOChecklist"));
 
 const BambooVsCottonGuide = lazy(() => import("./pages/guides/BambooVsCottonTowels"));
-const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
-const Connect = lazy(() => import("./pages/Connect"));
 const EmailPreview = lazy(() => import("./pages/dev/EmailPreview"));
 const VoiceAssistant = lazy(() => import("./components/voice/VoiceAssistant").then(m => ({ default: m.VoiceAssistant })));
 
@@ -85,7 +83,7 @@ const AdminHomeMerchandising = lazy(() => import("./pages/admin/HomeMerchandisin
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 min â€” reduces repeated network calls (site_settings, categories, etc.)
+      staleTime: 5 * 60 * 1000, // 5 min — reduces repeated network calls (site_settings, categories, etc.)
       gcTime: 30 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
@@ -134,10 +132,8 @@ const App = () => (
               <Route path="/seo-checklist" element={<SEOChecklist />} />
               <Route path="/guides/bamboo-towels-benefits" element={<Navigate to="/guides/bamboo-vs-cotton-towels" replace />} />
               <Route path="/guides/bamboo-vs-cotton-towels" element={<BambooVsCottonGuide />} />
-              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-              <Route path="/connect" element={<Connect />} />
-              <Route path="/privacy-policy" element={<PageContent pageKey="privacy_policy" title="Privacy Policy" description="How desivae collects, uses, stores, and protects your personal data â€” including cookies, order history, and marketing preferences." />} />
-              <Route path="/terms-of-service" element={<PageContent pageKey="terms_of_service" title="Terms of Service" description="The terms governing your use of desivae â€” accounts, orders, payments, cancellations, and acceptable use of the marketplace." />} />
+              <Route path="/privacy-policy" element={<PageContent pageKey="privacy_policy" title="Privacy Policy" description="How desivae collects, uses, stores, and protects your personal data — including cookies, order history, and marketing preferences." />} />
+              <Route path="/terms-of-service" element={<PageContent pageKey="terms_of_service" title="Terms of Service" description="The terms governing your use of desivae — accounts, orders, payments, cancellations, and acceptable use of the marketplace." />} />
               <Route path="/payment-terms" element={<PageContent pageKey="payment_terms" title="Payment Terms" description="Accepted payment methods, invoicing rules, taxes, and refund timing for retail and wholesale orders on desivae." />} />
               <Route path="/shipping-delivery" element={<PageContent pageKey="shipping_delivery" title="Shipping & Delivery" description="Shipping timelines, courier partners, delivery charges, and how desivae handles delayed or damaged shipments across India." />} />
               <Route path="/shipping-policy" element={<Navigate to="/shipping-delivery" replace />} />

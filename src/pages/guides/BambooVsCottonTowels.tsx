@@ -54,7 +54,7 @@ const rows: Array<{
 
 
 export default function BambooVsCottonTowels() {
-  const url = "https://houskase.com/guides/bamboo-vs-cotton-towels";
+  const url = "https://desivae.com/guides/bamboo-vs-cotton-towels";
 
   const jsonLd = [
     {
@@ -67,15 +67,15 @@ export default function BambooVsCottonTowels() {
       publisher: {
         "@type": "Organization",
         name: "desivae",
-        logo: { "@type": "ImageObject", url: "https://houskase.com/icon-512.png" },
+        logo: { "@type": "ImageObject", url: "https://desivae.com/icon-512.png" },
       },
       mainEntityOfPage: url,
       inLanguage: "en-IN",
       datePublished: "2026-07-16",
     },
     SchemaGenerators.breadcrumb([
-      { name: "Home", url: "https://houskase.com/" },
-      { name: "Guides", url: "https://houskase.com/guides/bamboo-vs-cotton-towels" },
+      { name: "Home", url: "https://desivae.com/" },
+      { name: "Guides", url: "https://desivae.com/guides/bamboo-vs-cotton-towels" },
       { name: "Guide to Pure Temple Prasad", url },
     ]),
     SchemaGenerators.faqPage(faqs),
@@ -176,10 +176,10 @@ export default function BambooVsCottonTowels() {
               <Droplets className="h-6 w-6 text-accent" /> Spiritual Significance of Bhog
             </h2>
             <p className="text-foreground leading-relaxed mb-3">
-              Bhog is the food offered to a deity. In the Bhagavad Gita, Lord Krishna says that he accepts whatever is offered with love and devotionâ€”be it a leaf, a flower, a fruit, or water. When we offer Bhog, it becomes Prasad, sanctified by the Lord's acceptance.
+              Bhog is the food offered to a deity. In the Bhagavad Gita, Lord Krishna says that he accepts whatever is offered with love and devotion—be it a leaf, a flower, a fruit, or water. When we offer Bhog, it becomes Prasad, sanctified by the Lord's acceptance.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              Using pure ingredients is essential because the food we offer should be 'Sattvic'â€”pure, clean, and wholesome. This purity helps in calming the mind and elevating our spiritual state.
+              Using pure ingredients is essential because the food we offer should be 'Sattvic'—pure, clean, and wholesome. This purity helps in calming the mind and elevating our spiritual state.
             </p>
           </section>
 
@@ -189,10 +189,10 @@ export default function BambooVsCottonTowels() {
               <Leaf className="h-6 w-6 text-accent" /> Our Purity Standards
             </h2>
             <ul className="space-y-2 text-foreground">
-              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> Sourced from certified Sattvic kitchens that follow traditional preparation rules.</li>
-              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> Only pure cow ghee and natural sweeteners are used in our mithai.</li>
-              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> No artificial preservatives, colors, or flavors are added.</li>
-              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> Packaged in eco-friendly and sanitary containers to maintain sanctity.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">•</span> Sourced from certified Sattvic kitchens that follow traditional preparation rules.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">•</span> Only pure cow ghee and natural sweeteners are used in our mithai.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">•</span> No artificial preservatives, colors, or flavors are added.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">•</span> Packaged in eco-friendly and sanitary containers to maintain sanctity.</li>
             </ul>
           </section>
 
@@ -205,10 +205,10 @@ export default function BambooVsCottonTowels() {
               Depending on the deity and the occasion, different types of Prasad are preferred:
             </p>
             <ul className="space-y-2 text-muted-foreground">
-              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Daily Pooja</strong> â€” Dry fruits, Mishri, or simple Besan Ladoo are perfect.</span></li>
-              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Special Festivals</strong> â€” Modak for Ganesh, Halwa for Devi, or seasonal fruits.</span></li>
-              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Bhog for Annakut</strong> â€” A variety of 56 dishes (Chhappan Bhog) for grand occasions.</span></li>
-              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Travel & Distant Pooja</strong> â€” Dry fruit mixes are best as they stay fresh longer.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Daily Pooja</strong> — Dry fruits, Mishri, or simple Besan Ladoo are perfect.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Special Festivals</strong> — Modak for Ganesh, Halwa for Devi, or seasonal fruits.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Bhog for Annakut</strong> — A variety of 56 dishes (Chhappan Bhog) for grand occasions.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Travel & Distant Pooja</strong> — Dry fruit mixes are best as they stay fresh longer.</span></li>
             </ul>
           </section>
 
@@ -242,7 +242,7 @@ export default function BambooVsCottonTowels() {
                 <ShoppingBag className="h-5 w-5 text-accent shrink-0 mt-0.5" />
                 <div>
                   <div className="font-semibold text-foreground">Shop desivae offerings</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Temple prasad, mithai & sweets, and pooja samagri â€” delivered with divine care.</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">Temple prasad, mithai & sweets, and pooja samagri — delivered with divine care.</div>
                 </div>
               </Link>
             </div>

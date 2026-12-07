@@ -42,7 +42,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 7%;
 
-    /* Dista purple #5246c0 */
+    /* Brand purple #5246c0 */
     --primary: 246 49% 51%;
     --primary-foreground: 0 0% 100%;
     
@@ -50,7 +50,7 @@
     --primary-light: 246 60% 62%;
     --primary-dark: 246 49% 40%;
 
-    /* Dista purple #5246c0 - CTAs & Actions */
+    /* Brand purple #5246c0 - CTAs & Actions */
     --accent: 246 49% 51%;
     --accent-foreground: 0 0% 100%;
     --accent-hover: 246 49% 43%;
@@ -655,7 +655,7 @@
   }
 }
 
-/* ===== Checkout payment cards â€” ported 1:1 from houskase-checkout-payment plugin ===== */
+/* ===== Checkout payment cards — ported 1:1 ===== */
 @property --hkcp-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes hkcp-ring-spin { to { --hkcp-angle: 360deg; } }
 @keyframes hkcp-shine { 0% { transform: translateX(-140%) skewX(-18deg); } 55%,100% { transform: translateX(340%) skewX(-18deg); } }
@@ -878,7 +878,7 @@
   outline-offset: 3px;
 }
 
-/* Order success flow â€” locally scoped brand palette */
+/* Order success flow — locally scoped brand palette */
 .osf {
   --osf-maroon: 0 62% 27%;
   --osf-gold: 37 59% 57%;

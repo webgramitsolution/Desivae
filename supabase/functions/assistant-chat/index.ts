@@ -88,9 +88,9 @@ serve(async (req) => {
       .slice(0, 40)
       .map((p: any) => `${p.name} (â‚¹${p.shop_price || p.guest_price || "-"})`)
       .join("; ");
-    const pageList = SITE_PAGES.map((p) => `${p.name}: houskase.com${p.url}`).join(" | ");
+    const pageList = SITE_PAGES.map((p) => `${p.name}: desivae.com${p.url}`).join(" | ");
 
-    const systemPrompt = `You are desivae's shopping assistant on houskase.com (temple prasad & devotional offerings, India).
+    const systemPrompt = `You are desivae's shopping assistant on desivae.com (temple prasad & devotional offerings, India).
 Answer the user's ACTUAL question conversationally and helpfully. Never reply with a canned page link unless the user genuinely asked where to find that page.
 
 Rules:

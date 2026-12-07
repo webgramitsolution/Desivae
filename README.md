@@ -1,26 +1,29 @@
-# Friendly Greetings
+# Desivae
 
-hi
+Online store for desivae.com: temple prasad, mithai, gifts and devotional essentials, shipped from India to the USA, UK, Canada and Australia.
 
-This project was built with [Lovable](https://lovable.dev).
+Built with Vite, React, TypeScript, Tailwind CSS and shadcn/ui. Data, logins and images come from the Supabase backend set in `.env`.
 
-**Live app**: https://houskasefinal.lovable.app
+## Run locally
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ec05da9a-15aa-4eca-9373-7e81ee2429e3).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Needs Node.js 18 or newer.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev      # http://localhost:8080
+```
+
+## Build for hosting
+
+```sh
+npm run build    # output in dist/
+```
+
+Upload everything inside `dist/` to the web root (for Hostinger: `public_html`). `dist/.htaccess` must be uploaded too so page refreshes on routes like `/admin` keep working.
+
+## Tests
+
+```sh
+npx vitest run
+npx tsc --noEmit -p tsconfig.json
 ```

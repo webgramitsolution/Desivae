@@ -69,7 +69,7 @@ export function AuthShell({ mode, children }: Props) {
   if (isMobile) {
     return (
       <div className="phone-auth-shell fixed inset-0 flex flex-col overflow-hidden" style={{ backgroundImage: `url(${signupPhoneBackground.url})` }}>
-        {/* Hero â€” logo only (clickable, returns to home). Meets 44Ã—44 tap-target
+        {/* Hero — logo only (clickable, returns to home). Meets 44×44 tap-target
             guidance and shows a premium hover/active state with a soft ring. */}
         <div className="signup-phone-banner">
           <Link
@@ -116,7 +116,7 @@ export function AuthShell({ mode, children }: Props) {
     <div className="fixed inset-0 flex flex-col bg-white overflow-hidden">
       <Header />
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 min-h-0">
-        {/* Left â€” tabbed form */}
+        {/* Left — tabbed form */}
         <div className="flex items-start justify-center px-5 sm:px-5 md:px-5 lg:px-5 py-6 md:py-8 bg-white overflow-y-auto min-h-0 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           <div className="w-full max-w-2xl mt-5">
             <Tabs mode={mode} />
@@ -125,7 +125,7 @@ export function AuthShell({ mode, children }: Props) {
           </div>
         </div>
 
-        {/* Right â€” slider */}
+        {/* Right — slider */}
         <div className="hidden md:flex relative bg-secondary items-center justify-center overflow-hidden">
           {SLIDES.map((src, i) => (
             <img

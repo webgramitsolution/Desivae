@@ -104,7 +104,7 @@ function formatPlainTextToHtml(text: string): string {
 
     // Title Case / sentence-case short line that looks like a subheading
     // e.g. ends with ":" or short and next line is content
-    if (/:$/.test(trimmed) && trimmed.length <= 90 && !trimmed.startsWith("â€¢") && !trimmed.startsWith("-")) {
+    if (/:$/.test(trimmed) && trimmed.length <= 90 && !trimmed.startsWith("•") && !trimmed.startsWith("-")) {
       closeList();
       html += `<h3>${renderInline(trimmed.replace(/:$/, ""))}</h3>`;
       continue;
@@ -119,9 +119,9 @@ function formatPlainTextToHtml(text: string): string {
     }
 
     // Bulleted list
-    if (/^[â€¢\-â€“*]\s+/.test(trimmed) || /^\([a-z0-9]\)\s+/i.test(trimmed)) {
+    if (/^[•\-–*]\s+/.test(trimmed) || /^\([a-z0-9]\)\s+/i.test(trimmed)) {
       openList("ul");
-      const content = trimmed.replace(/^[â€¢\-â€“*]\s+/, "").replace(/^\([a-z0-9]\)\s+/i, "");
+      const content = trimmed.replace(/^[•\-–*]\s+/, "").replace(/^\([a-z0-9]\)\s+/i, "");
       html += `<li>${renderInline(content)}</li>`;
       continue;
     }

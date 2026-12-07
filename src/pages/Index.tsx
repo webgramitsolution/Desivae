@@ -9,7 +9,7 @@ import { OffersDeals } from "@/components/home/OffersDeals";
 import { HomeProductTabs } from "@/components/home/HomeProductTabs";
 import { TaggedProductSection } from "@/components/home/TaggedProductSection";
 import { AboutUsSection } from "@/components/home/AboutUsSection";
-import { WhyChoosedesivae } from "@/components/home/WhyChoosePrasadam";
+import { WhyChoosedesivae } from "@/components/home/WhyChooseDesivae";
 
 import { BlogSection } from "@/components/home/BlogSection";
 import { TrustedFamilies } from "@/components/home/TrustedFamilies";
@@ -21,7 +21,7 @@ import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { ResponsiveDebug } from "@/components/debug/ResponsiveDebug";
 
 const Index = () => {
-  const siteUrl = "https://houskase.com";
+  const siteUrl = "https://desivae.com";
   const noop = useCallback(() => {}, []);
 
   const jsonLd = [
@@ -36,8 +36,8 @@ const Index = () => {
     <div className="min-h-screen bg-background relative">
       <ResponsiveDebug />
       <SEOHead
-        title="desivae â€” A Divine Taste | Temple Prasad & Devotional Offerings"
-        description="desivae delivers blessed temple prasad, mithai, dry fruit prasad and pooja samagri â€” devotional offerings crafted with purity and delivered with care across India."
+        title="desivae — A Divine Taste | Temple Prasad & Devotional Offerings"
+        description="desivae delivers blessed temple prasad, mithai, dry fruit prasad and pooja samagri — devotional offerings crafted with purity and delivered with care across India."
         keywords="desivae, temple prasad, mithai, dry fruit prasad, pooja samagri, devotional offerings, India"
         jsonLd={jsonLd}
       />

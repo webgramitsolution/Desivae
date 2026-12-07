@@ -168,7 +168,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
           </div>
         </div>
       )}
-      {/* Hero: slider (2/3) + side promo banner (1/3), Dista-style */}
+      {/* Hero: slider (2/3) + side promo banner (1/3) */}
       {heroSlides.length > 0 && (
       <div className="container mx-auto px-3 py-4 sm:px-4">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
