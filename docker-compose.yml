@@ -1,0 +1,57 @@
+# Desivae on the VPS (Hostinger Docker Manager).
+# builder: checks GitHub main every minute, rebuilds on a new commit, copies dist/ into the shared volume.
+# web: Caddy serves the build with automatic HTTPS for desivae.com.
+# ponytail: old hashed assets stay in the volume after a deploy (tiny); recreate the project to clear them.
+services:
+  builder:
+    image: node:20-alpine
+    restart: unless-stopped
+    volumes:
+      - src:/src
+      - site:/site
+    command:
+      - sh
+      - -c
+      - |
+        apk add --no-cache git >/dev/null
+        [ -d /src/.git ] || git clone -q https://github.com/webgramitsolution/Desivae.git /src
+        cd /src
+        while true; do
+          git fetch -q origin main
+          if [ "$$(git rev-parse HEAD)" != "$$(git rev-parse origin/main)" ] || [ ! -f /site/index.html ]; then
+            git reset -q --hard origin/main && npm ci --no-audit --no-fund && npm run build \
+              && cp -r dist/. /site/ && echo "deployed $$(git rev-parse --short HEAD)"
+          fi
+          sleep 60
+        done
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - site:/srv:ro
+      - caddy_data:/data
+    environment:
+      CADDYFILE: |
+        (site) {
+          root * /srv
+          encode gzip
+          header /assets/* Cache-Control "public, max-age=31536000, immutable"
+          try_files {path} /index.html
+          file_server
+        }
+        desivae.com, www.desivae.com {
+          import site
+        }
+        :80 {
+          import site
+        }
+    command: sh -c 'printf "%s\n" "$$CADDYFILE" > /etc/caddy/Caddyfile && caddy run --config /etc/caddy/Caddyfile --adapter caddyfile'
+
+volumes:
+  src:
+  site:
+  caddy_data:
