@@ -65,7 +65,7 @@ export function ReviewsSummary({ productId, variant = "default" }: ReviewsSummar
           "font-bold text-foreground leading-none",
           variant === "compact" ? "text-sm" : "text-base"
         )}>
-          {avg}{variant === "default" ? "/5" : ` / ${count}`}
+          {avg}{variant === "default" ? "/5" : ` (${count})`}
         </span>
       </div>
       {variant === "default" && (

@@ -658,7 +658,6 @@ export default function ProductDetail() {
             {/* Product info + buy box */}
             <div className="min-w-0 space-y-4">
               <div className="space-y-1.5">
-                <ReviewsSummary productId={product.id} variant="compact" />
                 {product.brand && (
                   <Link
                     to={`/products?search=${encodeURIComponent(product.brand.name)}`}
@@ -674,12 +673,17 @@ export default function ProductDetail() {
               </div>
 
               <div>
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  {discountPct > 0 && <span className="text-2xl text-[#b00b32]">-{discountPct}%</span>}
-                  <span className="text-2xl font-bold text-foreground sm:text-[28px]">{formatPrice(currentPrice)}</span>
-                  {discountPct > 0 && (
-                    <span className="text-base text-muted-foreground line-through">{formatPrice(currentMrp)}</span>
-                  )}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    {discountPct > 0 && <span className="text-2xl text-[#b00b32]">-{discountPct}%</span>}
+                    <span className="text-2xl font-bold text-foreground sm:text-[28px]">{formatPrice(currentPrice)}</span>
+                    {discountPct > 0 && (
+                      <span className="text-base text-muted-foreground line-through">{formatPrice(currentMrp)}</span>
+                    )}
+                  </div>
+                  <div className="shrink-0">
+                    <ReviewsSummary productId={product.id} variant="compact" />
+                  </div>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {gstEnabled && !gstInclusive
