@@ -25,6 +25,10 @@ desivae.com runs on the Hostinger VPS from `docker-compose.yml` (Docker Manager 
 
 On shared hosting instead: upload everything inside `dist/` to `public_html`, including `dist/.htaccess` (keeps refreshes on routes like `/admin` working).
 
+## Logo and app icons
+
+Replace `public/cdn/desivae-logo-transparent.png` (and optionally `public/cdn/desivae-mark.png`, the small mark used for favicons), then run `npm run icons`. It rebuilds the favicons, PWA/app icons, iOS splash screens and `og-image.jpg`. Bump the `?v=` numbers in `index.html` and `public/manifest.webmanifest` so browsers fetch the new files.
+
 ## Tests
 
 ```sh

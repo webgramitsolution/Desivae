@@ -13,12 +13,10 @@
 - Site images are self-hosted under public/cdn and referenced as /cdn/... so the app works on any host (Hostinger) without an asset proxy.
 - Storefront wrappers containing the shared sticky Header must use overflow-x-clip rather than overflow-x-hidden so horizontal clipping does not create a non-scrolling ancestor that breaks viewport stickiness.
 - Customer account layout places the shared Header above a fixed-width sidebar/content row, with only the content scrolling; this keeps the full storefront header visible without a duplicate sidebar logo or desktop collapse state.
-- SMTP diagnostic email recipients must be derived from the authenticated administrator's verified account email on the server, never from arbitrary request addresses, to prevent unsolicited test-email delivery.
-- Order actions forward their validated user session to the protected notification action and check its result; service credentials are not user JWTs and must not be passed to Auth.getUser.
 - Admin chat loads conversations and customer profiles separately by profiles.user_id because buyer_id has no profile foreign key; only admins with customer chats may read those profiles, and chat tables participate in Realtime.
 - Admin child pages suspend inside the persistent admin shell, route navigation uses React transitions, and chat fills the available main height to prevent blank navigation screens and bottom gaps.
-- Only the raw-body signed Razorpay webhook may mark prepaid orders paid after checking captured status, INR amount and persisted gateway order; browser callbacks are read-only and shipment rejects unpaid orders.
-- Customer order emails are sent only to the order owner's verified account email (never the checkout billing email); only admins may override the recipient, to prevent unsolicited mail to third parties.
 - Review approval and verification are admin-only: a product_reviews trigger resets moderation fields on customer edits, so policies alone never decide approval.
 - public.has_role only answers for the caller's own user ID (or service role), so role membership cannot be probed; always call it with auth.uid().
 - The brand is Desivae (desivae.com). The project is no longer tied to any builder platform: no builder SDKs, preview bridges, AI-agent (MCP) endpoint or third-party brand names/domains in code; canonical URLs, emails and SEO use https://desivae.com.
+- SMS, SMTP/e-mail and Razorpay were removed on purpose (no order e-mails, no OTP, no password-reset e-mails); signed-in users change passwords in Account > Security.
+- Favicons, app/PWA icons, iOS splash screens and og-image.jpg are generated from public/cdn/desivae-logo-transparent.png (+ desivae-mark.png for favicons) by `npm run icons`; never hand-edit them.

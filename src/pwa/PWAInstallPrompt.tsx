@@ -133,7 +133,7 @@ export const PWAInstallPrompt = () => {
     <>
       <div className="fixed top-1 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-1rem)] max-w-md">
         <div className="flex items-center gap-3 rounded-xl border border-border shadow-lg p-3" style={{ backgroundColor: "#f9fafb" }}>
-          <img src="/favicon.png" alt="desivae" className="h-10 w-10 rounded-[5px] bg-white object-contain p-0.5" />
+          <img src="/favicon.png?v=6" alt="desivae" className="h-10 w-10 rounded-[5px] bg-white object-contain p-0.5" />
 
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold leading-tight truncate">
@@ -171,7 +171,7 @@ export const PWAInstallPrompt = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">
-              <img src="/favicon.png" alt="desivae" className="h-12 w-12 rounded-[5px] bg-white object-contain p-0.5" />
+              <img src="/favicon.png?v=6" alt="desivae" className="h-12 w-12 rounded-[5px] bg-white object-contain p-0.5" />
 
               <div className="flex-1">
                 <h3 className="font-semibold">Install desivae on iPhone</h3>

@@ -150,7 +150,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
           <>
             <Link to="/" className="flex items-center">
               <img
-                src="/favicon.png"
+                src="/favicon.png?v=6"
                 alt="desivae"
                 className="h-10 w-10 object-contain"
               />
