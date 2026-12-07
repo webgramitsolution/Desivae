@@ -3,8 +3,7 @@
 - Homepage hero slides are image-only (desktop + optional mobile artwork and a link, text baked into the image); the storefront ignores the hero_slides overlay column and the admin form clears it on save.
 - Delivery postcode (header "Deliver to" + product page) uses the shopping country's own format (US ZIP, UK postcode, CA postal code, AU postcode); the city comes from api.zippopotam.us (only the postcode is sent, allowed in both CSP lists) and is saved through DeliveryLocationContext.saveLocation.
 - Wishlist is stored per browser in localStorage (useWishlist); it is not tied to the account.
-- Bulk Order / RFQ was removed from the storefront, customer dashboard and admin; its database tables and existing data are intentionally kept untouched.
-- Product Reels (Trending Reels sections and the admin Reels page) were removed; the reels table and storage bucket are intentionally kept untouched.
+- Bulk Order / RFQ and Product Reels were removed completely (code and database).
 - Keep the shopping assistant deterministic and catalog-backed in the browser; it must not depend on paid or external AI APIs.
 - Store product description media as backward-compatible JSON blocks with image-only full-width and two-column layouts.
 
@@ -13,10 +12,12 @@
 - Site images are self-hosted under public/cdn and referenced as /cdn/... so the app works on any host (Hostinger) without an asset proxy.
 - Storefront wrappers containing the shared sticky Header must use overflow-x-clip rather than overflow-x-hidden so horizontal clipping does not create a non-scrolling ancestor that breaks viewport stickiness.
 - Customer account layout places the shared Header above a fixed-width sidebar/content row, with only the content scrolling; this keeps the full storefront header visible without a duplicate sidebar logo or desktop collapse state.
-- Admin chat loads conversations and customer profiles separately by profiles.user_id because buyer_id has no profile foreign key; only admins with customer chats may read those profiles, and chat tables participate in Realtime.
+- Admin chat loads conversations and customer profiles separately by profiles.user_id because buyer_id has no profile foreign key; customers read only their own profile. Realtime is not running on the VPS yet, so live-update subscriptions must degrade to data loaded on page open.
 - Admin child pages suspend inside the persistent admin shell, route navigation uses React transitions, and chat fills the available main height to prevent blank navigation screens and bottom gaps.
 - Review approval and verification are admin-only: a product_reviews trigger resets moderation fields on customer edits, so policies alone never decide approval.
 - public.has_role only answers for the caller's own user ID (or service role), so role membership cannot be probed; always call it with auth.uid().
 - The brand is Desivae (desivae.com). The project is no longer tied to any builder platform: no builder SDKs, preview bridges, AI-agent (MCP) endpoint or third-party brand names/domains in code; canonical URLs, emails and SEO use https://desivae.com.
+- The backend is self-hosted on the VPS (deploy/backend.yml, https://api.desivae.com). Schema changes are new numbered files in supabase/vps-migrations/, applied once in order; never edit an applied file, and never put secrets or personal emails in git (admins come from the backend's ADMIN_EMAIL setting).
+- Order prices, GST, shipping, stock, coupons and invoices are computed in create_order_atomic from database values; the browser never decides what a customer pays.
 - SMS, SMTP/e-mail and Razorpay were removed on purpose (no order e-mails, no OTP, no password-reset e-mails); signed-in users change passwords in Account > Security.
 - Favicons, app/PWA icons, iOS splash screens and og-image.jpg are generated from public/cdn/desivae-logo-transparent.png (+ desivae-mark.png for favicons) by `npm run icons`; never hand-edit them.
