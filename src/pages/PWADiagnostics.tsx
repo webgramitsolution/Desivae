@@ -3,7 +3,6 @@ import { Helmet } from "react-helmet-async";
 import { Check, X, RefreshCw, Copy, Download, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 import { runPWADiagnostics, retryServiceWorkerRegistration, type PWADiagnostics } from "@/pwa/pwaDiagnostics";
-import { sendPWATelemetry } from "@/pwa/pwaTelemetry";
 
 export default function PWADiagnosticsPage() {
   const [diag, setDiag] = useState<PWADiagnostics | null>(null);
@@ -11,7 +10,7 @@ export default function PWADiagnosticsPage() {
   const [retryingSw, setRetryingSw] = useState(false);
   const lastRunRef = useRef(0);
 
-  const refresh = useCallback(async (reason: string = "manual") => {
+  const refresh = useCallback(async (_reason: string = "manual") => {
     // Debounce rapid re-runs (e.g. tab focus fires multiple events)
     if (Date.now() - lastRunRef.current < 1500) return;
     lastRunRef.current = Date.now();
@@ -19,7 +18,6 @@ export default function PWADiagnosticsPage() {
     const d = await runPWADiagnostics();
     setDiag(d);
     setLoading(false);
-    sendPWATelemetry("diagnostics_run", { ...d, reason } as unknown as PWADiagnostics);
   }, []);
 
   useEffect(() => {

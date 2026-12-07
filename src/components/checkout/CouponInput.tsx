@@ -7,30 +7,6 @@ import { Ticket, X, Loader2, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
-const logCouponAttempt = async (payload: {
-  code: string;
-  subtotal: number;
-  status: string;
-  discount?: number;
-  error_code?: string;
-  error_message?: string;
-}) => {
-  try {
-    const { data: auth } = await supabase.auth.getUser();
-    await supabase.from("coupon_apply_logs" as any).insert({
-      user_id: auth?.user?.id ?? null,
-      code: payload.code,
-      subtotal: payload.subtotal,
-      discount: payload.discount ?? null,
-      status: payload.status,
-      error_code: payload.error_code ?? null,
-      error_message: payload.error_message ?? null,
-    });
-  } catch {
-    /* best-effort logging */
-  }
-};
-
 interface AppliedCoupon {
   id: string;
   code: string;
@@ -92,7 +68,6 @@ export function CouponInput({ subtotal, onApply }: CouponInputProps) {
     const data: any = Array.isArray(rows) ? rows[0] : rows;
 
     const showError = (title: string, description: string, errorCode: string) => {
-      logCouponAttempt({ code: codeUpper, subtotal, status: "failed", error_code: errorCode, error_message: description });
       toast({
         title,
         description,
@@ -135,7 +110,6 @@ export function CouponInput({ subtotal, onApply }: CouponInputProps) {
     setApplied(data as AppliedCoupon);
     setAutoApplied(false);
     onApply(disc, data as AppliedCoupon);
-    logCouponAttempt({ code: codeUpper, subtotal, status: "applied", discount: disc });
     toast({ title: "Coupon Applied!", description: `You save ${formatPrice(disc)}` });
     setChecking(false);
   };

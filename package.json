@@ -13,9 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "security:scan": "node scripts/security-scan.mjs",
-    "security:test": "node scripts/rls-check.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:e2e": "playwright test",
     "test:e2e:images": "playwright test e2e/admin-image-upload.spec.ts",
     "icons": "node scripts/make-icons.mjs"

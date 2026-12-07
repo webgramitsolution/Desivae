@@ -22,16 +22,13 @@ import {
   MapPin,
   ChevronDown,
   SlidersHorizontal,
-  ShieldAlert,
   Activity,
   Bot,
   Inbox,
   Newspaper,
   HeartHandshake,
   Receipt,
-  Truck,
   UserCog,
-  Webhook,
   Store,
 
 } from "lucide-react";
@@ -61,12 +58,9 @@ const menuItems = [
   { icon: MessageSquare, label: "Chat", href: "/admin/chat" },
   { icon: Inbox, label: "Contact Inquiries", href: "/admin/contact-inquiries" },
     
-    { icon: ShieldAlert, label: "Security Logs", href: "/admin/security-logs" },
    { icon: Bell, label: "Notifications", href: "/admin/notifications" },
   { icon: UserCog, label: "Roles", href: "/admin/roles" },
-  { icon: Truck, label: "Ekart Settings", href: "/admin/ekart-settings" },
   { icon: Activity, label: "Ekart Logs", href: "/admin/ekart-logs" },
-  { icon: Webhook, label: "Webhook Logs", href: "/admin/webhook-logs" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 
 ];

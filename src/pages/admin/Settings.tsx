@@ -33,7 +33,7 @@ export default function AdminSettings() {
 
   // Store Settings
   const [storeSettings, setStoreSettings] = useState({
-    storeName: "VendorHub Commerce",
+    storeName: "desivae",
     storeEmail: "info@webgramitsolution",
     storePhone: "+91 75511 20242",
     storeAddress: "123 Business Street, City, Country",
@@ -151,7 +151,7 @@ export default function AdminSettings() {
     if (storeRes.data?.value) {
       const v = { ...(storeRes.data.value as any), ...ek } as any;
       setStoreSettings({
-        storeName: v.storeName || "VendorHub Commerce",
+        storeName: v.storeName || "desivae",
         storeEmail: v.storeEmail || "info@webgramitsolution",
         storePhone: v.storePhone || "+91 75511 20242",
         storeAddress: v.storeAddress || "",
@@ -659,35 +659,10 @@ export default function AdminSettings() {
                   </Button>
                 </div>
 
-                <div className="space-y-3">
-                  <Label>Webhook Endpoint</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Copy this URL to your Ekart developer portal to receive real-time order updates.
-                  </p>
-                  <div className="flex gap-2">
-                    <Input 
-                      readOnly 
-                      value="https://cxyfwxbirzskvoesgtia.supabase.co/functions/v1/ekart-webhook" 
-                      className="bg-secondary/30 font-mono text-xs"
-                    />
-                    <Button 
-                      variant="outline" 
-                      onClick={() => {
-                        navigator.clipboard.writeText("https://cxyfwxbirzskvoesgtia.supabase.co/functions/v1/ekart-webhook");
-                        toast({ title: "Copied", description: "Webhook URL copied to clipboard" });
-                      }}
-                    >
-                      Copy
-                    </Button>
-                  </div>
-                </div>
-
                 <div className="rounded-lg bg-info/10 p-4 border border-info/20 text-sm text-info-foreground">
                   <p className="font-semibold mb-1">Integration Info:</p>
                   <ul className="list-disc list-inside space-y-1 opacity-90">
-                    <li>COD orders are synced immediately upon checkout.</li>
-                    <li>Prepaid orders are synced after successful payment.</li>
-                    <li>Sync failures generate an email notification to admin.</li>
+                    <li>COD orders are synced immediately upon checkout; failures show under Ekart Logs.</li>
                     <li>Tracking IDs are automatically updated in the order details.</li>
                   </ul>
                 </div>

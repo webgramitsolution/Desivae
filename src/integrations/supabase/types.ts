@@ -14,60 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      admin_config_audit: {
-        Row: {
-          action: string
-          admin_id: string | null
-          created_at: string | null
-          id: string
-          ip_address: string | null
-          new_value: Json | null
-          old_value: Json | null
-        }
-        Insert: {
-          action: string
-          admin_id?: string | null
-          created_at?: string | null
-          id?: string
-          ip_address?: string | null
-          new_value?: Json | null
-          old_value?: Json | null
-        }
-        Update: {
-          action?: string
-          admin_id?: string | null
-          created_at?: string | null
-          id?: string
-          ip_address?: string | null
-          new_value?: Json | null
-          old_value?: Json | null
-        }
-        Relationships: []
-      }
-      admin_config_backups: {
-        Row: {
-          admin_id: string | null
-          config_snapshot: Json
-          created_at: string | null
-          id: string
-          name: string
-        }
-        Insert: {
-          admin_id?: string | null
-          config_snapshot: Json
-          created_at?: string | null
-          id?: string
-          name: string
-        }
-        Update: {
-          admin_id?: string | null
-          config_snapshot?: Json
-          created_at?: string | null
-          id?: string
-          name?: string
-        }
-        Relationships: []
-      }
       assistant_feedback: {
         Row: {
           created_at: string | null
@@ -351,53 +297,12 @@ export type Database = {
           },
         ]
       }
-      checkout_otp_verifications: {
-        Row: {
-          attempts: number
-          consumed_at: string | null
-          created_at: string
-          expires_at: string
-          id: string
-          last_sent_at: string
-          mobile_number: string
-          otp_hash: string
-          send_count: number
-          user_id: string | null
-          verified: boolean
-          verified_at: string | null
-        }
-        Insert: {
-          attempts?: number
-          consumed_at?: string | null
-          created_at?: string
-          expires_at: string
-          id?: string
-          last_sent_at?: string
-          mobile_number: string
-          otp_hash: string
-          send_count?: number
-          user_id?: string | null
-          verified?: boolean
-          verified_at?: string | null
-        }
-        Update: {
-          attempts?: number
-          consumed_at?: string | null
-          created_at?: string
-          expires_at?: string
-          id?: string
-          last_sent_at?: string
-          mobile_number?: string
-          otp_hash?: string
-          send_count?: number
-          user_id?: string | null
-          verified?: boolean
-          verified_at?: string | null
-        }
-        Relationships: []
-      }
       contact_inquiries: {
         Row: {
+          admin_notes: string | null
+          handled_at: string | null
+          handled_by: string | null
+          phone: string | null
           created_at: string | null
           email: string
           id: string
@@ -407,6 +312,10 @@ export type Database = {
           subject: string | null
         }
         Insert: {
+          admin_notes?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          phone?: string | null
           created_at?: string | null
           email: string
           id?: string
@@ -416,6 +325,10 @@ export type Database = {
           subject?: string | null
         }
         Update: {
+          admin_notes?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          phone?: string | null
           created_at?: string | null
           email?: string
           id?: string
@@ -440,15 +353,11 @@ export type Database = {
           is_active: boolean | null
           max_discount_amount: number | null
           min_order_amount: number | null
-          min_purchase_amount: number | null
           show_on_product: boolean | null
-          start_date: string | null
           starts_at: string | null
           title: string | null
-          usage_count: number | null
           usage_limit: number | null
           used_count: number | null
-          user_usage_limit: number | null
         }
         Insert: {
           auto_apply?: boolean | null
@@ -463,15 +372,11 @@ export type Database = {
           is_active?: boolean | null
           max_discount_amount?: number | null
           min_order_amount?: number | null
-          min_purchase_amount?: number | null
           show_on_product?: boolean | null
-          start_date?: string | null
           starts_at?: string | null
           title?: string | null
-          usage_count?: number | null
           usage_limit?: number | null
           used_count?: number | null
-          user_usage_limit?: number | null
         }
         Update: {
           auto_apply?: boolean | null
@@ -486,15 +391,11 @@ export type Database = {
           is_active?: boolean | null
           max_discount_amount?: number | null
           min_order_amount?: number | null
-          min_purchase_amount?: number | null
           show_on_product?: boolean | null
-          start_date?: string | null
           starts_at?: string | null
           title?: string | null
-          usage_count?: number | null
           usage_limit?: number | null
           used_count?: number | null
-          user_usage_limit?: number | null
         }
         Relationships: [
           {
@@ -576,117 +477,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      email_delivery_logs: {
-        Row: {
-          correlation_id: string | null
-          created_at: string
-          email_type: string
-          error_message: string | null
-          id: string
-          metadata: Json
-          order_id: string | null
-          provider: string
-          recipient: string
-          smtp_host: string | null
-          smtp_port: number | null
-          status: string
-          subject: string | null
-        }
-        Insert: {
-          correlation_id?: string | null
-          created_at?: string
-          email_type: string
-          error_message?: string | null
-          id?: string
-          metadata?: Json
-          order_id?: string | null
-          provider?: string
-          recipient: string
-          smtp_host?: string | null
-          smtp_port?: number | null
-          status?: string
-          subject?: string | null
-        }
-        Update: {
-          correlation_id?: string | null
-          created_at?: string
-          email_type?: string
-          error_message?: string | null
-          id?: string
-          metadata?: Json
-          order_id?: string | null
-          provider?: string
-          recipient?: string
-          smtp_host?: string | null
-          smtp_port?: number | null
-          status?: string
-          subject?: string | null
-        }
-        Relationships: []
-      }
-      email_logs: {
-        Row: {
-          content: string | null
-          id: string
-          metadata: Json | null
-          notification_type: string | null
-          recipient_email: string
-          sent_at: string
-          status: string | null
-          subject: string | null
-          template_name: string | null
-        }
-        Insert: {
-          content?: string | null
-          id?: string
-          metadata?: Json | null
-          notification_type?: string | null
-          recipient_email: string
-          sent_at?: string
-          status?: string | null
-          subject?: string | null
-          template_name?: string | null
-        }
-        Update: {
-          content?: string | null
-          id?: string
-          metadata?: Json | null
-          notification_type?: string | null
-          recipient_email?: string
-          sent_at?: string
-          status?: string | null
-          subject?: string | null
-          template_name?: string | null
-        }
-        Relationships: []
-      }
-      email_templates: {
-        Row: {
-          content: string
-          created_at: string
-          id: string
-          name: string
-          subject: string
-          version: number | null
-        }
-        Insert: {
-          content: string
-          created_at?: string
-          id?: string
-          name: string
-          subject: string
-          version?: number | null
-        }
-        Update: {
-          content?: string
-          created_at?: string
-          id?: string
-          name?: string
-          subject?: string
-          version?: number | null
-        }
-        Relationships: []
       }
       family_testimonials: {
         Row: {
@@ -972,13 +762,9 @@ export type Database = {
           ekart_sync_status: string | null
           id: string
           mobile_number: string | null
-          mobile_verified: boolean
-          mobile_verified_at: string | null
           notes: string | null
           order_number: string | null
           payment_status: string | null
-          razorpay_order_id: string | null
-          razorpay_payment_id: string | null
           shipping: number | null
           shipping_address: Json | null
           status: string | null
@@ -1000,13 +786,9 @@ export type Database = {
           ekart_sync_status?: string | null
           id?: string
           mobile_number?: string | null
-          mobile_verified?: boolean
-          mobile_verified_at?: string | null
           notes?: string | null
           order_number?: string | null
           payment_status?: string | null
-          razorpay_order_id?: string | null
-          razorpay_payment_id?: string | null
           shipping?: number | null
           shipping_address?: Json | null
           status?: string | null
@@ -1028,13 +810,9 @@ export type Database = {
           ekart_sync_status?: string | null
           id?: string
           mobile_number?: string | null
-          mobile_verified?: boolean
-          mobile_verified_at?: string | null
           notes?: string | null
           order_number?: string | null
           payment_status?: string | null
-          razorpay_order_id?: string | null
-          razorpay_payment_id?: string | null
           shipping?: number | null
           shipping_address?: Json | null
           status?: string | null
@@ -1054,63 +832,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      otp_verification_audit: {
-        Row: {
-          attempt_count: number
-          client_ip: string | null
-          id: string
-          is_locked_out: boolean
-          last_attempt_at: string | null
-          mobile_number: string
-          user_agent: string | null
-        }
-        Insert: {
-          attempt_count?: number
-          client_ip?: string | null
-          id?: string
-          is_locked_out?: boolean
-          last_attempt_at?: string | null
-          mobile_number: string
-          user_agent?: string | null
-        }
-        Update: {
-          attempt_count?: number
-          client_ip?: string | null
-          id?: string
-          is_locked_out?: boolean
-          last_attempt_at?: string | null
-          mobile_number?: string
-          user_agent?: string | null
-        }
-        Relationships: []
-      }
-      password_reset_otps: {
-        Row: {
-          created_at: string
-          email: string
-          expires_at: string
-          id: string
-          otp_code: string
-          verified: boolean
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          expires_at?: string
-          id?: string
-          otp_code: string
-          verified?: boolean
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          expires_at?: string
-          id?: string
-          otp_code?: string
-          verified?: boolean
-        }
-        Relationships: []
       }
       product_attribute_assignments: {
         Row: {
@@ -1302,66 +1023,6 @@ export type Database = {
           },
           {
             foreignKeyName: "product_offers_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      product_reels: {
-        Row: {
-          category_id: string | null
-          created_at: string | null
-          id: string
-          is_active: boolean | null
-          object_fit: string | null
-          product_id: string
-          show_on_home: boolean | null
-          show_on_product: boolean | null
-          sort_order: number | null
-          title: string | null
-          updated_at: string | null
-          video_url: string
-        }
-        Insert: {
-          category_id?: string | null
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          object_fit?: string | null
-          product_id: string
-          show_on_home?: boolean | null
-          show_on_product?: boolean | null
-          sort_order?: number | null
-          title?: string | null
-          updated_at?: string | null
-          video_url: string
-        }
-        Update: {
-          category_id?: string | null
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          object_fit?: string | null
-          product_id?: string
-          show_on_home?: boolean | null
-          show_on_product?: boolean | null
-          sort_order?: number | null
-          title?: string | null
-          updated_at?: string | null
-          video_url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_reels_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_reels_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
@@ -1736,276 +1397,6 @@ export type Database = {
         }
         Relationships: []
       }
-      rfq_cart_items: {
-        Row: {
-          created_at: string
-          id: string
-          notes: string | null
-          product_id: string | null
-          quantity: number
-          user_id: string
-          variation_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          notes?: string | null
-          product_id?: string | null
-          quantity?: number
-          user_id: string
-          variation_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          notes?: string | null
-          product_id?: string | null
-          quantity?: number
-          user_id?: string
-          variation_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rfq_cart_items_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rfq_cart_items_variation_id_fkey"
-            columns: ["variation_id"]
-            isOneToOne: false
-            referencedRelation: "product_variations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      rfq_items: {
-        Row: {
-          created_at: string
-          id: string
-          price_quoted: number | null
-          product_id: string | null
-          product_image: string | null
-          product_name: string | null
-          quantity: number
-          quoted_price: number | null
-          rfq_id: string | null
-          target_price: number | null
-          variation_details: string | null
-          variation_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          price_quoted?: number | null
-          product_id?: string | null
-          product_image?: string | null
-          product_name?: string | null
-          quantity: number
-          quoted_price?: number | null
-          rfq_id?: string | null
-          target_price?: number | null
-          variation_details?: string | null
-          variation_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          price_quoted?: number | null
-          product_id?: string | null
-          product_image?: string | null
-          product_name?: string | null
-          quantity?: number
-          quoted_price?: number | null
-          rfq_id?: string | null
-          target_price?: number | null
-          variation_details?: string | null
-          variation_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rfq_items_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rfq_items_rfq_id_fkey"
-            columns: ["rfq_id"]
-            isOneToOne: false
-            referencedRelation: "rfq_requests"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rfq_items_variation_id_fkey"
-            columns: ["variation_id"]
-            isOneToOne: false
-            referencedRelation: "product_variations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      rfq_requests: {
-        Row: {
-          address: string | null
-          admin_notes: string | null
-          attachments: string[] | null
-          buyer_type: string | null
-          city: string | null
-          company_name: string | null
-          country: string | null
-          created_at: string
-          customer_type: string | null
-          email: string | null
-          full_name: string | null
-          gst_number: string | null
-          id: string
-          phone: string | null
-          postal_code: string | null
-          product_id: string | null
-          product_name: string | null
-          quantity: number
-          quoted_price: number | null
-          rfq_number: string | null
-          state: string | null
-          status: string | null
-          target_price: number | null
-          user_id: string
-        }
-        Insert: {
-          address?: string | null
-          admin_notes?: string | null
-          attachments?: string[] | null
-          buyer_type?: string | null
-          city?: string | null
-          company_name?: string | null
-          country?: string | null
-          created_at?: string
-          customer_type?: string | null
-          email?: string | null
-          full_name?: string | null
-          gst_number?: string | null
-          id?: string
-          phone?: string | null
-          postal_code?: string | null
-          product_id?: string | null
-          product_name?: string | null
-          quantity: number
-          quoted_price?: number | null
-          rfq_number?: string | null
-          state?: string | null
-          status?: string | null
-          target_price?: number | null
-          user_id: string
-        }
-        Update: {
-          address?: string | null
-          admin_notes?: string | null
-          attachments?: string[] | null
-          buyer_type?: string | null
-          city?: string | null
-          company_name?: string | null
-          country?: string | null
-          created_at?: string
-          customer_type?: string | null
-          email?: string | null
-          full_name?: string | null
-          gst_number?: string | null
-          id?: string
-          phone?: string | null
-          postal_code?: string | null
-          product_id?: string | null
-          product_name?: string | null
-          quantity?: number
-          quoted_price?: number | null
-          rfq_number?: string | null
-          state?: string | null
-          status?: string | null
-          target_price?: number | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rfq_requests_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      security_audit_logs: {
-        Row: {
-          actor_id: string | null
-          created_at: string | null
-          email: string | null
-          event_type: string
-          id: string
-          ip_address: string | null
-          metadata: Json | null
-          status: string
-          user_agent: string | null
-        }
-        Insert: {
-          actor_id?: string | null
-          created_at?: string | null
-          email?: string | null
-          event_type: string
-          id?: string
-          ip_address?: string | null
-          metadata?: Json | null
-          status: string
-          user_agent?: string | null
-        }
-        Update: {
-          actor_id?: string | null
-          created_at?: string | null
-          email?: string | null
-          event_type?: string
-          id?: string
-          ip_address?: string | null
-          metadata?: Json | null
-          status?: string
-          user_agent?: string | null
-        }
-        Relationships: []
-      }
-      signup_otp_events: {
-        Row: {
-          correlation_id: string | null
-          created_at: string | null
-          email: string
-          expires_at: string | null
-          full_name: string | null
-          id: string
-          otp_code: string
-          password_hash: string | null
-        }
-        Insert: {
-          correlation_id?: string | null
-          created_at?: string | null
-          email: string
-          expires_at?: string | null
-          full_name?: string | null
-          id?: string
-          otp_code: string
-          password_hash?: string | null
-        }
-        Update: {
-          correlation_id?: string | null
-          created_at?: string | null
-          email?: string
-          expires_at?: string | null
-          full_name?: string | null
-          id?: string
-          otp_code?: string
-          password_hash?: string | null
-        }
-        Relationships: []
-      }
       site_settings: {
         Row: {
           created_at: string | null
@@ -2026,133 +1417,6 @@ export type Database = {
           value?: Json
         }
         Relationships: []
-      }
-      sms_delivery_receipts: {
-        Row: {
-          id: string
-          mobile_number: string
-          provider_msg_id: string
-          provider_response: Json | null
-          received_at: string | null
-          status: string
-        }
-        Insert: {
-          id?: string
-          mobile_number: string
-          provider_msg_id: string
-          provider_response?: Json | null
-          received_at?: string | null
-          status: string
-        }
-        Update: {
-          id?: string
-          mobile_number?: string
-          provider_msg_id?: string
-          provider_response?: Json | null
-          received_at?: string | null
-          status?: string
-        }
-        Relationships: []
-      }
-      sms_logs: {
-        Row: {
-          created_at: string
-          error_details: string | null
-          id: string
-          message_content: string | null
-          notification_type: string
-          order_id: string | null
-          phone_number: string
-          provider_name: string | null
-          provider_response: string | null
-          sent_at: string | null
-          status: string
-        }
-        Insert: {
-          created_at?: string
-          error_details?: string | null
-          id?: string
-          message_content?: string | null
-          notification_type: string
-          order_id?: string | null
-          phone_number: string
-          provider_name?: string | null
-          provider_response?: string | null
-          sent_at?: string | null
-          status?: string
-        }
-        Update: {
-          created_at?: string
-          error_details?: string | null
-          id?: string
-          message_content?: string | null
-          notification_type?: string
-          order_id?: string | null
-          phone_number?: string
-          provider_name?: string | null
-          provider_response?: string | null
-          sent_at?: string | null
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sms_logs_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      sms_rate_limits: {
-        Row: {
-          hits: number | null
-          key: string
-          window_start: string | null
-        }
-        Insert: {
-          hits?: number | null
-          key: string
-          window_start?: string | null
-        }
-        Update: {
-          hits?: number | null
-          key?: string
-          window_start?: string | null
-        }
-        Relationships: []
-      }
-      sms_retry_logs: {
-        Row: {
-          admin_id: string | null
-          created_at: string | null
-          id: string
-          original_log_id: string | null
-          status: string
-        }
-        Insert: {
-          admin_id?: string | null
-          created_at?: string | null
-          id?: string
-          original_log_id?: string | null
-          status: string
-        }
-        Update: {
-          admin_id?: string | null
-          created_at?: string | null
-          id?: string
-          original_log_id?: string | null
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sms_retry_logs_original_log_id_fkey"
-            columns: ["original_log_id"]
-            isOneToOne: false
-            referencedRelation: "sms_logs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       user_roles: {
         Row: {
@@ -2175,50 +1439,11 @@ export type Database = {
         }
         Relationships: []
       }
-      webhook_events: {
-        Row: {
-          created_at: string | null
-          event_type: string | null
-          id: string
-          payload: Json | null
-          response_body: string | null
-          status: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          event_type?: string | null
-          id?: string
-          payload?: Json | null
-          response_body?: string | null
-          status?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          event_type?: string | null
-          id?: string
-          payload?: Json | null
-          response_body?: string | null
-          status?: string | null
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      admin_order_sms_status: {
-        Args: { _order_id: string }
-        Returns: {
-          created_at: string
-          error_code: string
-          id: string
-          mobile_number: string
-          sent_at: string
-          sms_type: string
-          status: string
-        }[]
-      }
       admin_update_order_status: {
         Args: { _order_id: string; _status: string }
         Returns: {
@@ -2232,13 +1457,9 @@ export type Database = {
           ekart_sync_status: string | null
           id: string
           mobile_number: string | null
-          mobile_verified: boolean
-          mobile_verified_at: string | null
           notes: string | null
           order_number: string | null
           payment_status: string | null
-          razorpay_order_id: string | null
-          razorpay_payment_id: string | null
           shipping: number | null
           shipping_address: Json | null
           status: string | null
@@ -2255,23 +1476,6 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
-      }
-      check_rate_limit: {
-        Args: {
-          _event_type: string
-          _key: string
-          _lockout_minutes: number
-          _max_attempts: number
-          _window_minutes: number
-        }
-        Returns: {
-          is_locked: boolean
-          remaining_attempts: number
-        }[]
-      }
-      check_sms_rate_limit: {
-        Args: { _key: string; _max_hits: number; _window_seconds: number }
-        Returns: boolean
       }
       create_order_atomic: {
         Args: {
@@ -2296,13 +1500,9 @@ export type Database = {
           ekart_sync_status: string | null
           id: string
           mobile_number: string | null
-          mobile_verified: boolean
-          mobile_verified_at: string | null
           notes: string | null
           order_number: string | null
           payment_status: string | null
-          razorpay_order_id: string | null
-          razorpay_payment_id: string | null
           shipping: number | null
           shipping_address: Json | null
           status: string | null
@@ -2335,15 +1535,11 @@ export type Database = {
           is_active: boolean | null
           max_discount_amount: number | null
           min_order_amount: number | null
-          min_purchase_amount: number | null
           show_on_product: boolean | null
-          start_date: string | null
           starts_at: string | null
           title: string | null
-          usage_count: number | null
           usage_limit: number | null
           used_count: number | null
-          user_usage_limit: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -2374,33 +1570,8 @@ export type Database = {
           reviewer_name: string
         }[]
       }
-      get_sms_credentials: {
-        Args: never
-        Returns: {
-          api_key: string
-          order_template: string
-          otp_template: string
-          sender_id: string
-          webhook_secret: string
-        }[]
-      }
-      get_sms_delivery_metrics: {
-        Args: { _end_date: string; _start_date: string }
-        Returns: {
-          count: number
-          day: string
-          error_code: string
-          failure_rate: number
-          sms_type: string
-          status: string
-        }[]
-      }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
-      increment_coupon_usage: {
-        Args: { coupon_id_param: string }
-        Returns: undefined
-      }
-      is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
       list_all_coupons: {
         Args: never
         Returns: {
@@ -2416,15 +1587,11 @@ export type Database = {
           is_active: boolean | null
           max_discount_amount: number | null
           min_order_amount: number | null
-          min_purchase_amount: number | null
           show_on_product: boolean | null
-          start_date: string | null
           starts_at: string | null
           title: string | null
-          usage_count: number | null
           usage_limit: number | null
           used_count: number | null
-          user_usage_limit: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -2448,15 +1615,11 @@ export type Database = {
           is_active: boolean | null
           max_discount_amount: number | null
           min_order_amount: number | null
-          min_purchase_amount: number | null
           show_on_product: boolean | null
-          start_date: string | null
           starts_at: string | null
           title: string | null
-          usage_count: number | null
           usage_limit: number | null
           used_count: number | null
-          user_usage_limit: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -2475,18 +1638,6 @@ export type Database = {
           reviewer_name: string
         }[]
       }
-      list_signup_otp_events: {
-        Args: never
-        Returns: {
-          correlation_id: string
-          created_at: string
-          email: string
-          expires_at: string
-          full_name: string
-          id: string
-          otp_code: string
-        }[]
-      }
       list_users_with_roles: {
         Args: never
         Returns: {
@@ -2496,32 +1647,8 @@ export type Database = {
           user_id: string
         }[]
       }
-      log_security_audit_access:
-        | {
-            Args: { _event_type: string; _metadata?: Json }
-            Returns: undefined
-          }
-        | {
-            Args: { _event_type: string; _metadata?: Json; _status?: string }
-            Returns: undefined
-          }
-      log_security_event: {
-        Args: {
-          _actor_id: string
-          _email: string
-          _event_type: string
-          _metadata: Json
-          _status: string
-        }
-        Returns: undefined
-      }
       mark_conversation_read: {
         Args: { _conversation_id: string }
-        Returns: undefined
-      }
-      mark_message_read: { Args: { _message_id: string }; Returns: undefined }
-      record_admin_config_audit: {
-        Args: { _action: string; _new_value: Json; _old_value: Json }
         Returns: undefined
       }
       validate_coupon: {
@@ -2534,6 +1661,7 @@ export type Database = {
           id: string
           max_discount_amount: number
           min_order_amount: number
+          starts_at: string | null
         }[]
       }
     }

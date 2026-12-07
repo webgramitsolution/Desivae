@@ -21,20 +21,6 @@ async function recordUploadEvent(payload: { ok: boolean; message: string; bucket
     localStorage.setItem("admin_upload_log", JSON.stringify(existing.slice(0, 25)));
     if (!payload.ok) localStorage.setItem("admin_last_upload_error", JSON.stringify(entry));
     window.dispatchEvent(new CustomEvent("admin-upload-event", { detail: entry }));
-
-    // Persist to database for admin tracing
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      // Use dynamic query to bypass type errors before schema is refreshed
-      await (supabase.from("storage_upload_logs" as any) as any).insert({
-        admin_id: user.id,
-        bucket_id: payload.bucket,
-        file_name: payload.fileName || "unknown",
-        status: payload.ok ? "success" : "failed",
-        error_message: payload.ok ? null : payload.message,
-        correlation_id: payload.correlationId,
-      });
-    }
   } catch (err) {
     console.warn("Failed to log upload event:", err);
   }

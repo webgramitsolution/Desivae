@@ -120,23 +120,18 @@ function ContactForm() {
     }
     setSending(true);
     try {
-      const { error } = await supabase.functions.invoke("send-contact-form", {
-        body: {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          subject: form.subject.trim(),
-          message: form.message.trim(),
-          honeypot: form.website,
-        },
+      const { error } = await supabase.from("contact_inquiries").insert({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
       });
       if (error) throw error;
       setSubmitted(true);
     } catch (err: any) {
       console.error("Contact form error:", err);
-      const msg = err?.message?.includes("Too many")
-        ? "You've submitted too many inquiries. Please try again in a few minutes."
-        : "Please try again or email us directly at info@webgramitsolution.";
+      const msg = "Please try again in a few minutes.";
       toast({ title: "Failed to send", description: msg, variant: "destructive" });
     }
     setSending(false);

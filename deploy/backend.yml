@@ -37,6 +37,8 @@ services:
     environment:
       DB: postgres://supabase_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       PW: ${POSTGRES_PASSWORD}
+      # Comma-separated emails that are admins (on sign-up, and existing accounts at start). Kept out of git.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
     volumes:
       - desivae_src:/repo:ro
     command:
@@ -51,8 +53,20 @@ services:
         CREATE SCHEMA IF NOT EXISTS ops;
         REVOKE ALL ON SCHEMA ops FROM PUBLIC;
         CREATE TABLE IF NOT EXISTS ops.applied (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
+        CREATE TABLE IF NOT EXISTS ops.admin_emails (email text PRIMARY KEY);
         SQL
         echo "roles ready"
+        admins() {
+          psql "$$DB" -q -v ON_ERROR_STOP=1 -v emails="$$ADMIN_EMAIL" <<'SQL'
+        INSERT INTO ops.admin_emails (email)
+          SELECT lower(trim(e)) FROM unnest(string_to_array(:'emails', ',')) e WHERE trim(e) <> ''
+          ON CONFLICT DO NOTHING;
+        SQL
+          [ -n "$$(psql "$$DB" -qtAc "select to_regclass('public.user_roles')")" ] || return 0
+          psql "$$DB" -qc "insert into public.user_roles (user_id, role)
+            select u.id, 'admin' from auth.users u join ops.admin_emails a on a.email = lower(u.email)
+            on conflict do nothing"
+        }
         while true; do
           for f in $$(ls /repo/supabase/vps-migrations/*.sql 2>/dev/null | sort); do
             n=$$(basename "$$f")
@@ -64,6 +78,7 @@ services:
               echo "FAILED $$n"
             fi
           done
+          admins
           sleep 60
         done
 

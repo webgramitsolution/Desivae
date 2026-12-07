@@ -1,8 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { X, Download, Share, Plus, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
-import { detectPlatform, runPWADiagnostics, type PWAPlatform, type PWADiagnostics } from "./pwaDiagnostics";
-import { sendPWATelemetry } from "./pwaTelemetry";
+import { detectPlatform, type PWAPlatform } from "./pwaDiagnostics";
 
 const DISMISS_KEY = "pwa-install-dismissed-at";
 const DISMISS_DAYS = 7;
@@ -17,21 +16,11 @@ export const PWAInstallPrompt = () => {
   const [visible, setVisible] = useState(false);
   const [showIOSSheet, setShowIOSSheet] = useState(false);
   const [platform, setPlatform] = useState<PWAPlatform>("unknown");
-  const [diag, setDiag] = useState<PWADiagnostics | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const p = detectPlatform();
     setPlatform(p);
-
-    runPWADiagnostics().then((d) => {
-      setDiag(d);
-      sendPWATelemetry("page_load", d, { dedupe: true });
-      sendPWATelemetry("diagnostics_run", d, { dedupe: true });
-      if (!d.manifestParsed || d.manifestErrors.length > 0) {
-        sendPWATelemetry("manifest_invalid", d, { meta: { errors: d.manifestErrors } });
-      }
-    });
 
     const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
     const withinCooldown =
@@ -54,20 +43,17 @@ export const PWAInstallPrompt = () => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
       setVisible(true);
-      sendPWATelemetry("install_available", diag, { dedupe: true });
     };
     const onStoredBeforeInstall = () => {
       if (window.desivaeDeferredInstallPrompt) {
         setDeferred(window.desivaeDeferredInstallPrompt as BeforeInstallPromptEvent);
         setVisible(true);
-        sendPWATelemetry("install_available", diag, { dedupe: true });
       }
     };
     const onInstalled = () => {
       setVisible(false);
       setShowIOSSheet(false);
       setDeferred(null);
-      sendPWATelemetry("install_completed", diag);
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
@@ -82,28 +68,19 @@ export const PWAInstallPrompt = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (visible) sendPWATelemetry("install_prompt_shown", diag, { dedupe: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
-
   const handleInstall = async () => {
     if (platform === "ios-safari") {
       setShowIOSSheet(true);
-      sendPWATelemetry("ios_instructions_shown", diag);
       return;
     }
     if (!deferred) {
       if (platform === "android-chrome")
-        toast.info("Chrome menu (â‹®) â†’ ‘Install app’ / ‘Add to Home screen’.");
+        toast.info("Chrome menu (⋮) → ‘Install app’ / ‘Add to Home screen’.");
       else toast.info("Browser menu se ‘Install app’ select karein.");
       return;
     }
     await deferred.prompt();
-    const choice = await deferred.userChoice;
-    sendPWATelemetry(choice.outcome === "accepted" ? "install_accepted" : "install_dismissed", diag, {
-      outcome: choice.outcome,
-    });
+    await deferred.userChoice;
     window.desivaeDeferredInstallPrompt = undefined as any;
     setVisible(false);
     setDeferred(null);
@@ -113,7 +90,6 @@ export const PWAInstallPrompt = () => {
     localStorage.setItem(DISMISS_KEY, String(Date.now()));
     setVisible(false);
     setShowIOSSheet(false);
-    sendPWATelemetry("install_dismissed", diag, { outcome: "user_dismissed_card" });
   };
 
   const handleCopyUrl = async () => {

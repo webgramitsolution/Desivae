@@ -4,7 +4,7 @@
  * These tests hit the live Data API as an anonymous client and assert that the
  * previously-fixed findings stay fixed:
  *  - orders / order_items are NOT publicly readable
- *  - rfq_requests / rfq_items / rfq_cart_items are NOT publicly readable
+ *  - profiles and the courier credentials setting are NOT publicly readable
  *  - user_roles cannot be inserted / updated / deleted by an anon caller
  *
  * They are network tests. Set `SKIP_NETWORK_TESTS=1` (or run without the env
@@ -36,18 +36,13 @@ d("RLS regression – anon must not reach sensitive tables", () => {
     expect(!!error || (data ?? []).length === 0).toBe(true);
   });
 
-  it("cannot SELECT rfq_requests", async () => {
-    const { data, error } = await anon.from("rfq_requests").select("id").limit(1);
+  it("cannot SELECT profiles", async () => {
+    const { data, error } = await anon.from("profiles").select("id").limit(1);
     expect(!!error || (data ?? []).length === 0).toBe(true);
   });
 
-  it("cannot SELECT rfq_items", async () => {
-    const { data, error } = await anon.from("rfq_items").select("id").limit(1);
-    expect(!!error || (data ?? []).length === 0).toBe(true);
-  });
-
-  it("cannot SELECT rfq_cart_items", async () => {
-    const { data, error } = await anon.from("rfq_cart_items").select("id").limit(1);
+  it("cannot SELECT the ekart_settings row", async () => {
+    const { data, error } = await anon.from("site_settings").select("key").eq("key", "ekart_settings");
     expect(!!error || (data ?? []).length === 0).toBe(true);
   });
 
