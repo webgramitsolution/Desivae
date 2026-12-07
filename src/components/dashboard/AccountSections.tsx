@@ -300,7 +300,7 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
       {preferencesForm}
       <div className={cn(panel, "bg-[#fbe8e6]")}><h2 className={cn(heading, "text-xl")}>Delete Account</h2><p className="my-2 text-sm">Contact support to request account deletion.</p><Button variant="outline" onClick={openSupport}>Contact Support</Button></div>
     </>}
-    {tab === "Security" && <div className={panel}><h2 className={cn(heading, "text-xl")}>Password</h2><p className="my-2 text-sm">Request a secure reset link for your account.</p><Button asChild className={primary}><Link to="/forgot-password">Reset Password</Link></Button></div>}
+    {tab === "Security" && <div className={panel}><h2 className={cn(heading, "text-xl")}>Password</h2><ChangePassword /></div>}
     {tab === "Notifications" && <form className={cn(panel, "space-y-3")} onSubmit={savePreferences}>
       <h2 className={cn(heading, "text-xl")}>Communication Preferences</h2>
       <label className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm"><span><strong>Promotions and offers</strong><span className="block text-muted-foreground">Record whether you’d like to hear about offers.</span></span><input type="checkbox" checked={offers} onChange={event => setOffers(event.target.checked)} /></label>
@@ -315,3 +315,26 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
   </section>;
 }
 
+// Signed-in users change their password directly (no reset e-mails on this site).
+function ChangePassword() {
+  const { toast } = useToast();
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (password.length < 8) { toast({ title: "Use at least 8 characters", variant: "destructive" }); return; }
+    setSaving(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setSaving(false);
+    if (error) { toast({ title: error.message, variant: "destructive" }); return; }
+    setPassword("");
+    toast({ title: "Password updated" });
+  };
+  return (
+    <form onSubmit={save} className="mt-2 flex max-w-sm flex-col gap-2">
+      <Label htmlFor="new-password">New password</Label>
+      <Input id="new-password" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+      <Button type="submit" disabled={saving} className={primary}>{saving ? "Saving…" : "Update password"}</Button>
+    </form>
+  );
+}

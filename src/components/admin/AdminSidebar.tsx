@@ -24,7 +24,6 @@ import {
   SlidersHorizontal,
   ShieldAlert,
   Activity,
-  Mail,
   Bot,
   Inbox,
   Newspaper,
@@ -62,7 +61,6 @@ const menuItems = [
   { icon: MessageSquare, label: "Chat", href: "/admin/chat" },
   { icon: Inbox, label: "Contact Inquiries", href: "/admin/contact-inquiries" },
     
-    { icon: Mail, label: "Email & SMTP", href: "/admin/email-settings" },
     { icon: ShieldAlert, label: "Security Logs", href: "/admin/security-logs" },
    { icon: Bell, label: "Notifications", href: "/admin/notifications" },
   { icon: UserCog, label: "Roles", href: "/admin/roles" },

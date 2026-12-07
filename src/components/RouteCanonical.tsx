@@ -8,8 +8,6 @@ const NOINDEX_PREFIXES = [
   "/admin",
   "/dashboard",
   "/checkout",
-  "/reset-password",
-  "/forgot-password",
   "/login",
   "/signup",
   "/pwa-diagnostics",

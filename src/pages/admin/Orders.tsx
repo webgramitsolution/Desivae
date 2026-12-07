@@ -40,7 +40,6 @@ import {
   ArrowLeft,
   Download,
   Phone,
-  Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -423,36 +422,6 @@ export default function AdminOrders() {
                     >
                       <Truck className="h-4 w-4" />
                       Sync to Ekart
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="gap-2"
-                      onClick={async () => {
-                        try {
-                          let notificationType = selectedOrder.status === 'pending' ? 'new_order' : `order_${selectedOrder.status || 'processing'}`;
-                          if (notificationType === 'confirmed') notificationType = 'order_confirmed';
-                          if (notificationType === 'shipped') notificationType = 'order_shipped';
-                          if (notificationType === 'delivered') notificationType = 'order_delivered';
-                          if (notificationType === 'cancelled') notificationType = 'order_cancelled';
-
-                          const { data, error } = await supabase.functions.invoke("send-order-notification", {
-                            body: {
-                              type: notificationType,
-                              order_id: selectedOrder.id,
-                            },
-                          });
-                          if (error) throw error;
-                          if (data?.success !== true) throw new Error(data?.error || 'Email delivery failed');
-                          
-                          toast({ title: "Email Resent", description: `Notification (${notificationType}) has been sent.` });
-                        } catch (err) {
-                          toast({ title: "Failed to resend", description: "Check SMTP configuration.", variant: "destructive" });
-                        }
-                      }}
-                    >
-                      <Mail className="h-4 w-4" />
-                      Resend Email
                     </Button>
                   </div>
                 </div>

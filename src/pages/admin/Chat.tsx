@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   Send,
   Loader2,
-  Mail,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -208,11 +207,6 @@ export default function AdminChat() {
             </h2>
               <Button variant="ghost" size="icon" aria-label="Refresh chats" onClick={fetchConversations}>
                 <Clock className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/admin/dev/email-preview-internal" className="text-xs">
-                  <Mail className="h-4 w-4 mr-1" /> Preview
-                </Link>
               </Button>
             </div>
           <div className="relative">

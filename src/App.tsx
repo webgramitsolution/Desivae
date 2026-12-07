@@ -28,8 +28,6 @@ const Chat = lazy(() => import("./pages/Chat"));
 const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PageContent = lazy(() => import("./pages/PageContent"));
-const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -39,7 +37,6 @@ const PWADiagnosticsPage = lazy(() => import("./pages/PWADiagnostics"));
 const SEOChecklist = lazy(() => import("./pages/SEOChecklist"));
 
 const BambooVsCottonGuide = lazy(() => import("./pages/guides/BambooVsCottonTowels"));
-const EmailPreview = lazy(() => import("./pages/dev/EmailPreview"));
 const VoiceAssistant = lazy(() => import("./components/voice/VoiceAssistant").then(m => ({ default: m.VoiceAssistant })));
 
 
@@ -76,7 +73,6 @@ const AdminWebhookLogs = lazy(() => import("./pages/admin/WebhookLogs"));
 const AdminSecurityLogs = lazy(() => import("./pages/admin/SecurityLogs"));
 const InvoicePreview = lazy(() => import("./pages/dev/InvoicePreview"));
 const AdminSecurityDiagnostics = lazy(() => import("./pages/admin/SecurityDiagnostics"));
-const AdminEmailSettings = lazy(() => import("./pages/admin/EmailSettings"));
 const AdminHomeMerchandising = lazy(() => import("./pages/admin/HomeMerchandising"));
 
 
@@ -115,8 +111,6 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/products" element={<Products />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/product/:id" element={<ProductDetail />} />
@@ -172,9 +166,7 @@ const App = () => (
                 <Route path="family-testimonials" element={<AdminFamilyTestimonials />} />
                 <Route path="webhook-logs" element={<AdminWebhookLogs />} />
                  <Route path="security-logs" element={<AdminSecurityLogs />} />
-                 <Route path="email-settings" element={<AdminEmailSettings />} />
                  <Route path="dev/invoice-preview" element={<InvoicePreview />} />
-                 <Route path="dev/email-preview-internal" element={<EmailPreview />} />
                  
               </Route>
 

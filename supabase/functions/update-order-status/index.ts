@@ -1,7 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { z } from 'npm:zod@3.23.8'
-import { notifyOrder } from '../_shared/order-notification.ts'
 
 const BodySchema = z.object({
   order_id: z.string().uuid(),
@@ -35,17 +34,7 @@ Deno.serve(async (req) => {
 
     const { data: order, error } = await admin.rpc('admin_update_order_status', { _order_id: parsed.data.order_id, _status: parsed.data.status })
     if (error || !order) return json({ success: false, error: error?.message || 'Order update failed' }, 400)
-    const typeMap: Record<string, string> = {
-      pending: 'new_order',
-      confirmed: 'order_confirmed',
-      processing: 'order_processing',
-      shipped: 'order_shipped',
-      delivered: 'order_delivered',
-      cancelled: 'order_cancelled'
-    }
-    const type = typeMap[parsed.data.status] || 'order_processing'
-    const emailSent = await notifyOrder(`${Deno.env.get('SUPABASE_URL')}/functions/v1`, authHeader, order.id, type)
-    return json({ success: true, order, email_sent: emailSent })
+    return json({ success: true, order })
   } catch (error) {
     return json({ success: false, error: error instanceof Error ? error.message : 'Order update failed' }, 500)
   }
