@@ -3,15 +3,22 @@
 @tailwind utilities;
 
 @layer base {
-  /* Minimalistic scrollbar */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.2) transparent;
+  /* Minimalistic scrollbar. Standard props only for Firefox: Chrome ignores the
+     ::-webkit rules below (and draws a wide arrowed bar) whenever scrollbar-width is set. */
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--muted-foreground) / 0.2) transparent;
+    }
   }
 
   *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 4px;
+    height: 4px;
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
   }
 
   *::-webkit-scrollbar-track {

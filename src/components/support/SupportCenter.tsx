@@ -76,7 +76,7 @@ export const faqCategories = [
 
 const contactOptions = [
   { icon: MessageSquare, title: "WhatsApp Support", label: "Chat Now", mobile: "Chat Now", description: "Chat with us on WhatsApp", action: "https://wa.me/917551120242", tone: "bg-emerald-50 text-[#008c49]" },
-  { icon: Phone, title: "Phone Support", label: "+91 75511 20242", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917551120242", tone: "bg-[#fff0ef] text-[#a60810]" },
+  { icon: Phone, title: "Phone Support", label: "+91 75511 20242", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917551120242", tone: "bg-[#f5f3ff] text-[#5a4fcf]" },
   { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:info@webgramitsolution", tone: "bg-blue-50 text-blue-700" },
 ];
 
@@ -247,8 +247,8 @@ const popularTopics = [
   { icon: UserRound, name: "Account & Profile", topic: "Account & Registration", detail: "Login, profile and account settings", tone: "bg-cyan-50 text-cyan-700" },
 ];
 
-const card = "rounded-xl border border-[#eee4dd] bg-white p-4 sm:p-5";
-const title = "font-serif font-bold text-[#800b12]";
+const card = "rounded-xl border border-[#e7e5f4] bg-white p-4 sm:p-5";
+const title = "font-serif font-bold text-[#5a4fcf]";
 
 export function SupportCenter({ openChat }: { openChat?: () => void }) {
   const [query, setQuery] = useState("");
@@ -277,15 +277,15 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
       <div className="relative min-w-0 flex-1"><Search aria-hidden className="absolute left-3 top-3 size-4 text-slate-500" />
         <Input className="h-10 bg-white pl-9" aria-label="Search help articles" placeholder="Search for help articles…" value={draftQuery} onChange={event => setDraftQuery(event.target.value)} />
       </div>
-      <Button type="submit" className="h-10 bg-[#850800] px-3 text-white hover:bg-[#650600]" aria-label="Search"><Search size={17} className="lg:hidden" /><span className="hidden lg:inline">Search</span></Button>
+      <Button type="submit" className="h-10 bg-[#5a4fcf] px-3 text-white hover:bg-[#4a40b8]" aria-label="Search"><Search size={17} className="lg:hidden" /><span className="hidden lg:inline">Search</span></Button>
     </form>
   );
 
   const hero = (
-    <div className="relative isolate flex min-h-24 items-center overflow-hidden rounded-lg bg-[#fae8e6] px-3 py-3 lg:min-h-36 lg:px-6 lg:py-4">
+    <div className="relative isolate flex min-h-24 items-center overflow-hidden rounded-lg bg-[#ebe7ff] px-3 py-3 lg:min-h-36 lg:px-6 lg:py-4">
       <img src="/cdn/support-center-hero.webp" alt="" className="absolute inset-y-0 left-0 -z-10 h-full w-2/5 object-cover object-[80%_center] lg:left-auto lg:right-0 lg:w-[34%]" />
-      <div className="ml-[36%] w-[64%] rounded-md bg-[#fff7f6]/90 p-2 lg:ml-0 lg:w-[72%] lg:bg-transparent lg:p-0">
-        <div className="flex items-center gap-4"><Headphones aria-hidden className="hidden size-10 text-[#850800] lg:block" />
+      <div className="ml-[36%] w-[64%] rounded-md bg-[#f5f3ff]/90 p-2 lg:ml-0 lg:w-[72%] lg:bg-transparent lg:p-0">
+        <div className="flex items-center gap-4"><Headphones aria-hidden className="hidden size-10 text-[#5a4fcf] lg:block" />
           <div>{openChat ? <h2 className={`${title} text-lg lg:text-2xl`}>How can we help you?</h2> : <h1 id="support-hero-heading" className={`${title} text-lg lg:text-2xl`}>How can we help you?</h1>}
             <p className="mt-1 text-xs text-slate-600 lg:text-sm">Search for answers or browse our help topics.</p></div>
         </div>
@@ -305,8 +305,8 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
       {shortcuts.map(({ icon: Icon, title: name, label, body, to, topic: shortcut, tone }) => {
         const content = <><span className={`mb-2 inline-flex rounded-full p-2 ${tone}`}><Icon size={21} /></span>
           <span className={`block text-xs leading-tight lg:text-base ${title}`}>{name}</span><span className="mt-1 hidden text-sm text-slate-600 lg:block">{body}</span>
-          <span className="mt-2 hidden items-center gap-1 text-sm font-semibold text-[#a50709] lg:inline-flex">{label}<ArrowRight size={14} /></span></>;
-        const classes = "block rounded-lg border border-[#eee9e6] bg-white px-1 py-3 text-center hover:border-[#bc7775] lg:p-4 lg:text-left";
+          <span className="mt-2 hidden items-center gap-1 text-sm font-semibold text-[#5a4fcf] lg:inline-flex">{label}<ArrowRight size={14} /></span></>;
+        const classes = "block rounded-lg border border-[#e7e5f4] bg-white px-1 py-3 text-center hover:border-[#a59ef0] lg:p-4 lg:text-left";
         return to ? <Link className={classes} key={name} to={to}>{content}</Link> :
           <button className={classes} key={name} type="button" onClick={() => chooseTopic(shortcut ?? "")}>{content}</button>;
       })}
@@ -318,16 +318,16 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
           <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             {popularTopics.map(({ icon: Icon, name, topic: key, detail, tone }) => <button type="button" key={name}
               onClick={() => chooseTopic(topic === key ? "" : key)} aria-pressed={topic === key}
-              className="flex items-center gap-2 rounded-md border border-slate-100 p-2 text-left hover:bg-[#fcf4ee] aria-pressed:bg-[#fbe8e6]">
+              className="flex items-center gap-2 rounded-md border border-slate-100 p-2 text-left hover:bg-[#f5f3ff] aria-pressed:bg-[#ebe7ff]">
               <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={18} /></span><span className="min-w-0 flex-1 text-xs font-semibold">{name}<span className="mt-0.5 block font-normal text-slate-600">{detail}</span></span><ChevronRight size={14} />
             </button>)}
           </div>
         </section>
         <section ref={faq} className={card}><div className="flex flex-wrap items-center justify-between gap-1">
           <h2 className={`${title} text-xl`}>{topic || "Frequently Asked Questions"}</h2>
-          <Button type="button" variant="link" className="text-[#9b0908]" onClick={() => { chooseTopic(""); setShowAll(true); }}>View All FAQs <ArrowRight size={14} className="ml-1" /></Button>
+          <Button type="button" variant="link" className="text-[#5a4fcf]" onClick={() => { chooseTopic(""); setShowAll(true); }}>View All FAQs <ArrowRight size={14} className="ml-1" /></Button>
         </div>
-          {visible.length ? <div role="region" aria-label="FAQ answers" tabIndex={0} className={`mt-2 rounded focus-visible:outline focus-visible:outline-[#850d12] ${openChat ? "" : "lg:max-h-[min(52dvh,29rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"}`}><Accordion type="single" collapsible>
+          {visible.length ? <div role="region" aria-label="FAQ answers" tabIndex={0} className={`mt-2 rounded focus-visible:outline focus-visible:outline-[#5a4fcf] ${openChat ? "" : "lg:max-h-[min(52dvh,29rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"}`}><Accordion type="single" collapsible>
             {visible.map(faq => <AccordionItem key={faq.question} value={faq.question}>
               <AccordionTrigger className="justify-start gap-2 py-3 text-left [&>svg:last-child]:hidden"><Plus aria-hidden size={16} className="shrink-0" />{faq.question}</AccordionTrigger><AccordionContent>{faq.answer}</AccordionContent>
             </AccordionItem>)}
@@ -338,16 +338,16 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
         <p className="mt-1 text-sm text-muted-foreground">Get in touch with our support team.</p>
         <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
           {contactOptions.map(({ icon: Icon, title: name, label, mobile, description, action, tone }) =>
-            <a key={name} href={action} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-slate-100 p-2 text-center hover:bg-[#fcf4ee] lg:flex-row lg:text-left">
+            <a key={name} href={action} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-slate-100 p-2 text-center hover:bg-[#f5f3ff] lg:flex-row lg:text-left">
               <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={19} /></span>
               <span className="min-w-0 text-xs"><strong className="lg:hidden">{mobile}</strong><strong className="hidden lg:block">{name}</strong>
-                <span className="hidden text-slate-600 lg:block">{description}</span><span className={`mt-1 hidden font-semibold lg:inline-block ${name === "WhatsApp Support" ? "rounded border border-emerald-600 px-2 py-1 text-emerald-800" : "text-[#850800]"}`}>{label}</span>
+                <span className="hidden text-slate-600 lg:block">{description}</span><span className={`mt-1 hidden font-semibold lg:inline-block ${name === "WhatsApp Support" ? "rounded border border-emerald-600 px-2 py-1 text-emerald-800" : "text-[#5a4fcf]"}`}>{label}</span>
               </span>
             </a>)}
         </div>
         <div className="my-3 hidden items-center gap-2 text-xs text-slate-500 lg:flex"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
-        <Button type="button" className="mt-3 w-full gap-2 bg-[#850800] px-2 text-xs text-white hover:bg-[#650600] lg:mt-0" onClick={() => setShowRequest(true)}><Ticket size={16} />Raise a Support Request</Button>
-        <Link to="/chat" onClick={event => { if (openChat) { event.preventDefault(); openChat(); } }} className="mt-2 block text-center text-xs text-[#850800] underline">Start Live Chat</Link>
+        <Button type="button" className="mt-3 w-full gap-2 bg-[#5a4fcf] px-2 text-xs text-white hover:bg-[#4a40b8] lg:mt-0" onClick={() => setShowRequest(true)}><Ticket size={16} />Raise a Support Request</Button>
+        <Link to="/chat" onClick={event => { if (openChat) { event.preventDefault(); openChat(); } }} className="mt-2 block text-center text-xs text-[#5a4fcf] underline">Start Live Chat</Link>
       </aside>
       <Dialog open={showRequest} onOpenChange={setShowRequest}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">

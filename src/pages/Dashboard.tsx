@@ -435,7 +435,7 @@ export default function Dashboard() {
     const status = String(order.status || "pending");
     const image = items.find(item => item.product_image)?.product_image;
     return (
-      <article key={order.id} className="rounded-xl border border-[#eee4dd] bg-white p-3 sm:p-4">
+      <article key={order.id} className="rounded-xl border border-[#e7e5f4] bg-white p-3 sm:p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="font-semibold">Order #{order.order_number || order.id}</h3>
@@ -451,7 +451,7 @@ export default function Dashboard() {
         </div>
         <div className="mt-4 flex gap-4">
           {image ? <img src={image} alt={items[0]?.product_name || ""} className="h-20 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
-            : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-[#fbefe1] text-[#860d13]"><Package /></div>}
+            : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-[#f5f3ff] text-[#5a4fcf]"><Package /></div>}
           <div className={cn("min-w-0 flex-1", compact && "hidden sm:block")}><OrderProgress status={status} placedAt={order.created_at} /></div>
           {compact && <Button size="sm" variant="ghost" className="ml-auto self-center sm:hidden" aria-label="View order details" onClick={() => { setActiveTab("orders"); void viewOrder(order); }}><ChevronRight size={20} /></Button>}
         </div>
@@ -475,39 +475,39 @@ export default function Dashboard() {
   const accountLinks = [...shortcuts.slice(2), { label: "Account Settings", detail: "Profile and preferences", icon: Settings, action: () => selectTab("profile") }];
   const OverviewContent = () => (
     <div className="space-y-4">
-      <section className="relative isolate overflow-hidden rounded-xl border border-[#eedac4] bg-[#fae6ca] p-5 sm:min-h-40 sm:p-7">
+      <section className="relative isolate overflow-hidden rounded-xl border border-[#e7e5f4] bg-[#ebe7ff] p-5 sm:min-h-40 sm:p-7">
         <img src="/cdn/account-mithai-hero.webp" alt="" fetchPriority="high" className="absolute inset-y-0 right-0 -z-20 h-full w-[66%] object-cover object-right sm:w-[65%]" />
-        <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[58%] bg-gradient-to-r from-[#fff3df] from-65% to-transparent sm:w-[53%]" />
-        <h1 className="max-w-[58%] break-words font-serif text-3xl font-bold leading-tight text-[#800b12] sm:text-4xl">Welcome back,<br />{profile?.full_name || "Buyer"}!</h1>
-        <p className="mt-2 text-sm font-medium text-[#800b12]">Good food, good blessings.</p>
+        <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[58%] bg-gradient-to-r from-[#f5f3ff] from-65% to-transparent sm:w-[53%]" />
+        <h1 className="max-w-[58%] break-words font-serif text-3xl font-bold leading-tight text-[#5a4fcf] sm:text-4xl">Welcome back,<br />{profile?.full_name || "Buyer"}!</h1>
+        <p className="mt-2 text-sm font-medium text-[#5a4fcf]">Good food, good blessings.</p>
       </section>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {shortcuts.map(({ label, detail, icon: Icon, action }) => (
-          <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-16 items-center gap-2 rounded-lg border border-[#eee4dd] bg-white p-3 text-left text-sm hover:border-[#b84d53] disabled:opacity-60">
-            <span className="shrink-0 rounded-full bg-[#fff0dd] p-2 text-[#840e14]"><Icon size={18} /></span>
+          <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-16 items-center gap-2 rounded-lg border border-[#e7e5f4] bg-white p-3 text-left text-sm hover:border-[#7c72e0] disabled:opacity-60">
+            <span className="shrink-0 rounded-full bg-[#f5f3ff] p-2 text-[#5a4fcf]"><Icon size={18} /></span>
             <span><strong className="block font-semibold">{label}</strong><span className="hidden text-xs text-muted-foreground xl:block">{detail}</span></span>
           </button>
         ))}
       </div>
       <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_15rem]">
-        <section className="min-w-0 rounded-xl border border-[#eee4dd] bg-white p-3">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-1"><h2 className="flex items-center gap-2 font-serif text-xl font-bold text-[#800b12]"><Package size={20} />Recent Orders</h2>
-            <Button variant="link" className="text-[#850d12]" onClick={() => selectTab("orders")}>View All Orders</Button></div>
+        <section className="min-w-0 rounded-xl border border-[#e7e5f4] bg-white p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-1"><h2 className="flex items-center gap-2 font-serif text-xl font-bold text-[#5a4fcf]"><Package size={20} />Recent Orders</h2>
+            <Button variant="link" className="text-[#5a4fcf]" onClick={() => selectTab("orders")}>View All Orders</Button></div>
           {isLoading ? <Loader2 className="animate-spin" aria-label="Loading orders" /> : orders.length ?
             <div className="space-y-2">{orders.slice(0, 2).map(order => renderOrderCard(order, true))}</div> :
             <div className="space-y-3 p-3"><p>You haven’t placed an order yet.</p><Button asChild><Link to="/products">Start Shopping</Link></Button></div>}
         </section>
         <aside className="space-y-3">
-          <section className="rounded-xl border border-[#eee4dd] bg-white p-3">
-            <h2 className="font-serif text-xl font-bold text-[#800b12]">Quick Links</h2>
+          <section className="rounded-xl border border-[#e7e5f4] bg-white p-3">
+            <h2 className="font-serif text-xl font-bold text-[#5a4fcf]">Quick Links</h2>
             <div className="mt-2 divide-y">{accountLinks.map(({ label, detail, icon: Icon, action }) =>
-              <button type="button" key={label} onClick={action} className="flex w-full items-center gap-2 py-3 text-left hover:text-[#850d12]">
-                <Icon size={17} className="shrink-0 text-[#850d12]" /><span className="flex-1 text-sm">{label}<span className="block text-xs text-muted-foreground">{detail}</span></span><ChevronRight size={15} />
+              <button type="button" key={label} onClick={action} className="flex w-full items-center gap-2 py-3 text-left hover:text-[#5a4fcf]">
+                <Icon size={17} className="shrink-0 text-[#5a4fcf]" /><span className="flex-1 text-sm">{label}<span className="block text-xs text-muted-foreground">{detail}</span></span><ChevronRight size={15} />
               </button>)}</div>
           </section>
-          <section className="rounded-xl border border-[#eedac4] bg-[#fff1df] p-4">
-            <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#800b12]"><CircleHelp size={18} />Need Help?</h2>
-            <Button className="mt-2 bg-[#850d12] text-white hover:bg-[#6c090e]" onClick={() => selectTab("support")}>Contact Support</Button>
+          <section className="rounded-xl border border-[#e7e5f4] bg-[#f5f3ff] p-4">
+            <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#5a4fcf]"><CircleHelp size={18} />Need Help?</h2>
+            <Button className="mt-2 bg-[#5a4fcf] text-white hover:bg-[#4a40b8]" onClick={() => selectTab("support")}>Contact Support</Button>
           </section>
         </aside>
       </div>
@@ -605,7 +605,7 @@ export default function Dashboard() {
     return (
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h1 className="font-serif text-3xl font-bold text-[#800b12]">My Orders</h1>
+          <div><h1 className="font-serif text-3xl font-bold text-[#5a4fcf]">My Orders</h1>
           <p className="text-sm text-muted-foreground">View, track and manage your orders.</p></div>
           <div className="flex w-full gap-2 sm:w-auto">
             <label className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -618,7 +618,7 @@ export default function Dashboard() {
         </div>
         <div aria-label="Filter orders by status" className="flex gap-1 overflow-x-auto rounded-lg border bg-white p-1">
           {Object.entries(tabs).map(([label, statuses]) => <Button key={label} type="button" variant="ghost" aria-pressed={label === filter}
-            className={cn("shrink-0 rounded-none border-b-2 border-transparent", label === filter && "border-[#870d15] text-[#870d15]")}
+            className={cn("shrink-0 rounded-none border-b-2 border-transparent", label === filter && "border-[#5a4fcf] text-[#5a4fcf]")}
             onClick={() => { setFilter(label); setOrderPage(1); }}>{label} ({recent.filter(order => matches(order, statuses)).length})</Button>)}
         </div>
         {isLoading ? <Loader2 className="animate-spin" aria-label="Loading orders" /> :
@@ -917,7 +917,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="h-dvh flex flex-col bg-[#fcf7f0] overflow-x-clip">
+    <div className="h-dvh flex flex-col bg-white overflow-x-clip">
       <div className="shrink-0">
         <Header />
       </div>
@@ -968,8 +968,8 @@ export default function Dashboard() {
         <nav aria-label="Store shortcuts" className="grid shrink-0 grid-cols-4 border-t bg-white pb-[env(safe-area-inset-bottom)] text-xs md:hidden">
           <Link to="/" className="flex flex-col items-center gap-1 p-2"><Home size={19} />Home</Link>
           <Link to="/products" className="flex flex-col items-center gap-1 p-2"><LayoutGrid size={19} />Categories</Link>
-          <button onClick={() => selectTab("orders")} aria-current={activeTab === "orders" ? "page" : undefined} className="flex flex-col items-center gap-1 p-2 aria-[current=page]:text-[#870d15]"><ShoppingCart size={19} />Orders</button>
-          <button onClick={() => selectTab("overview")} aria-current={activeTab !== "orders" ? "page" : undefined} className="flex flex-col items-center gap-1 p-2 aria-[current=page]:text-[#870d15]"><User size={19} />Account</button>
+          <button onClick={() => selectTab("orders")} aria-current={activeTab === "orders" ? "page" : undefined} className="flex flex-col items-center gap-1 p-2 aria-[current=page]:text-[#5a4fcf]"><ShoppingCart size={19} />Orders</button>
+          <button onClick={() => selectTab("overview")} aria-current={activeTab !== "orders" ? "page" : undefined} className="flex flex-col items-center gap-1 p-2 aria-[current=page]:text-[#5a4fcf]"><User size={19} />Account</button>
         </nav>
       </div>
       </div>
