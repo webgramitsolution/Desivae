@@ -33,6 +33,11 @@ async function load(): Promise<MenuCategory[]> {
   return picked.length > 0 ? picked : all;
 }
 
+/** Drop the shared list so the next mount reloads it (called after admin category changes). */
+export function refreshMenuCategories() {
+  cache = null;
+}
+
 /** Top-level store categories managed in Admin → Categories. */
 export function useMenuCategories() {
   const [categories, setCategories] = useState<MenuCategory[]>([]);

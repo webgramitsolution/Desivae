@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { refreshMenuCategories } from "@/hooks/useMenuCategories";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { ImageUpload } from "@/components/admin/ImageUpload";
@@ -87,6 +88,7 @@ export default function AdminCategories() {
   const { toast } = useToast();
 
   const fetchCategories = async () => {
+    refreshMenuCategories();
     setIsLoading(true);
     try {
       const { data, error } = await supabase

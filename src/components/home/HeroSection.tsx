@@ -142,7 +142,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
         <div className="container mx-auto px-3 py-4 sm:px-4">
           <div className="grid min-h-[280px] grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
             <Link
-              to="/products?category=food-and-snacks"
+              to="/products"
               className="relative overflow-hidden rounded-2xl bg-[#ebe7ff]"
             >
               <img src={promoSports} alt="" className="absolute inset-0 h-full w-full object-cover object-right" />
@@ -156,7 +156,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
               </div>
             </Link>
             <Link
-              to="/products?category=spirituality"
+              to="/products"
               className="relative hidden min-h-[240px] overflow-hidden rounded-2xl bg-[#f8cfd5] lg:block"
             >
               <img src={promoOffice} alt="" className="absolute inset-0 h-full w-full object-cover" />
