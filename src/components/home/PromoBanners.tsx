@@ -157,8 +157,8 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
   if (categories.length === 0) return null;
 
   return (
-    <section className="w-full overflow-hidden bg-promo-category py-[8px] pb-[10px]">
-      <div className="w-full py-2">
+    <section className="w-full overflow-hidden bg-promo-category sm:py-[8px] sm:pb-[10px]">
+      <div className="w-full sm:py-2">
         <div
           ref={railRef}
           aria-label="Shop by category"
@@ -168,7 +168,7 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           onPointerLeave={() => { isInteractingRef.current = false; }}
           onFocusCapture={() => { isInteractingRef.current = true; }}
           onBlurCapture={() => { isInteractingRef.current = false; }}
-          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-4 sm:scroll-px-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-3 lg:overflow-visible lg:px-6 xl:gap-5 ${hasOverflow ? "justify-start" : "justify-center"}`}
+          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-3 lg:overflow-visible lg:px-6 xl:gap-5 ${hasOverflow ? "justify-start" : "justify-center"}`}
         >
           {categories.map((category, i) => (
             <CardLink
