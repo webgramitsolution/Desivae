@@ -45,9 +45,14 @@ const Index = () => {
       <SocialRail />
       <main className="pt-0">
         <h1 className="sr-only">desivae: Blessed Temple Prasad & Devotional Offerings</h1>
-        <HeroSection onFetchStatus={noop} />
-        <HeroMarquee />
-        <PromoBanners />
+        {/* Phones show the category circles above the hero; larger screens below it */}
+        <div className="flex flex-col">
+          <HeroSection onFetchStatus={noop} />
+          <HeroMarquee />
+          <div className="order-first md:order-none">
+            <PromoBanners />
+          </div>
+        </div>
         <HomeProductTabs />
         <OffersDeals />
         <TaggedProductSection
