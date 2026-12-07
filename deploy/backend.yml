@@ -1,0 +1,159 @@
+# Desivae backend on the VPS: Postgres + auth + REST + storage + edge functions (self-hosted Supabase).
+# Docker Manager project "backend". Secrets come from the project's environment, never from git.
+# Public entry is https://api.desivae.com via the Caddy in docker-compose.yml (joins backend_default).
+# Code (functions, SQL migrations) is read from the site's git checkout volume desivae_src.
+# ponytail: no realtime/studio/analytics yet; live-update widgets fall back to refresh. Add realtime when needed.
+services:
+  db:
+    image: supabase/postgres:15.8.1.060
+    restart: unless-stopped
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: 3600
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Sets service-role passwords, then applies new files from supabase/vps-migrations/ (in name order,
+  # each once, recorded in ops.applied). Push a .sql file to main -> applied within ~2 minutes.
+  migrate:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB: postgres://supabase_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      PW: ${POSTGRES_PASSWORD}
+    volumes:
+      - desivae_src:/repo:ro
+    command:
+      - sh
+      - -c
+      - |
+        until psql "$$DB" -qtAc "select 1" >/dev/null 2>&1; do sleep 3; done
+        psql "$$DB" -v ON_ERROR_STOP=1 -q -v pw="$$PW" <<'SQL'
+        ALTER USER authenticator WITH PASSWORD :'pw';
+        ALTER USER supabase_auth_admin WITH PASSWORD :'pw';
+        ALTER USER supabase_storage_admin WITH PASSWORD :'pw';
+        ALTER USER supabase_functions_admin WITH PASSWORD :'pw';
+        CREATE SCHEMA IF NOT EXISTS ops;
+        REVOKE ALL ON SCHEMA ops FROM PUBLIC;
+        CREATE TABLE IF NOT EXISTS ops.applied (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
+        SQL
+        echo "roles ready"
+        while true; do
+          for f in $$(ls /repo/supabase/vps-migrations/*.sql 2>/dev/null | sort); do
+            n=$$(basename "$$f")
+            [ -n "$$(psql "$$DB" -qtAc "select 1 from ops.applied where name = '$$n'")" ] && continue
+            if psql "$$DB" -q -v ON_ERROR_STOP=1 --single-transaction -f "$$f"; then
+              psql "$$DB" -qc "insert into ops.applied (name) values ('$$n'); notify pgrst, 'reload schema';"
+              echo "applied $$n"
+            else
+              echo "FAILED $$n"
+            fi
+          done
+          sleep 60
+        done
+
+  auth:
+    image: supabase/gotrue:v2.174.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: https://api.desivae.com
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: https://desivae.com
+      GOTRUE_URI_ALLOW_LIST: https://desivae.com/**,https://www.desivae.com/**,http://localhost:8080/**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      # ponytail: no SMTP yet, so accounts are confirmed on sign-up. Set GOTRUE_SMTP_* and turn this off later.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+
+  rest:
+    image: postgrest/postgrest:v12.2.12
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["postgrest"]
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+
+  storage:
+    image: supabase/storage-api:v1.22.7
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_started
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      GLOBAL_S3_BUCKET: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage:/var/lib/storage
+
+  functions:
+    image: supabase/edge-runtime:v1.67.4
+    restart: unless-stopped
+    command: ["start", "--main-service", "/repo/supabase/functions/main"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SUPABASE_URL: https://api.desivae.com
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      VERIFY_JWT: "false"
+    volumes:
+      - desivae_src:/repo:ro
+
+volumes:
+  db:
+  storage:
+  desivae_src:
+    external: true

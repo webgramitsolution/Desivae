@@ -34,8 +34,18 @@ services:
     volumes:
       - site:/srv:ro
       - caddy_data:/data
+    networks:
+      - default
+      - backend
     environment:
       CADDYFILE: |
+        (nocors) {
+          header_down -Access-Control-Allow-Origin
+          header_down -Access-Control-Allow-Credentials
+          header_down -Access-Control-Allow-Headers
+          header_down -Access-Control-Allow-Methods
+          header_down -Access-Control-Expose-Headers
+        }
         (site) {
           root * /srv
           encode gzip
@@ -46,6 +56,43 @@ services:
         desivae.com, www.desivae.com {
           import site
         }
+        # backend API (deploy/backend.yml); CORS answered here so every service behaves the same
+        api.desivae.com {
+          @preflight method OPTIONS
+          header {
+            Access-Control-Allow-Origin *
+            Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            Access-Control-Allow-Headers "authorization, x-client-info, apikey, content-type, prefer, range, accept-profile, content-profile, x-upsert, cache-control, x-supabase-api-version"
+            Access-Control-Expose-Headers "content-range, range, x-total-count, content-length, etag"
+            Access-Control-Max-Age 86400
+          }
+          handle @preflight {
+            respond 204
+          }
+          handle_path /auth/v1/* {
+            reverse_proxy auth:9999 {
+              import nocors
+            }
+          }
+          handle_path /rest/v1/* {
+            reverse_proxy rest:3000 {
+              import nocors
+            }
+          }
+          handle_path /storage/v1/* {
+            reverse_proxy storage:5000 {
+              import nocors
+            }
+          }
+          handle_path /functions/v1/* {
+            reverse_proxy functions:9000 {
+              import nocors
+            }
+          }
+          handle {
+            respond 404
+          }
+        }
         :80 {
           import site
         }
@@ -55,3 +102,9 @@ volumes:
   src:
   site:
   caddy_data:
+
+# created by the "backend" project (deploy/backend.yml); create that project first
+networks:
+  backend:
+    name: backend_default
+    external: true
