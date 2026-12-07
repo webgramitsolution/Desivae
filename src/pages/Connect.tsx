@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Copy, Check, Bot, RefreshCw, ExternalLink, ShieldCheck, LogOut, Code2 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Header } from "@/components/layout/Header";
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToolInputValidator } from "@/components/mcp/ToolInputValidator";
 
 
-// Build the MCP endpoint from the project ref (inlined at build time — no runtime env read).
+// Build the MCP endpoint from the project ref (inlined at build time â€” no runtime env read).
 const projectRef = (import.meta.env['VITE_SUPABASE_PROJECT_ID'] as string | undefined) ?? "";
 const MCP_URL = `https://${projectRef}.supabase.co/functions/v1/mcp`;
 
@@ -18,7 +18,7 @@ type ToolExample = { name: string; desc: string; input: string; output: string }
 const TOOL_EXAMPLES: ToolExample[] = [
   {
     name: "search_products",
-    desc: "Full-text search over the Prasadam catalog.",
+    desc: "Full-text search over the desivae catalog.",
     input: `{
   "query": "bamboo towel",
   "limit": 5
@@ -26,7 +26,7 @@ const TOOL_EXAMPLES: ToolExample[] = [
     output: `{
   "items": [
     {
-      "id": "…",
+      "id": "â€¦",
       "slug": "premium-bamboo-face-towel",
       "name": "Premium Bamboo Face Towel",
       "guest_price": 249,
@@ -42,10 +42,10 @@ const TOOL_EXAMPLES: ToolExample[] = [
     input: `{ "slug": "premium-bamboo-face-towel" }`,
     output: `{
   "product": {
-    "id": "…",
+    "id": "â€¦",
     "name": "Premium Bamboo Face Towel",
-    "short_description": "Ultra-soft, quick-dry…",
-    "images": ["https://…"],
+    "short_description": "Ultra-soft, quick-dryâ€¦",
+    "images": ["https://â€¦"],
     "guest_price": 249,
     "regular_price": 349,
     "shop_price": 199,
@@ -59,8 +59,8 @@ const TOOL_EXAMPLES: ToolExample[] = [
     input: `{}`,
     output: `{
   "categories": [
-    { "id": "…", "name": "Temple Offerings", "slug": "offerings", "parent_id": null },
-    { "id": "…", "name": "Mithai & Sweets", "slug": "mithai-sweets", "parent_id": null }
+    { "id": "â€¦", "name": "Temple Offerings", "slug": "offerings", "parent_id": null },
+    { "id": "â€¦", "name": "Mithai & Sweets", "slug": "mithai-sweets", "parent_id": null }
   ]
 }`,
   },
@@ -109,40 +109,9 @@ const TOOL_EXAMPLES: ToolExample[] = [
 }`,
   },
   {
-    name: "list_my_rfqs",
-    desc: "The signed-in user's bulk quote requests.",
-    input: `{ "limit": 5 }`,
-    output: `{
-  "rfqs": [
-    {
-      "id": "…",
-      "status": "pending",
-      "created_at": "2026-07-15T12:00:00Z",
-      "item_count": 2
-    }
-  ]
-}`,
-  },
-  {
-    name: "create_rfq",
-    desc: "Submit a bulk quote request on your behalf (rate-limited).",
-    input: `{
-  "items": [
-    { "product_id": "…", "quantity": 500 },
-    { "product_id": "…", "quantity": 200 }
-  ],
-  "notes": "Deliver to Mumbai warehouse by Aug 15."
-}`,
-    output: `{
-  "rfq_id": "…",
-  "status": "pending",
-  "message": "RFQ submitted. Our team will respond within 24 hours."
-}`,
-  },
-  {
     name: "initiate_checkout",
     desc: "Create a pending order for your cart and return a payment URL (rate-limited).",
-    input: `{ "shipping_address_id": "…" }`,
+    input: `{ "shipping_address_id": "â€¦" }`,
     output: `{
   "order_number": "ORD-20260716-1237",
   "amount": 1490,
@@ -208,8 +177,8 @@ export default function Connect() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Connect Prasadam to ChatGPT & Claude — Agent Setup"
-        description="Connect Prasadam to ChatGPT, Claude, or any MCP-compatible AI assistant. Copy the URL and follow the steps."
+        title="Connect desivae to ChatGPT & Claude â€” Agent Setup"
+        description="Connect desivae to ChatGPT, Claude, or any MCP-compatible AI assistant. Copy the URL and follow the steps."
         canonical="https://houskase.com/connect"
       />
       <Header />
@@ -221,11 +190,11 @@ export default function Connect() {
               <Bot className="h-3.5 w-3.5" /> Agent integrations
             </span>
             <h1 className="mt-3 text-3xl md:text-4xl font-display font-bold text-foreground">
-              Connect Prasadam to your AI assistant
+              Connect desivae to your AI assistant
             </h1>
             <p className="mt-3 text-muted-foreground">
               Use ChatGPT, Claude, or any MCP-compatible AI to browse the catalog, check your orders,
-              start a checkout, and request bulk quotes — all signed in as you, all RLS-protected.
+              start a checkout â€” all signed in as you, all RLS-protected.
             </p>
           </div>
 
@@ -258,14 +227,14 @@ export default function Connect() {
                         rel="noreferrer"
                         className="text-accent hover:underline inline-flex items-center gap-0.5"
                       >
-                        ChatGPT → Settings → Connectors → Advanced <ExternalLink className="h-3 w-3" />
+                        ChatGPT â†’ Settings â†’ Connectors â†’ Advanced <ExternalLink className="h-3 w-3" />
                       </a>{" "}
                       and enable <strong>Developer mode</strong> (read the risk notice shown there).
                     </>,
                     <>In the chat composer's <strong>+</strong> menu, turn on Developer mode.</>,
                     <>Click <strong>Add sources</strong>, then <strong>Connect more</strong>.</>,
-                    <>Name the connector <em>Prasadam</em> and paste the MCP URL above.</>,
-                    <>Sign in with your Prasadam account when prompted, then ask ChatGPT to use Prasadam — e.g. "show my recent Prasadam orders".</>,
+                    <>Name the connector <em>desivae</em> and paste the MCP URL above.</>,
+                    <>Sign in with your desivae account when prompted, then ask ChatGPT to use desivae â€” e.g. "show my recent desivae orders".</>,
                   ]}
                 />
               </TabsContent>
@@ -281,13 +250,13 @@ export default function Connect() {
                         rel="noreferrer"
                         className="text-accent hover:underline inline-flex items-center gap-0.5"
                       >
-                        Claude → Connectors → Add custom connector <ExternalLink className="h-3 w-3" />
+                        Claude â†’ Connectors â†’ Add custom connector <ExternalLink className="h-3 w-3" />
                       </a>
                       .
                     </>,
-                    <>Name the connector <em>Prasadam</em> and paste the MCP URL above.</>,
+                    <>Name the connector <em>desivae</em> and paste the MCP URL above.</>,
                     <>Enable the connector from the chat composer.</>,
-                    <>Sign in with your Prasadam account when prompted, then ask Claude to use Prasadam.</>,
+                    <>Sign in with your desivae account when prompted, then ask Claude to use desivae.</>,
                   ]}
                 />
               </TabsContent>
@@ -298,15 +267,13 @@ export default function Connect() {
           <section className="rounded-2xl border border-border bg-card p-5 md:p-6 mb-6">
             <h2 className="text-lg font-semibold text-foreground mb-3">What you can ask the assistant</h2>
             <ul className="space-y-2 text-sm text-foreground">
-              <li>• "Find premium sweets under ₹500 on Prasadam."</li>
-              <li>• "Show my last three Prasadam orders and their status."</li>
-              <li>• "Give me the full status timeline for order ORD-20260716-1234."</li>
-              <li>• "Start a Prasadam checkout for my cart shipping to my Mumbai address."</li>
-              <li>• "Create an RFQ on Prasadam for 500 units of sweets and 200 boxes of dry fruits — B2B."</li>
-              <li>• "List my bulk quote requests."</li>
+              <li>â€¢ "Find premium sweets under â‚¹500 on desivae."</li>
+              <li>â€¢ "Show my last three desivae orders and their status."</li>
+              <li>â€¢ "Give me the full status timeline for order ORD-20260716-1234."</li>
+              <li>â€¢ "Start a desivae checkout for my cart shipping to my Mumbai address."</li>
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
-              The assistant only sees your own data — Prasadam's RLS ensures it can't read anyone else's orders,
+              The assistant only sees your own data â€” desivae's RLS ensures it can't read anyone else's orders,
               cart, or profile. Every tool call is recorded in your MCP activity log.
             </p>
           </section>
@@ -322,7 +289,7 @@ export default function Connect() {
             </p>
             <div className="grid gap-2 sm:grid-cols-2 mb-5">
               {[
-                { name: "openid", detail: "Confirms your Prasadam identity to the assistant." },
+                { name: "openid", detail: "Confirms your desivae identity to the assistant." },
                 { name: "email", detail: "Shares your account email address." },
                 { name: "profile", detail: "Shares your basic profile (name, avatar)." },
                 { name: "offline_access", detail: "Lets the assistant refresh the session while connected." },
@@ -335,10 +302,10 @@ export default function Connect() {
             </div>
             <p className="text-sm text-foreground mb-2">Boundaries the assistant <strong>cannot</strong> cross:</p>
             <ul className="space-y-1.5 text-sm text-muted-foreground mb-4">
-              <li>• It cannot read anyone else's orders, cart, RFQs, or profile — Prasadam's row-level security enforces this per row.</li>
-              <li>• It cannot see your password, OTP codes, or payment details.</li>
-              <li>• Per-user rate limits apply (60 calls/min, 2000/day; 10 checkouts/hour, 20 RFQs/hour) to prevent abuse.</li>
-              <li>• Every call is logged in the audit trail with a hash of the input — never the raw payload.</li>
+              <li>â€¢ It cannot read anyone else's orders, cart, or profile â€” desivae's row-level security enforces this per row.</li>
+              <li>â€¢ It cannot see your password or payment details.</li>
+              <li>â€¢ Per-user rate limits apply (60 calls/min, 2000/day; 10 checkouts/hour) to prevent abuse.</li>
+              <li>â€¢ Every call is logged in the audit trail with a hash of the input â€” never the raw payload.</li>
             </ul>
           </section>
 
@@ -358,18 +325,18 @@ export default function Connect() {
               <TabsContent value="chatgpt">
                 <Steps
                   items={[
-                    <>Open <a href="https://chatgpt.com/#settings/Connectors" target="_blank" rel="noreferrer" className="text-accent hover:underline inline-flex items-center gap-0.5">ChatGPT → Settings → Connectors <ExternalLink className="h-3 w-3" /></a>.</>,
-                    <>Find <em>Prasadam</em> in the list.</>,
+                    <>Open <a href="https://chatgpt.com/#settings/Connectors" target="_blank" rel="noreferrer" className="text-accent hover:underline inline-flex items-center gap-0.5">ChatGPT â†’ Settings â†’ Connectors <ExternalLink className="h-3 w-3" /></a>.</>,
+                    <>Find <em>desivae</em> in the list.</>,
                     <>Click <strong>Disconnect</strong> or <strong>Remove</strong>.</>,
-                    <>Confirm — the assistant loses access immediately.</>,
+                    <>Confirm â€” the assistant loses access immediately.</>,
                   ]}
                 />
               </TabsContent>
               <TabsContent value="claude">
                 <Steps
                   items={[
-                    <>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer" className="text-accent hover:underline inline-flex items-center gap-0.5">Claude → Connectors <ExternalLink className="h-3 w-3" /></a>.</>,
-                    <>Select <em>Prasadam</em>.</>,
+                    <>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer" className="text-accent hover:underline inline-flex items-center gap-0.5">Claude â†’ Connectors <ExternalLink className="h-3 w-3" /></a>.</>,
+                    <>Select <em>desivae</em>.</>,
                     <>Click <strong>Remove</strong> / <strong>Disconnect</strong>.</>,
                     <>Confirm to revoke the token.</>,
                   ]}
@@ -437,7 +404,7 @@ export default function Connect() {
               <RefreshCw className="h-4 w-4 text-accent" /> Refresh after we ship updates
             </h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Assistants cache the tool list. When Prasadam ships new tools, refresh the connector to see them.
+              Assistants cache the tool list. When desivae ships new tools, refresh the connector to see them.
             </p>
             <Tabs defaultValue="chatgpt" className="w-full">
               <TabsList className="grid grid-cols-2 mb-4">
@@ -447,20 +414,20 @@ export default function Connect() {
               <TabsContent value="chatgpt">
                 <Steps
                   items={[
-                    <>Open ChatGPT's app preferences and pick <em>Prasadam</em> under Enabled apps.</>,
+                    <>Open ChatGPT's app preferences and pick <em>desivae</em> under Enabled apps.</>,
                     <>Next to <strong>Information</strong>, click <strong>Refresh</strong>.</>,
                     <>If the URL changed, paste the latest URL from above.</>,
-                    <>Start a new chat and ask ChatGPT to use Prasadam.</>,
+                    <>Start a new chat and ask ChatGPT to use desivae.</>,
                   ]}
                 />
               </TabsContent>
               <TabsContent value="claude">
                 <Steps
                   items={[
-                    <>Open the Connectors page in Claude and select <em>Prasadam</em>.</>,
+                    <>Open the Connectors page in Claude and select <em>desivae</em>.</>,
                     <>Refresh or update the connector's tools.</>,
                     <>If the URL changed, paste the latest URL from above.</>,
-                    <>Ask Claude to use Prasadam.</>,
+                    <>Ask Claude to use desivae.</>,
                   ]}
                 />
               </TabsContent>

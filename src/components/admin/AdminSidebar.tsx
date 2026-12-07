@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import {
   Layers,
   Users,
   ShoppingCart,
-  FileText,
   Bell,
   Settings,
   MessageSquare,
@@ -23,7 +22,6 @@ import {
   MapPin,
   ChevronDown,
   SlidersHorizontal,
-  Video,
   ShieldAlert,
   Activity,
   Mail,
@@ -52,11 +50,9 @@ const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
   { icon: Users, label: "Users", href: "/admin/users" },
   { icon: ShoppingCart, label: "Orders", href: "/admin/orders" },
-  { icon: FileText, label: "RFQ Requests", href: "/admin/rfq" },
 
   { icon: Image, label: "Hero Slides & Banners", href: "/admin/hero-slides" },
   { icon: Store, label: "Homepage Merchandising", href: "/admin/home-merchandising" },
-  { icon: Video, label: "Product Reels", href: "/admin/reels" },
   { icon: Ticket, label: "Coupons", href: "/admin/coupons" },
   { icon: MapPin, label: "Delivery Pincodes", href: "/admin/pincodes" },
   { icon: Star, label: "Reviews", href: "/admin/reviews" },
@@ -66,9 +62,7 @@ const menuItems = [
   { icon: MessageSquare, label: "Chat", href: "/admin/chat" },
   { icon: Inbox, label: "Contact Inquiries", href: "/admin/contact-inquiries" },
     
-    { icon: Mail, label: "OTP Logs", href: "/admin/otp-logs" },
     { icon: Mail, label: "Email & SMTP", href: "/admin/email-settings" },
-    { icon: MessageSquare, label: "SMS Logs", href: "/admin/sms-logs" },
     { icon: ShieldAlert, label: "Security Logs", href: "/admin/security-logs" },
    { icon: Bell, label: "Notifications", href: "/admin/notifications" },
   { icon: UserCog, label: "Roles", href: "/admin/roles" },
@@ -90,7 +84,7 @@ const dedupedMenuItems = menuItems.filter((item) => {
     return false;
   }
   if (seenLabels.has(item.label) && import.meta.env.DEV) {
-    console.warn(`[AdminSidebar] Duplicate label detected: ${item.label} → ${item.href}`);
+    console.warn(`[AdminSidebar] Duplicate label detected: ${item.label} â†’ ${item.href}`);
   }
   seenHrefs.add(item.href);
   seenLabels.add(item.label);
@@ -137,7 +131,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 h-screen bg-sidebar flex flex-col transition-all duration-300 z-50",
+        "fixed left-0 top-0 h-screen bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300 z-50",
         collapsed ? "w-[56px]" : "w-52"
       )}
     >
@@ -149,8 +143,8 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
         {!collapsed ? (
           <Link to="/" className="flex items-center">
             <img
-              src="/cdn/prasadam-logo-transparent.png"
-              alt="Prasadam"
+              src="/cdn/desivae-logo-transparent.png"
+              alt="desivae"
               className="h-8 w-auto object-contain"
             />
           </Link>
@@ -159,7 +153,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
             <Link to="/" className="flex items-center">
               <img
                 src="/favicon.png"
-                alt="Prasadam"
+                alt="desivae"
                 className="h-10 w-10 object-contain"
               />
             </Link>

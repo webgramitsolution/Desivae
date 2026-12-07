@@ -35,7 +35,7 @@ export default function AdminPromoBanners() {
 
   const fetch_ = async () => {
     setIsLoading(true);
-    const { data } = await supabase.from("promo_banners").select("*").order("sort_order");
+    const { data } = await supabase.from("promo_banners").select("*").order("sort_order").order("created_at");
     setBanners((data as PromoBanner[]) || []);
     setIsLoading(false);
   };

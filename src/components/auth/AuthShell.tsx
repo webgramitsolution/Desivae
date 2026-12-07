@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+﻿import { ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -6,9 +6,9 @@ import signupPhoneBackground from "@/assets/phone-auth-temple-background.jpg.ass
 
 
 const SLIDES = [
-  "https://ik.imagekit.io/Prasadam/Testimonial/Testimonial%202.png?updatedAt=1787421749821",
-  "https://ik.imagekit.io/Prasadam/Testimonial/testimonial.png?updatedAt=1787421001373",
-  "https://ik.imagekit.io/Prasadam/Testimonial/testimonial%201?updatedAt=1787420142981",
+  "https://ik.imagekit.io/desivae/Testimonial/Testimonial%202.png?updatedAt=1787421749821",
+  "https://ik.imagekit.io/desivae/Testimonial/testimonial.png?updatedAt=1787421001373",
+  "https://ik.imagekit.io/desivae/Testimonial/testimonial%201?updatedAt=1787420142981",
 ];
 
 const BRAND = "hsl(var(--accent))";
@@ -69,17 +69,17 @@ export function AuthShell({ mode, children }: Props) {
   if (isMobile) {
     return (
       <div className="phone-auth-shell fixed inset-0 flex flex-col overflow-hidden" style={{ backgroundImage: `url(${signupPhoneBackground.url})` }}>
-        {/* Hero — logo only (clickable, returns to home). Meets 44×44 tap-target
+        {/* Hero â€” logo only (clickable, returns to home). Meets 44Ã—44 tap-target
             guidance and shows a premium hover/active state with a soft ring. */}
         <div className="signup-phone-banner">
           <Link
             to="/"
-            aria-label="Go to Prasadam home"
+            aria-label="Go to desivae home"
             className="signup-phone-banner-logo"
           >
             <img
-              src="/prasadam-logo.png"
-              alt="Prasadam"
+              src="/cdn/desivae-logo-transparent.png"
+              alt="desivae"
               width={80}
               height={80}
               loading="eager"
@@ -100,8 +100,8 @@ export function AuthShell({ mode, children }: Props) {
           <Tabs mode={mode} />
           <div className="bg-white rounded-2xl p-4">{children}</div>
           <img
-            src="https://ik.imagekit.io/Prasadam/Status-scaled.jpg?updatedAt=1787405014112"
-            alt="Prasadam divine offerings"
+            src="https://ik.imagekit.io/desivae/Status-scaled.jpg?updatedAt=1787405014112"
+            alt="desivae divine offerings"
             loading="lazy"
             decoding="async"
             className="mt-6 w-full rounded-xl object-cover"
@@ -116,7 +116,7 @@ export function AuthShell({ mode, children }: Props) {
     <div className="fixed inset-0 flex flex-col bg-white overflow-hidden">
       <Header />
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 min-h-0">
-        {/* Left — tabbed form */}
+        {/* Left â€” tabbed form */}
         <div className="flex items-start justify-center px-5 sm:px-5 md:px-5 lg:px-5 py-6 md:py-8 bg-white overflow-y-auto min-h-0 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           <div className="w-full max-w-2xl mt-5">
             <Tabs mode={mode} />
@@ -125,7 +125,7 @@ export function AuthShell({ mode, children }: Props) {
           </div>
         </div>
 
-        {/* Right — slider */}
+        {/* Right â€” slider */}
         <div className="hidden md:flex relative bg-secondary items-center justify-center overflow-hidden">
           {SLIDES.map((src, i) => (
             <img

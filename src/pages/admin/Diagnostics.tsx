@@ -32,7 +32,6 @@ export default function AdminDiagnostics() {
     
     const staticPages: SitemapItem[] = [
       { name: "Help", url: "/help", type: 'Page' },
-      { name: "Track Order", url: "/track-order", type: 'Page' },
       { name: "About Us", url: "/about-us", type: 'Page' },
       { name: "Contact", url: "/contact", type: 'Page' },
       { name: "Products", url: "/products", type: 'Page' },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Award,
@@ -46,7 +46,7 @@ interface ProductLite {
 
 const HERO_BG = "https://ik.imagekit.io/4hcna271xz/about.png";
 const WHO_IMAGE = "/auth-pooja.jpg";
-const ECO_IMAGE = "https://ik.imagekit.io/Prasadam/Product%20B/Product%20B%20(6).png?updatedAt=1787383431347";
+const ECO_IMAGE = "https://ik.imagekit.io/desivae/Product%20B/Product%20B%20(6).png?updatedAt=1787383431347";
 
 /** Small festive flourish: tapered rule + diamond + curls */
 function Ornament({ flip }: { flip?: boolean }) {
@@ -145,8 +145,8 @@ export default function AboutUs() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="About Prasadam | A Divine Taste"
-        description="Prasadam brings you pure, blessed temple prasad, mithai, dry fruit prasad and pooja samagri — devotional offerings delivered with care from temple to your home."
+        title="About desivae | A Divine Taste"
+        description="desivae brings you pure, blessed temple prasad, mithai, dry fruit prasad and pooja samagri â€” devotional offerings delivered with care from temple to your home."
       />
       <Header />
       <main>
@@ -170,7 +170,7 @@ export default function AboutUs() {
                 <span className="text-brand-red">Crafted with Devotion</span>
               </h1>
               <p className="mt-5 max-w-lg text-sm leading-relaxed text-foreground md:text-[15px]">
-                Prasadam was born out of a simple belief — that every celebration deserves to be made special with pure,
+                desivae was born out of a simple belief â€” that every celebration deserves to be made special with pure,
                 authentic and delicious sweets. From traditional recipes passed down for generations to modern hygienic
                 packaging, we bring you the perfect blend of taste, purity and love.
               </p>
@@ -186,7 +186,7 @@ export default function AboutUs() {
           <div className="container mx-auto grid gap-8 px-4 lg:grid-cols-[65%_35%] lg:gap-10">
             <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
               <div className="overflow-hidden rounded-xl shadow-card">
-                <img src={WHO_IMAGE} alt="Prasadam store front" className="h-full max-h-[260px] w-full object-cover" loading="lazy" />
+                <img src={WHO_IMAGE} alt="desivae store front" className="h-full max-h-[260px] w-full object-cover" loading="lazy" />
               </div>
               <div>
                 <div className="mb-3 flex items-center gap-3">
@@ -272,7 +272,7 @@ export default function AboutUs() {
         {/* WHY CUSTOMERS LOVE (badges strip) */}
         <section className="bg-brand-red py-10 text-primary-foreground">
           <div className="container mx-auto px-4">
-            <h3 className="mb-8 text-center font-display text-lg font-bold md:text-2xl">WHY DEVOTEES LOVE PRASADAM</h3>
+            <h3 className="mb-8 text-center font-display text-lg font-bold md:text-2xl">WHY DEVOTEES LOVE DESIVAE</h3>
             <div className="grid grid-cols-2 text-center sm:grid-cols-3 md:grid-cols-6">
               {[
                 { Icon: Droplets, label: "Pure Ghee Used" },
@@ -305,15 +305,15 @@ export default function AboutUs() {
         <section className="container mx-auto px-4 py-14 md:py-20">
           <div className="grid md:grid-cols-2 gap-10 items-center">
             <div className="aspect-[4/3] overflow-hidden rounded-lg bg-brand-green-soft">
-              <img src={ECO_IMAGE} alt="Sustainable Prasadam packaging initiative" className="h-full w-full object-cover" />
+              <img src={ECO_IMAGE} alt="Sustainable desivae packaging initiative" className="h-full w-full object-cover" />
             </div>
             <div>
               <div className="inline-flex items-center gap-2 mb-3">
-                <Leaf className="h-5 w-5 text-[#661714]" />
-                <h2 className="font-display text-lg font-medium text-[#661714] md:text-xl">SUSTAINABLE & MINDFUL PACKAGING</h2>
+                <Leaf className="h-5 w-5 text-accent" />
+                <h2 className="font-display text-lg font-medium text-accent md:text-xl">SUSTAINABLE & MINDFUL PACKAGING</h2>
               </div>
               <p className="text-base text-muted-foreground leading-relaxed mb-6 md:text-lg">
-                Our eco-friendly packaging uses <b>recyclable and biodegradable materials</b>, significantly reducing single-use waste while keeping every offering fresh. Every Prasadam box is designed to bring blessings to your home with mindful, sustainable care.
+                Our eco-friendly packaging uses <b>recyclable and biodegradable materials</b>, significantly reducing single-use waste while keeping every offering fresh. Every desivae box is designed to bring blessings to your home with mindful, sustainable care.
               </p>
               <div className="grid grid-cols-3 gap-4 text-center">
                 {[
@@ -322,10 +322,10 @@ export default function AboutUs() {
                   { Icon: Sparkles, label: "Bless More." },
                 ].map(({ Icon, label }) => (
                   <div key={label} className="flex flex-col items-center gap-3 border-x border-border/70 px-2">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#661714] text-primary-foreground shadow-sm md:h-16 md:w-16">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-primary-foreground shadow-sm md:h-16 md:w-16">
                       <Icon className="h-8 w-8 md:h-10 md:w-10" aria-hidden="true" />
                     </span>
-                    <span className="text-sm font-semibold text-[#661714]">{label}</span>
+                    <span className="text-sm font-semibold text-accent">{label}</span>
                   </div>
                 ))}
               </div>
@@ -338,7 +338,7 @@ export default function AboutUs() {
         <section className="relative overflow-hidden py-10 text-primary-foreground" style={{ backgroundColor: "hsl(var(--accent))" }}>
           <img
             src="/products-hero-banner.jpg"
-            alt="Prasadam devotional offerings collection"
+            alt="desivae devotional offerings collection"
             className="absolute inset-0 h-full w-full object-cover object-[75%_top]"
             loading="lazy"
           />
@@ -349,7 +349,7 @@ export default function AboutUs() {
           <div className="container relative mx-auto flex min-h-[210px] md:min-h-[260px] flex-col items-start justify-center gap-4 px-4 text-left">
             <div className="max-w-xl">
               <p className="font-display font-bold text-2xl md:text-3xl">
-                PRASADAM<sup className="text-lg">™</sup> <span className="italic font-normal opacity-90">— A Divine Taste.</span>
+                DESIVAE<sup className="text-lg">â„¢</sup> <span className="italic font-normal opacity-90">â€” A Divine Taste.</span>
               </p>
               <p className="mt-1 text-sm text-primary-foreground/80">Blessed Temple Prasad & Devotional Offerings, Delivered With Care.</p>
             </div>

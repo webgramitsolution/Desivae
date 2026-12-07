@@ -1,4 +1,4 @@
-const BG = "https://ik.imagekit.io/4hcna271xz/banner%201%20about%20us.png?updatedAt=1787551782146";
+﻿const BG = "https://ik.imagekit.io/4hcna271xz/banner%201%20about%20us.png?updatedAt=1787551782146";
 
 const items = [
   {
@@ -38,7 +38,7 @@ function Flourish({ flip }: { flip?: boolean }) {
   );
 }
 
-export function WhyChoosePrasadam() {
+export function WhyChoosedesivae() {
   return (
     <section
       className="relative w-full bg-no-repeat bg-cover bg-center mb-5 overflow-hidden rounded-[10px]"
@@ -53,7 +53,7 @@ export function WhyChoosePrasadam() {
             <Flourish />
           </h2>
           <p className="mt-1 text-[11px] sm:text-xs md:text-sm tracking-wide text-[#8a4a2f]">
-            Pure • Traditional • Divine
+            Pure â€¢ Traditional â€¢ Divine
           </p>
         </div>
 

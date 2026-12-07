@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "./SectionHeading";
@@ -20,7 +20,7 @@ export function AboutUsSection() {
           <div className="overflow-hidden rounded-xl border border-border h-full">
             <img
               src="https://ik.imagekit.io/4hcna271xz/about%20us.png"
-              alt="Prasadam blessed temple offerings"
+              alt="desivae blessed temple offerings"
               loading="lazy"
               className="w-full h-full min-h-[240px] sm:min-h-[320px] lg:min-h-[480px] object-cover bg-white"
             />
@@ -33,9 +33,9 @@ export function AboutUsSection() {
 
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
 
-              Prasadam is an Indian devotional brand bringing you thoughtfully prepared temple prasad, mithai,
-              dry fruit prasad and pooja samagri for homes and temples alike. We obsess over the small things —
-              purity of ingredients, hygienic packing, freshness in every box — so every offering feels truly blessed.
+              desivae is an Indian devotional brand bringing you thoughtfully prepared temple prasad, mithai,
+              dry fruit prasad and pooja samagri for homes and temples alike. We obsess over the small things â€”
+              purity of ingredients, hygienic packing, freshness in every box â€” so every offering feels truly blessed.
             </p>
             <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
               From single boxes to bulk temple orders, we serve devotees across 20,000+ pincodes with honest pricing,

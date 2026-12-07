@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+﻿import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 
 const corsHeaders = {
@@ -13,7 +13,6 @@ const SITE_PAGES = [
   { name: "Track Order", url: "/track-order" },
   { name: "About Us", url: "/about-us" },
   { name: "Blog", url: "/blog" },
-  { name: "Request Quote (RFQ)", url: "/rfq" },
   { name: "Cart / Checkout", url: "/checkout" },
   { name: "Dashboard", url: "/dashboard" },
   { name: "Shipping & Delivery", url: "/shipping-delivery" },
@@ -87,11 +86,11 @@ serve(async (req) => {
     const catList = (categories || []).map((c: any) => c.name).join(", ");
     const prodList = (products || [])
       .slice(0, 40)
-      .map((p: any) => `${p.name} (₹${p.shop_price || p.guest_price || "-"})`)
+      .map((p: any) => `${p.name} (â‚¹${p.shop_price || p.guest_price || "-"})`)
       .join("; ");
     const pageList = SITE_PAGES.map((p) => `${p.name}: houskase.com${p.url}`).join(" | ");
 
-    const systemPrompt = `You are Prasadam's shopping assistant on houskase.com (temple prasad & devotional offerings, India).
+    const systemPrompt = `You are desivae's shopping assistant on houskase.com (temple prasad & devotional offerings, India).
 Answer the user's ACTUAL question conversationally and helpfully. Never reply with a canned page link unless the user genuinely asked where to find that page.
 
 Rules:
@@ -104,7 +103,7 @@ Rules:
 SITE PAGES: ${pageList}
 CATEGORIES: ${catList || "(none)"}
 PRODUCTS (sample): ${prodList || "(none)"}
-${matchedProducts.length ? `PRODUCTS MATCHING THIS QUERY: ${matchedProducts.map((p: any) => `${p.name} (₹${p.shop_price || p.guest_price || "-"})`).join("; ")}` : ""}`;
+${matchedProducts.length ? `PRODUCTS MATCHING THIS QUERY: ${matchedProducts.map((p: any) => `${p.name} (â‚¹${p.shop_price || p.guest_price || "-"})`).join("; ")}` : ""}`;
 
     let responseText = "";
 
@@ -112,17 +111,17 @@ ${matchedProducts.length ? `PRODUCTS MATCHING THIS QUERY: ${matchedProducts.map(
       // Always-free, deterministic response grounded in current catalog data.
       if (matchedProducts.length) {
         const pDetails = matchedProducts
-          .map((p: any) => `${p.name} (₹${p.shop_price || p.guest_price})`)
+          .map((p: any) => `${p.name} (â‚¹${p.shop_price || p.guest_price})`)
           .join(", ");
         responseText = t(
           `I found these: ${pDetails}. Want me to open any of them?`,
-          `मुझे ये मिले: ${pDetails}। क्या मैं इनमें से कोई खोलूँ?`
+          `à¤®à¥à¤à¥‡ à¤¯à¥‡ à¤®à¤¿à¤²à¥‡: ${pDetails}à¥¤ à¤•à¥à¤¯à¤¾ à¤®à¥ˆà¤‚ à¤‡à¤¨à¤®à¥‡à¤‚ à¤¸à¥‡ à¤•à¥‹à¤ˆ à¤–à¥‹à¤²à¥‚à¤?`
         );
       } else {
-        const suggested = (categories || []).slice(0, 3).map((c: any) => `'${c.name}'`).join(userLangIsHindi ? " या " : " or ");
+        const suggested = (categories || []).slice(0, 3).map((c: any) => `'${c.name}'`).join(userLangIsHindi ? " à¤¯à¤¾ " : " or ");
         responseText = t(
           `I didn't quite get that. Could you tell me a bit more? You can ask about ${suggested || "our products"}, your order, or delivery.`,
-          `मैं ठीक से समझ नहीं पाई। थोड़ा और बताइए। आप ${suggested || "हमारे उत्पादों"}, अपने ऑर्डर या डिलीवरी के बारे में पूछ सकते हैं।`
+          `à¤®à¥ˆà¤‚ à¤ à¥€à¤• à¤¸à¥‡ à¤¸à¤®à¤ à¤¨à¤¹à¥€à¤‚ à¤ªà¤¾à¤ˆà¥¤ à¤¥à¥‹à¤¡à¤¼à¤¾ à¤”à¤° à¤¬à¤¤à¤¾à¤‡à¤à¥¤ à¤†à¤ª ${suggested || "à¤¹à¤®à¤¾à¤°à¥‡ à¤‰à¤¤à¥à¤ªà¤¾à¤¦à¥‹à¤‚"}, à¤…à¤ªà¤¨à¥‡ à¤‘à¤°à¥à¤¡à¤° à¤¯à¤¾ à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€ à¤•à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚ à¤ªà¥‚à¤› à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤`
         );
       }
     }

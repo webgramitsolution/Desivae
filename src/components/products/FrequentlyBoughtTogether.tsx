@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Check, Loader2, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { Loader2, Plus } from "lucide-react";
+import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
 import { supabase } from "@/integrations/supabase/client";
 
-interface FrequentlyBoughtProduct {
+interface FbtProduct {
   id: string;
   name: string;
+  slug?: string;
   images: string[] | null;
   guest_price: number;
   retail_price: number;
@@ -14,101 +16,137 @@ interface FrequentlyBoughtProduct {
 }
 
 interface FrequentlyBoughtTogetherProps {
-  currentProduct: FrequentlyBoughtProduct;
+  currentProduct: FbtProduct;
+  /** Price of the current product with the selected size applied. */
+  currentPrice: number;
   categoryId?: string | null;
+  /** Adds the current product exactly as chosen on the page (size + qty). */
+  onAddCurrent: () => Promise<boolean | undefined>;
   onAdd: (productId: string) => Promise<boolean>;
 }
 
-export function FrequentlyBoughtTogether({ currentProduct, categoryId, onAdd }: FrequentlyBoughtTogetherProps) {
-  const [products, setProducts] = useState<FrequentlyBoughtProduct[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [addingId, setAddingId] = useState<string | null>(null);
+const priceOf = (p: FbtProduct) => (p.guest_price > 0 ? p.guest_price : p.retail_price);
+
+/**
+ * Dista/Amazon-style bundle: the current product + up to 2 others from the same category.
+ * ponytail: "bought together" = newest products in the same category without sizes; switch to order history when there is enough of it.
+ */
+export function FrequentlyBoughtTogether({ currentProduct, currentPrice, categoryId, onAddCurrent, onAdd }: FrequentlyBoughtTogetherProps) {
+  const formatPrice = usePrice();
+  const [others, setOthers] = useState<FbtProduct[]>([]);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [adding, setAdding] = useState(false);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    const load = async () => {
-      let query = supabase
-        .from("products")
-        .select("id, name, images, guest_price, retail_price, regular_price")
-        .eq("is_active", true)
-        .neq("id", currentProduct.id)
-        .limit(3);
-      if (categoryId) query = query.eq("category_id", categoryId);
-      const { data } = await query.order("created_at", { ascending: false });
-      if (!cancelled) setProducts((data || []) as FrequentlyBoughtProduct[]);
-    };
-    load();
+    let query = supabase
+      .from("products")
+      .select("id, name, slug, images, guest_price, retail_price, regular_price")
+      .eq("is_active", true)
+      .neq("id", currentProduct.id)
+      // Products with sizes can't be added without picking one, so leave them out of the bundle.
+      .or("has_variations.is.null,has_variations.eq.false")
+      .limit(2);
+    if (categoryId) query = query.eq("category_id", categoryId);
+    query.order("created_at", { ascending: false }).then(({ data }) => {
+      if (cancelled) return;
+      const rows = (data || []) as FbtProduct[];
+      setOthers(rows);
+      setChecked(new Set([currentProduct.id, ...rows.map((r) => r.id)]));
+      setDone(false);
+    });
     return () => { cancelled = true; };
   }, [categoryId, currentProduct.id]);
 
-  if (products.length === 0) return null;
+  if (others.length === 0) return null;
 
-  const priceOf = (product: FrequentlyBoughtProduct) =>
-    product.guest_price > 0 ? product.guest_price : product.retail_price;
+  const items = [{ ...currentProduct, price: currentPrice }, ...others.map((p) => ({ ...p, price: priceOf(p) }))];
+  const selected = items.filter((i) => checked.has(i.id));
+  const total = selected.reduce((sum, i) => sum + i.price, 0);
 
-  const addProduct = async (productId: string) => {
-    setAddingId(productId);
+  const toggle = (id: string) => {
+    setDone(false);
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const addSelected = async () => {
+    setAdding(true);
     try {
-      const added = await onAdd(productId);
-      if (added) setSelected((previous) => new Set(previous).add(productId));
+      for (const item of selected) {
+        const ok = item.id === currentProduct.id ? await onAddCurrent() : await onAdd(item.id);
+        if (!ok) return;
+      }
+      setDone(true);
     } finally {
-      setAddingId(null);
+      setAdding(false);
     }
   };
 
   return (
-    <section className="md:hidden border-t border-border bg-card py-4" aria-labelledby="frequently-bought-heading">
-      <h2 id="frequently-bought-heading" className="px-3 text-xl font-bold text-foreground">Frequently Bought Together</h2>
-      <p className="mt-0.5 px-3 text-sm text-muted-foreground">These products are usually bought together</p>
+    <section className="mt-8 border-t border-border pt-6" aria-labelledby="fbt-heading">
+      <h2 id="fbt-heading" className="text-xl font-semibold text-foreground">Frequently Bought Together</h2>
 
-      <div className="mt-3 space-y-2 px-1.5">
-        {[currentProduct, ...products].map((item, index) => {
-          const price = priceOf(item);
-          const mrp = item.regular_price > price ? item.regular_price : price;
-          const isCurrent = index === 0;
-          const isSelected = isCurrent || selected.has(item.id);
-          return (
-            <article
-              key={item.id}
-              className={isCurrent ? "flex min-h-24 items-stretch gap-3 overflow-hidden rounded-[5px] border border-accent/30" : "flex min-h-24 items-stretch gap-3 overflow-hidden rounded-[5px] border border-border"}
-            >
-              <SignedImage
-                src={item.images?.[0] || "/placeholder.svg"}
-                alt={item.name}
-                className="w-28 shrink-0 self-stretch bg-muted object-cover"
-              />
-              <div className="min-w-0 flex-1 py-2">
-                <h3 className="line-clamp-2 text-sm font-bold leading-tight text-foreground">{item.name}</h3>
-                <div className="mt-2 flex items-center gap-2">
-                  <span className={isSelected ? "flex h-5 w-5 items-center justify-center rounded border border-accent bg-accent text-accent-foreground" : "flex h-5 w-5 items-center justify-center rounded border border-muted-foreground"}>
-                    {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{isCurrent ? "Current product" : isSelected ? "Added" : "Add this item"}</span>
-                </div>
+      <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-center">
+        {/* Images joined by "+" */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden">
+          {items.map((item, i) => (
+            <div key={item.id} className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {i > 0 && <Plus className="h-5 w-5 shrink-0 text-muted-foreground" />}
+              <div className={`h-20 w-20 overflow-hidden rounded-lg border bg-white sm:h-32 sm:w-32 ${checked.has(item.id) ? "border-border" : "border-border opacity-40"}`}>
+                <SignedImage src={item.images?.[0] || "/placeholder.svg"} alt={item.name} className="h-full w-full object-contain" />
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-2 py-2 pr-3">
-                <div className="text-right">
-                  <p className="text-sm font-bold text-foreground">₹{price.toLocaleString("en-IN")}</p>
-                  {mrp > price && <p className="text-xs text-muted-foreground line-through">₹{mrp.toLocaleString("en-IN")}</p>}
-                </div>
-                {!isCurrent && !isSelected && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="h-9 min-w-20 gap-1"
-                    onClick={() => addProduct(item.id)}
-                    disabled={addingId === item.id}
-                  >
-                    {addingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                    Add
-                  </Button>
-                )}
-              </div>
-            </article>
-          );
-        })}
+            </div>
+          ))}
+        </div>
+
+        {/* Total + button */}
+        <div className="shrink-0 lg:ml-4">
+          <p className="text-sm text-foreground">
+            Total price: <span className="text-lg font-semibold">{formatPrice(total)}</span>
+          </p>
+          <button
+            type="button"
+            onClick={addSelected}
+            disabled={adding || selected.length === 0}
+            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#3d5c16] px-6 text-[15px] font-medium text-white hover:bg-[#33500f] disabled:opacity-60 sm:w-auto"
+          >
+            {adding && <Loader2 className="h-4 w-4 animate-spin" />}
+            {done ? "Added to cart ✓" : selected.length === items.length ? `Add all ${items.length} to cart` : `Add ${selected.length} selected to cart`}
+          </button>
+        </div>
       </div>
+
+      {/* Checklist */}
+      <ul className="mt-4 space-y-2">
+        {items.map((item, i) => (
+          <li key={item.id}>
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={checked.has(item.id)}
+                onChange={() => toggle(item.id)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#5a4fcf]"
+              />
+              <span className="min-w-0 flex-1">
+                {i === 0 ? (
+                  <span><span className="font-semibold">This item: </span>{item.name}</span>
+                ) : (
+                  <Link to={`/product/${item.slug}`} className="text-[#5a4fcf] hover:underline">{item.name}</Link>
+                )}
+                <span className="ml-2 whitespace-nowrap font-semibold">{formatPrice(item.price)}</span>
+                {item.regular_price > item.price && (
+                  <span className="ml-1.5 whitespace-nowrap text-xs text-muted-foreground line-through">{formatPrice(item.regular_price)}</span>
+                )}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

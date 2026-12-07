@@ -34,7 +34,34 @@ const SR: any =
     ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
     : null;
 
+const TYPED_WORDS = ["product, brand & more", "Modak", "Festive sweets", "Bhaji boxes", "Gift boxes", "Pooja samagri"];
+
+/** Placeholder that types "Search for <word>", pauses, deletes, then moves to the next word. Static if the visitor prefers reduced motion. */
+function useTypingPlaceholder(fallback: string) {
+  const [text, setText] = useState(fallback);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let word = 0;
+    let len = 0;
+    let deleting = false;
+    let timer: number;
+    const tick = () => {
+      const full = TYPED_WORDS[word]!;
+      len += deleting ? -1 : 1;
+      setText(`Search for ${full.slice(0, len)}`);
+      let delay = deleting ? 35 : 80;
+      if (!deleting && len === full.length) { deleting = true; delay = 1600; }
+      else if (deleting && len === 0) { deleting = false; word = (word + 1) % TYPED_WORDS.length; delay = 300; }
+      timer = window.setTimeout(tick, delay);
+    };
+    timer = window.setTimeout(tick, 600);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return text;
+}
+
 export function InstantSearch({ className, placeholder = "Search products...", onClose, autoFocus = false, mobileMenuOpen }: InstantSearchProps) {
+  const typedPlaceholder = useTypingPlaceholder(placeholder);
   useEffect(() => {
     const handleVoiceSearch = () => {
       startVoice();
@@ -204,6 +231,11 @@ export function InstantSearch({ className, placeholder = "Search products...", o
   ];
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && activeIndex < 0 && query.trim()) {
+      e.preventDefault();
+      handleViewAll();
+      return;
+    }
     if (!showResults || options.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -226,7 +258,6 @@ export function InstantSearch({ className, placeholder = "Search products...", o
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           ref={inputRef}
           value={query}
@@ -235,20 +266,21 @@ export function InstantSearch({ className, placeholder = "Search products...", o
             if (query.length > 0) setShowResults(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={typedPlaceholder}
+          aria-label={placeholder}
           role="combobox"
           aria-expanded={showResults}
           aria-controls="instant-search-listbox"
           aria-autocomplete="list"
           aria-activedescendant={activeIndex >= 0 ? options[activeIndex]?.id : undefined}
-          className="pl-10 pr-20 h-11 bg-[#f5f5f5] border-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-ring"
+          className="pl-3 pr-28 h-10 md:h-11 rounded-md bg-white border-[#5a4fcf]/70 focus-visible:ring-1 focus-visible:ring-[#5a4fcf] focus-visible:border-[#5a4fcf]"
           autoFocus={false}
           tabIndex={0}
           onBlur={() => {
             setTimeout(() => setShowResults(false), 200);
           }}
         />
-        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <div className="absolute right-1 md:right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
           {query && (
             <button
               onClick={handleClear}
@@ -271,6 +303,14 @@ export function InstantSearch({ className, placeholder = "Search products...", o
             )}
           >
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => query.trim() && handleViewAll()}
+            aria-label="Search"
+            className="flex h-8 w-9 items-center justify-center rounded-md bg-[#5a4fcf] text-white transition-colors hover:bg-[#4a3fbf]"
+          >
+            <Search className="h-4 w-4" />
           </button>
         </div>
       </div>

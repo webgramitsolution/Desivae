@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,7 +93,7 @@ export default function AdminBrands() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Name</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Prasadam" />
+                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="desivae" />
                 </div>
                 <div className="space-y-2">
                   <Label>Slug</Label>
@@ -146,7 +146,7 @@ export default function AdminBrands() {
                     {b.name}
                     {!b.is_active && <Badge variant="secondary" className="text-[10px]">Inactive</Badge>}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">/{b.slug} • Order: {b.sort_order ?? 0}</p>
+                  <p className="text-xs text-muted-foreground truncate">/{b.slug} â€¢ Order: {b.sort_order ?? 0}</p>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => openEdit(b)}><Edit className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" onClick={() => remove(b.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>

@@ -14,7 +14,7 @@ const BodySchema = z.object({
   notes: z.string().max(2000).nullable().optional(),
   coupon_id: z.string().uuid().nullable().optional(),
   buyer_type: z.enum(['retail', 'shop']).optional(),
-  payment_method: z.enum(['razorpay', 'cod']).optional(),
+  payment_method: z.enum(['stripe', 'cod']).optional(),
 })
 
 Deno.serve(async (req) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { X, Download, Share, Plus, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { detectPlatform, runPWADiagnostics, type PWAPlatform, type PWADiagnostics } from "./pwaDiagnostics";
@@ -71,12 +71,12 @@ export const PWAInstallPrompt = () => {
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("prasadam-beforeinstallprompt", onStoredBeforeInstall);
+    window.addEventListener("desivae-beforeinstallprompt", onStoredBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
       window.clearTimeout(fallbackTimer);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("prasadam-beforeinstallprompt", onStoredBeforeInstall);
+      window.removeEventListener("desivae-beforeinstallprompt", onStoredBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,8 +95,8 @@ export const PWAInstallPrompt = () => {
     }
     if (!deferred) {
       if (platform === "android-chrome")
-        toast.info("Chrome menu (⋮) → ‘Install app’ / ‘Add to Home screen’.");
-      else toast.info("Browser menu se ‘Install app’ select karein.");
+        toast.info("Chrome menu (â‹®) â†’ â€˜Install appâ€™ / â€˜Add to Home screenâ€™.");
+      else toast.info("Browser menu se â€˜Install appâ€™ select karein.");
       return;
     }
     await deferred.prompt();
@@ -123,7 +123,7 @@ export const PWAInstallPrompt = () => {
       toast.success("Link copied");
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Copy failed — long-press the URL bar to copy.");
+      toast.error("Copy failed â€” long-press the URL bar to copy.");
     }
   };
 
@@ -133,15 +133,15 @@ export const PWAInstallPrompt = () => {
     <>
       <div className="fixed top-1 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-1rem)] max-w-md">
         <div className="flex items-center gap-3 rounded-xl border border-border shadow-lg p-3" style={{ backgroundColor: "#f9fafb" }}>
-          <img src="/favicon.png" alt="Prasadam" className="h-10 w-10 rounded-[5px] bg-white object-contain p-0.5" />
+          <img src="/favicon.png" alt="desivae" className="h-10 w-10 rounded-[5px] bg-white object-contain p-0.5" />
 
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold leading-tight truncate">
-              {document.title || "Prasadam"}
+              {document.title || "desivae"}
             </p>
             <p className="text-xs text-muted-foreground truncate">
               {(document.querySelector('meta[name="description"]') as HTMLMetaElement | null)?.content ||
-                "Shop Prasadam for premium temple prasad, mithai, pooja samagri & devotional offerings."}
+                "Shop desivae for premium temple prasad, mithai, pooja samagri & devotional offerings."}
             </p>
           </div>
           <button
@@ -171,10 +171,10 @@ export const PWAInstallPrompt = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">
-              <img src="/favicon.png" alt="Prasadam" className="h-12 w-12 rounded-[5px] bg-white object-contain p-0.5" />
+              <img src="/favicon.png" alt="desivae" className="h-12 w-12 rounded-[5px] bg-white object-contain p-0.5" />
 
               <div className="flex-1">
-                <h3 className="font-semibold">Install Prasadam on iPhone</h3>
+                <h3 className="font-semibold">Install desivae on iPhone</h3>
                 <p className="text-xs text-muted-foreground">Add to Home Screen in Safari</p>
               </div>
               <button
@@ -220,7 +220,7 @@ export const PWAInstallPrompt = () => {
               </li>
               <li className="flex items-start gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">4</span>
-                <span>Tap <b>Add</b> — Prasadam icon will appear on your home screen.</span>
+                <span>Tap <b>Add</b> â€” desivae icon will appear on your home screen.</span>
               </li>
             </ol>
 

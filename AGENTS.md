@@ -10,10 +10,12 @@
 <!-- LOVABLE:END -->
 
 - Homepage merchandising must use category records for category circles, an editable site setting for the synthetic Shop All circle, discounted active products for deals, and promo banner records for wide banners, so admin changes automatically reach the storefront.
-- Delivery location must use the shared context and validated postal suggestions; never auto-request GPS or infer location silently because inaccurate delivery data harms checkout trust.
-- RFQ must remain an authenticated, database-backed cart and submission workflow; visual redesigns must preserve admin records and shared delivery-location data.
-- RFQ estimates must be calculated from current persisted product or variation prices and saved as request and item snapshots; admin final quotes remain authoritative.
-- Reuse the shared RFQ benefits component on quotation, checkout, and order-confirmation surfaces so the trust row stays visually identical.
+- Shopping country (US/UK/CA/AU) lives in the shared DeliveryLocationContext: detected from the device timezone/language (never GPS, never an IP lookup service), saved when the visitor picks one in the header, and it sets the currency of every storefront price through formatPrice. Product prices stay in INR (converted with admin-set rates in the store settings row) and checkout still charges INR.
+- Homepage hero slides are image-only (desktop + optional mobile artwork and a link, text baked into the image); the storefront ignores the hero_slides overlay column and the admin form clears it on save.
+- Delivery postcode (header "Deliver to" + product page) uses the shopping country's own format (US ZIP, UK postcode, CA postal code, AU postcode); the city comes from api.zippopotam.us (only the postcode is sent, allowed in both CSP lists) and is saved through DeliveryLocationContext.saveLocation.
+- Wishlist is stored per browser in localStorage (useWishlist); it is not tied to the account.
+- Bulk Order / RFQ was removed from the storefront, customer dashboard, admin and MCP tools; its database tables and existing data are intentionally kept untouched.
+- Product Reels (Trending Reels sections and the admin Reels page) were removed; the reels table and storage bucket are intentionally kept untouched.
 - Keep the shopping assistant deterministic and catalog-backed in the browser; it must not depend on paid or external AI APIs.
 - Store product description media as backward-compatible JSON blocks with image-only full-width and two-column layouts.
 

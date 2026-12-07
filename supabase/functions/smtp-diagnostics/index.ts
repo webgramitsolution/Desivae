@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+﻿import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { logEmailDelivery, maskValue, smtpPort } from "../_shared/email-log.ts";
 import { resolveTestRecipient } from "./test-recipient.ts";
@@ -106,7 +106,7 @@ serve(async (req) => {
       secure: port === 465,
       user: maskValue(user),
       passSet: Boolean(pass),
-      passMasked: pass ? "•".repeat(12) : null,
+      passMasked: pass ? "â€¢".repeat(12) : null,
       hostSet: Boolean(host),
       userSet: Boolean(user),
       bridgeConfigured: Boolean(Deno.env.get("MAIL_BRIDGE_URL")),
@@ -160,11 +160,11 @@ serve(async (req) => {
         const message = [
           `From: ${user}`,
           `To: ${recipient}`,
-          `Subject: Prasadam SMTP test`,
+          `Subject: desivae SMTP test`,
           `MIME-Version: 1.0`,
           `Content-Type: text/html; charset=utf-8`,
           "",
-          `<p>Your Prasadam mail server (<strong>${host}:${port}</strong>) is working. Sent at ${new Date().toISOString()}.</p>`,
+          `<p>Your desivae mail server (<strong>${host}:${port}</strong>) is working. Sent at ${new Date().toISOString()}.</p>`,
           ".",
         ].join("\r\n");
         const sent = await client.cmd(message);
@@ -185,7 +185,7 @@ serve(async (req) => {
       await logEmailDelivery({
         email_type: "smtp_test",
         recipient,
-        subject: "Prasadam SMTP test",
+        subject: "desivae SMTP test",
         status: success ? "sent" : "failed",
         smtp_host: host,
         smtp_port: port,

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 const CHECKOUT_ICON_URL = "https://ik.imagekit.io/4hcna271xz/upi-icons.svg?updatedAt=1787541720375";
 
 export function CartSheet() {
+  const formatPrice = usePrice();
   const {
     items,
     isLoading,
@@ -28,9 +30,9 @@ export function CartSheet() {
   // Dynamic tiers based on unit price of first item in cart
   const firstPrice = items[0] ? getItemPrice(items[0]) : 0;
   const tiers = [
-    { count: 1, label: firstPrice ? `₹${firstPrice.toLocaleString("en-IN")}` : "1 Item" },
-    { count: 2, label: firstPrice ? `Buy 2 @ ₹${Math.round(firstPrice * 2 * 0.9).toLocaleString("en-IN")}` : "10% OFF" },
-    { count: 3, label: firstPrice ? `Buy 3 @ ₹${Math.round(firstPrice * 3 * 0.8).toLocaleString("en-IN")}` : "20% OFF" },
+    { count: 1, label: firstPrice ? `${formatPrice(firstPrice)}` : "1 Item" },
+    { count: 2, label: firstPrice ? `Buy 2 @ ${formatPrice(Math.round(firstPrice * 2 * 0.9))}` : "10% OFF" },
+    { count: 3, label: firstPrice ? `Buy 3 @ ${formatPrice(Math.round(firstPrice * 3 * 0.8))}` : "20% OFF" },
   ];
   const nextTier = tiers.find((t) => itemCount < t.count);
   const progressPct = Math.min(100, (itemCount / 3) * 100);
@@ -49,18 +51,14 @@ export function CartSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button aria-label={`Open cart (${itemCount} ${itemCount === 1 ? "item" : "items"})`} className="group relative flex flex-col items-center justify-center hover:bg-secondary/60 rounded-md transition-colors">
-          <div className="relative">
-            <div className="w-7 h-7 rounded-full bg-[#661714]/8 ring-1 ring-[#661714]/20 flex items-center justify-center transition-colors group-hover:bg-[#661714]">
-              <ShoppingBag className="h-4 w-4 text-[#661714] transition-colors group-hover:text-white" strokeWidth={1.75} />
-            </div>
-            {itemCount > 0 && (
-              <Badge className="absolute -top-2 -right-2 h-4 w-4 flex items-center justify-center p-0 text-[9px] bg-accent">
-                {itemCount}
-              </Badge>
-            )}
-          </div>
-          <span className="hidden sm:block text-[10px] text-foreground font-medium mt-0.5">Cart</span>
+        <button aria-label={`Open cart (${itemCount} ${itemCount === 1 ? "item" : "items"})`} className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
+          <span className="relative">
+            <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
+            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#5a4fcf] px-1 text-[10px] font-semibold leading-none text-white">
+              {itemCount}
+            </span>
+          </span>
+          <span className="hidden sm:inline">Cart</span>
         </button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md flex flex-col p-0 bg-card">
@@ -75,7 +73,7 @@ export function CartSheet() {
             <p className="text-center text-sm font-semibold mb-3 text-foreground">
               {nextTier
                 ? `Add ${nextTier.count - itemCount} More to ${nextTier.label} 🎁`
-                : `🎉 You unlocked all offers at ₹${subtotal.toLocaleString("en-IN")}!`}
+                : `🎉 You unlocked all offers at ${formatPrice(subtotal)}!`}
             </p>
             <div className="relative">
               <div className="absolute top-3 left-0 right-0 h-1 bg-border rounded-full" />
@@ -159,7 +157,7 @@ export function CartSheet() {
                           </h4>
                         </Link>
                         <span className="text-sm font-bold whitespace-nowrap">
-                          ₹{price.toLocaleString("en-IN")}
+                          {formatPrice(price)}
                         </span>
                       </div>
                       {item.variation && (
@@ -245,7 +243,7 @@ export function CartSheet() {
               <span className="flex items-center gap-2 font-semibold text-sm">
                 <Ticket className="h-4 w-4 text-foreground" /> Estimated Total
               </span>
-              <span className="text-lg font-bold">₹{subtotal.toLocaleString("en-IN")}</span>
+              <span className="text-lg font-bold">{formatPrice(subtotal)}</span>
             </div>
 
             <Link to="/checkout" className="w-full">

@@ -1,7 +1,7 @@
-{
-  "name": "Prasadam — A Divine Taste",
-  "short_name": "Prasadam",
-  "description": "Shop Prasadam for temple prasad, mithai & sweets, dry fruit prasad, pooja samagri, and devotional offerings.",
+﻿{
+  "name": "desivae â€” A Divine Taste",
+  "short_name": "desivae",
+  "description": "Shop desivae for temple prasad, mithai & sweets, dry fruit prasad, pooja samagri, and devotional offerings.",
   "start_url": "/?utm_source=pwa",
   "id": "/",
   "scope": "/",

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Mail, Phone, Building2, MapPin, Package, FileText, FileQuestion } from "lucide-react";
+import { Loader2, Mail, Phone, Building2, MapPin, Package, FileText } from "lucide-react";
 import { format } from "date-fns";
 
 interface UserDetail {
@@ -32,23 +32,20 @@ export function UserDetailSheet({ userId, open, onOpenChange }: Props) {
   const [profile, setProfile] = useState<UserDetail | null>(null);
   const [orders, setOrders] = useState<any[]>([]);
   const [invoices, setInvoices] = useState<any[]>([]);
-  const [rfqs, setRfqs] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!userId || !open) return;
     const load = async () => {
       setLoading(true);
-      const [p, o, i, r] = await Promise.all([
+      const [p, o, i] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
         supabase.from("orders").select("id, order_number, status, total, created_at").eq("user_id", userId).order("created_at", { ascending: false }),
         supabase.from("invoices").select("id, invoice_number, status, total, created_at").eq("user_id", userId).order("created_at", { ascending: false }),
-        supabase.from("rfq_requests").select("id, rfq_number, status, product_name, quantity, created_at").eq("user_id", userId).order("created_at", { ascending: false }),
       ]);
       setProfile((p.data as UserDetail) || null);
       setOrders(o.data || []);
       setInvoices(i.data || []);
-      setRfqs(r.data || []);
       setLoading(false);
     };
     load();
@@ -89,10 +86,9 @@ export function UserDetailSheet({ userId, open, onOpenChange }: Props) {
               </div>
 
               <Tabs defaultValue="orders">
-                <TabsList className="grid grid-cols-3 w-full">
+                <TabsList className="grid grid-cols-2 w-full">
                   <TabsTrigger value="orders" className="text-xs"><Package className="h-3.5 w-3.5 mr-1" /> Orders ({orders.length})</TabsTrigger>
                   <TabsTrigger value="invoices" className="text-xs"><FileText className="h-3.5 w-3.5 mr-1" /> Invoices ({invoices.length})</TabsTrigger>
-                  <TabsTrigger value="rfqs" className="text-xs"><FileQuestion className="h-3.5 w-3.5 mr-1" /> RFQs ({rfqs.length})</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="orders" className="space-y-2 mt-3">
@@ -121,19 +117,6 @@ export function UserDetailSheet({ userId, open, onOpenChange }: Props) {
                         <p className="font-semibold">{fmt(i.total)}</p>
                         <Badge variant="outline" className="text-[10px] capitalize">{i.status}</Badge>
                       </div>
-                    </div>
-                  ))}
-                </TabsContent>
-
-                <TabsContent value="rfqs" className="space-y-2 mt-3">
-                  {rfqs.length === 0 ? <p className="text-sm text-muted-foreground py-4 text-center">No RFQ requests yet</p> : rfqs.map(r => (
-                    <div key={r.id} className="border rounded-lg p-3 flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-sm">{r.rfq_number}</p>
-                        <p className="text-xs text-muted-foreground">{r.product_name} × {r.quantity}</p>
-                        <p className="text-[10px] text-muted-foreground">{format(new Date(r.created_at), "dd MMM yyyy")}</p>
-                      </div>
-                      <Badge variant="outline" className="text-[10px] capitalize">{r.status}</Badge>
                     </div>
                   ))}
                 </TabsContent>

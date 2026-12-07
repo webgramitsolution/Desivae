@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
@@ -44,6 +45,7 @@ interface CouponInputProps {
 }
 
 export function CouponInput({ subtotal, onApply }: CouponInputProps) {
+  const formatPrice = usePrice();
   const [code, setCode] = useState("");
   const [checking, setChecking] = useState(false);
   const [applied, setApplied] = useState<AppliedCoupon | null>(null);
@@ -118,7 +120,7 @@ export function CouponInput({ subtotal, onApply }: CouponInputProps) {
           : "This coupon isn't active yet.",
       },
       expired: { title: "Coupon Expired", description: "This coupon has expired." },
-      min_not_met: { title: "Minimum Not Met", description: `Min order ₹${data?.min_order_amount} required.` },
+      min_not_met: { title: "Minimum Not Met", description: `Min order ${formatPrice(Number(data?.min_order_amount ?? 0))} required.` },
       exhausted: { title: "Coupon Exhausted", description: "This coupon has been fully used." },
       limit_reached: { title: "Coupon Exhausted", description: "This coupon has reached its total usage limit." },
     };
@@ -134,7 +136,7 @@ export function CouponInput({ subtotal, onApply }: CouponInputProps) {
     setAutoApplied(false);
     onApply(disc, data as AppliedCoupon);
     logCouponAttempt({ code: codeUpper, subtotal, status: "applied", discount: disc });
-    toast({ title: "Coupon Applied!", description: `You save ₹${disc.toLocaleString("en-IN")}` });
+    toast({ title: "Coupon Applied!", description: `You save ${formatPrice(disc)}` });
     setChecking(false);
   };
 
@@ -155,7 +157,7 @@ export function CouponInput({ subtotal, onApply }: CouponInputProps) {
             <p className="text-xs font-semibold text-foreground">
               {applied.code} {autoApplied && <span className="text-[10px] text-muted-foreground font-normal">(Auto-applied)</span>}
             </p>
-            <p className="text-[10px] text-success">You save ₹{disc.toLocaleString("en-IN")}</p>
+            <p className="text-[10px] text-success">You save {formatPrice(disc)}</p>
           </div>
         </div>
         <button onClick={handleRemove} className="text-muted-foreground hover:text-destructive transition-colors">

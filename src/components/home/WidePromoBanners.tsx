@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SignedImage } from "@/components/common/SignedImage";
@@ -27,6 +27,7 @@ export function WidePromoBanners() {
       .select("id, title, offer_text, image_url, mobile_image_url, link")
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
+      .order("created_at")
       .then(({ data }) => {
         if (mounted) setBanners((data as WideBanner[] | null) || []);
       });
@@ -60,8 +61,8 @@ export function WidePromoBanners() {
             const href = banner.link?.trim() || "/products";
             const content = (
               <div className="relative aspect-[16/7] overflow-hidden rounded-[8px] bg-muted sm:aspect-[21/7]">
-                {banner.mobile_image_url && <SignedImage src={banner.mobile_image_url} alt={banner.title || "Prasadam offer"} className="absolute inset-0 h-full w-full object-cover sm:hidden" />}
-                <SignedImage src={banner.image_url} alt={banner.title || "Prasadam offer"} className={`${banner.mobile_image_url ? "hidden sm:block" : "block"} absolute inset-0 h-full w-full object-cover`} />
+                {banner.mobile_image_url && <SignedImage src={banner.mobile_image_url} alt={banner.title || "desivae offer"} className="absolute inset-0 h-full w-full object-cover sm:hidden" />}
+                <SignedImage src={banner.image_url} alt={banner.title || "desivae offer"} className={`${banner.mobile_image_url ? "hidden sm:block" : "block"} absolute inset-0 h-full w-full object-cover`} />
               </div>
             );
             return isExternal(href) ? (

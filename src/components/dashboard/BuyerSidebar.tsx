@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {
   FileText,
   ShoppingCart,
-  FileQuestion,
   LogOut,
   LayoutDashboard,
   MessageSquare,
@@ -18,7 +17,6 @@ const menuItems = [
   { icon: ShoppingCart, label: "My Orders", tab: "orders" },
   { icon: MapPin, label: "My Addresses", tab: "addresses" },
   { icon: Star, label: "My Reviews", tab: "reviews" },
-  { icon: FileQuestion, label: "RFQ Requests", tab: "rfq" },
   { icon: FileText, label: "My Invoices", tab: "invoices" },
   { icon: Settings, label: "Account Settings", tab: "profile" },
   { icon: CircleHelp, label: "Support", tab: "support" },
@@ -62,12 +60,12 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 
   return (
-    <aside aria-label="My account" className="flex h-full min-h-0 w-full flex-col border-r border-[#eee4dd] bg-white shadow-sm text-foreground">
+    <aside aria-label="My account" className="flex h-full min-h-0 w-full flex-col border-r border-border bg-white shadow-sm text-foreground">
       {/* Navigation */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4">
         <div>
           <div className="flex items-center gap-3 p-3 pb-5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#d59a58] font-semibold text-white">{initials}</span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#5a4fcf] font-semibold text-white">{initials}</span>
             <div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="truncate text-xs text-muted-foreground">{user?.email}</p></div>
           </div>
           <ul className="space-y-1">
@@ -76,15 +74,15 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
               const baseClass = cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
                 isActive
-                  ? "bg-[#fbe8e6] font-semibold text-[#850d12] hover:bg-[#fbe8e6] hover:text-[#850d12]"
-                  : "text-slate-700 hover:bg-[#fcf4ee] hover:text-[#850d12]"
+                  ? "bg-[#ebe7ff] font-semibold text-[#5a4fcf] hover:bg-[#ebe7ff] hover:text-[#5a4fcf]"
+                  : "text-slate-700 hover:bg-[#f5f3ff] hover:text-[#5a4fcf]"
               );
               const inner = (
                 <>
                   <div className="relative">
                     <item.icon className="h-5 w-5 flex-shrink-0" />
                     {item.tab === 'chat' && unreadCount > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#850d12] text-[10px] font-bold text-white">
+                      <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#5a4fcf] text-[10px] font-bold text-white">
                         {unreadCount}
                       </span>
                     )}
@@ -106,11 +104,11 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
       </div>
 
       {/* Logout */}
-      <div className="shrink-0 border-t border-[#eee4dd] p-4">
+      <div className="shrink-0 border-t border-border p-4">
         <Button
           variant="ghost"
           onClick={signOut}
-          className="w-full justify-start gap-3 text-[#850d12] hover:bg-[#fcf4ee] hover:text-[#850d12]"
+          className="w-full justify-start gap-3 text-[#5a4fcf] hover:bg-[#f5f3ff] hover:text-[#5a4fcf]"
         >
           <LogOut className="h-5 w-5 flex-shrink-0" />
           <span className="text-sm font-medium">Logout</span>

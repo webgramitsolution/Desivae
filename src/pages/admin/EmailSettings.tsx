@@ -59,8 +59,6 @@ type EmailLog = {
 
 const TYPE_GROUPS: Record<string, string[]> = {
   all: [],
-  signup: ["signup_otp"],
-  password: ["password_reset_otp"],
   order: ["new_order", "order_confirmation", "status_update", "shipped", "delivered", "cancelled"],
   test: ["smtp_test"],
 };
@@ -154,7 +152,7 @@ export default function AdminEmailSettings() {
             <Mail className="h-6 w-6" /> Email &amp; SMTP
           </h1>
           <p className="text-sm text-muted-foreground">
-            Verify your mail server before sending OTPs, and track every email that leaves the store.
+            Verify your mail server and track every email that leaves the store.
           </p>
         </div>
         <Button variant="outline" onClick={() => { refetchSettings(); refetchLogs(); }}>
@@ -277,7 +275,7 @@ export default function AdminEmailSettings() {
       <Card>
         <CardHeader>
           <CardTitle>Email delivery log</CardTitle>
-          <CardDescription>Signup OTP, password reset, order emails and SMTP tests.</CardDescription>
+          <CardDescription>Order emails and SMTP tests.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

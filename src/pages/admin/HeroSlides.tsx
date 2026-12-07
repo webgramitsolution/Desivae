@@ -1,389 +1,115 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+﻿import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, MoreHorizontal, Edit, Trash2, ArrowLeft, Loader2, Image as ImageIcon, AlertTriangle, Eye, EyeOff } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Pencil, Trash2, Loader2, Image as ImageIcon, ArrowUp, ArrowDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { SignedImage } from "@/components/common/SignedImage";
-import { HeroTemplate, HERO_ICONS, emptyHeroOverlay, type HeroOverlayData, type HeroIconKey } from "@/components/home/HeroOverlay";
 
+/** Dista-style hero: each slide is just artwork + a link. Text belongs in the image. */
 interface HeroSlide {
   id: string;
-  title: string;
-  subtitle: string | null;
+  title: string | null;
   image_url: string;
-  mobile_image_url?: string | null;
-  badge_label: string | null;
-  cta_text: string | null;
+  mobile_image_url: string | null;
   cta_link: string | null;
   sort_order: number | null;
   is_active: boolean | null;
-  overlay?: HeroOverlayData | null;
 }
 
-const ICON_KEYS = Object.keys(HERO_ICONS) as HeroIconKey[];
-
-const emptyForm = {
-  title: "",
-  image_url: "",
-  mobile_image_url: "",
-  cta_text: "SHOP NOW",
-  cta_link: "/products",
-  sort_order: "0",
-  is_active: true,
-};
+const emptyForm = { title: "", image_url: "", mobile_image_url: "", cta_link: "/products", is_active: true };
 
 export default function AdminHeroSlides() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<HeroSlide | null>(null);
+  const [form, setForm] = useState(emptyForm);
   const [isSaving, setIsSaving] = useState(false);
-  const [form, setForm] = useState({ ...emptyForm });
-  const [overlay, setOverlay] = useState<HeroOverlayData>({ ...emptyHeroOverlay });
-  const [dirty, setDirty] = useState(false);
-  const [imgWarning, setImgWarning] = useState<string | null>(null);
-
   const { toast } = useToast();
-  const location = useLocation();
 
-  useEffect(() => { setShowForm(false); setEditing(null); }, [location.key]);
+  const fail = (error: { message: string }) =>
+    toast({ title: "Could not save slide", description: error.message, variant: "destructive" });
 
   const fetchSlides = async () => {
     setIsLoading(true);
-    const { data } = await supabase.from("hero_slides").select("*").order("sort_order");
+    const { data, error } = await supabase
+      .from("hero_slides")
+      .select("id, title, image_url, mobile_image_url, cta_link, sort_order, is_active")
+      .order("sort_order")
+      .order("created_at");
+    if (error) toast({ title: "Could not load slides", description: error.message, variant: "destructive" });
     setSlides((data as HeroSlide[]) || []);
     setIsLoading(false);
   };
 
   useEffect(() => { fetchSlides(); }, []);
 
-  // Warn before losing unsaved edits (browser close / reload).
-  useEffect(() => {
-    if (!showForm || !dirty) return;
-    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [showForm, dirty]);
-
-  const closeForm = () => {
-    if (dirty && !confirm("You have unsaved changes. Leave without saving?")) return;
-    setDirty(false);
-    setShowForm(false);
-    setEditing(null);
-  };
-
-  /** Banner artwork must be the 2172 x 724 (3:1) hero ratio. */
-  const checkDimensions = (url: string) => {
-    if (!url) { setImgWarning(null); return; }
-    const img = new Image();
-    img.onload = () => {
-      const ratio = img.naturalWidth / img.naturalHeight;
-      const target = 2172 / 724;
-      if (Math.abs(ratio - target) / target > 0.04) {
-        setImgWarning(`Uploaded image is ${img.naturalWidth} x ${img.naturalHeight} (ratio ${ratio.toFixed(2)}:1). The hero requires 2172 x 724 (3:1) — this image will be cropped.`);
-      } else if (img.naturalWidth < 1600) {
-        setImgWarning(`Image is only ${img.naturalWidth}px wide. Upload at least 2172px wide for a sharp banner.`);
-      } else {
-        setImgWarning(null);
-      }
-    };
-    img.onerror = () => setImgWarning(null);
-    img.src = url;
-  };
-
-  const setF = (patch: Partial<typeof emptyForm>) => { setDirty(true); setForm((p) => ({ ...p, ...patch })); };
-  const setBg = (url: string) => { setF({ image_url: url }); checkDimensions(url); };
-
-  const set = (patch: Partial<HeroOverlayData>) => { setDirty(true); setOverlay((p) => ({ ...p, ...patch })); };
-  const features = overlay.features || [];
-  const setFeature = (i: number, patch: Partial<{ icon: string; label: string }>) =>
-    set({ features: features.map((f, idx) => (idx === i ? { ...f, ...patch } : f)) });
-
   const openForm = (slide?: HeroSlide) => {
-    if (slide) {
-      setEditing(slide);
-      setForm({
-        title: slide.title,
-        image_url: slide.image_url,
-        mobile_image_url: slide.mobile_image_url || "",
-        cta_text: slide.cta_text || "",
-        cta_link: slide.cta_link || "",
-        sort_order: String(slide.sort_order || 0),
-        is_active: slide.is_active ?? true,
-      });
-      setOverlay({ ...emptyHeroOverlay, ...((slide.overlay as HeroOverlayData) || {}) });
-    } else {
-      setEditing(null);
-      setForm({ ...emptyForm });
-      setOverlay({ ...emptyHeroOverlay, features: [] });
-    }
-    setDirty(false);
-    setImgWarning(null);
-    checkDimensions(slide?.image_url || "");
-    setShowForm(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setEditing(slide ?? null);
+    setForm(slide
+      ? { title: slide.title || "", image_url: slide.image_url, mobile_image_url: slide.mobile_image_url || "", cta_link: slide.cta_link || "", is_active: slide.is_active ?? true }
+      : emptyForm);
+    setOpen(true);
   };
 
   const handleSave = async () => {
-    // Both title (internal name) and image_url are optional.
-    // Basic Information (heading, brand, etc.) is also optional.
-    setIsSaving(true);
-    const data: any = {
-      title: form.title || "Untitled Slide (Internal)",
-      subtitle: overlay.subheading || null,
-      image_url: form.image_url || "",
-      mobile_image_url: form.mobile_image_url || null,
-      badge_label: overlay.badge_enabled ? `${overlay.badge_number || ""} ${overlay.badge_text || ""}`.trim() || null : null,
-      cta_text: form.cta_text || null,
-      cta_link: form.cta_link || null,
-      sort_order: parseInt(form.sort_order) || 0,
-      is_active: form.is_active,
-      overlay: { ...overlay, cta_text: form.cta_text },
-    };
-    if (editing) {
-      await supabase.from("hero_slides").update(data).eq("id", editing.id);
-      toast({ title: "Slide updated" });
-    } else {
-      await supabase.from("hero_slides").insert(data);
-      toast({ title: "Slide created" });
+    if (!form.image_url) {
+      toast({ title: "Upload the desktop image first", variant: "destructive" });
+      return;
     }
-    setDirty(false); setShowForm(false); setEditing(null); fetchSlides(); setIsSaving(false);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this slide?")) return;
-    await supabase.from("hero_slides").delete().eq("id", id);
-    toast({ title: "Slide deleted" });
+    setIsSaving(true);
+    const data = {
+      title: form.title.trim() || "Slide",
+      image_url: form.image_url,
+      mobile_image_url: form.mobile_image_url || null,
+      cta_link: form.cta_link.trim() || null,
+      is_active: form.is_active,
+      overlay: null,
+    };
+    const { error } = editing
+      ? await supabase.from("hero_slides").update(data).eq("id", editing.id)
+      : await supabase.from("hero_slides").insert({ ...data, sort_order: (slides.at(-1)?.sort_order ?? 0) + 1 });
+    setIsSaving(false);
+    if (error) { fail(error); return; }
+    toast({ title: editing ? "Slide updated" : "Slide added" });
+    setOpen(false);
     fetchSlides();
   };
 
-  if (showForm) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={closeForm}><ArrowLeft className="h-5 w-5" /></Button>
-          <h2 className="text-xl font-semibold">{editing ? "Edit Hero Slider" : "Add Hero Slider"}</h2>
-        </div>
+  const run = async (op: PromiseLike<{ error: { message: string } | null }>) => {
+    const { error } = await op;
+    if (error) fail(error);
+    fetchSlides();
+  };
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          {/* LEFT: form */}
-          <div className="space-y-6">
-            <Card className="shadow-card">
-              <CardContent className="pt-6 space-y-4">
-                <h3 className="font-semibold">1. Basic Information <span className="text-xs font-normal text-muted-foreground ml-2">(Optional)</span></h3>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Brand Heading</Label>
-                    <Input value={overlay.brand || ""} onChange={(e) => set({ brand: e.target.value })} placeholder="PRASADAM™" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Main Title</Label>
-                    <Input value={overlay.heading || ""} onChange={(e) => set({ heading: e.target.value })} placeholder="ULTRA NON-WOVEN" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label>Subtitle</Label>
-                  <Input value={overlay.subheading || ""} onChange={(e) => set({ subheading: e.target.value })} placeholder="CLEANING CLOTH ROLL" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Short Description <span className="text-xs text-muted-foreground">(ribbon text)</span></Label>
-                  <Input value={overlay.tagline || ""} onChange={(e) => set({ tagline: e.target.value })} placeholder="Soft, Highly Absorbent & Reusable" />
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Button Text</Label>
-                    <Input value={form.cta_text} onChange={(e) => setF({ cta_text: e.target.value })} placeholder="SHOP NOW" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Button URL</Label>
-                    <Input value={form.cta_link} onChange={(e) => setF({ cta_link: e.target.value })} placeholder="/product/non-woven-cloth" />
-                  </div>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Text Alignment</Label>
-                    <Select value={overlay.align || "left"} onValueChange={(v) => set({ align: v as "left" | "center" | "right" })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="left">Left</SelectItem>
-                        <SelectItem value="center">Center</SelectItem>
-                        <SelectItem value="right">Right</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Slide Name (internal) <span className="text-xs text-muted-foreground">(Optional - Never shown on website)</span></Label>
-                    <Input value={form.title} onChange={(e) => setF({ title: e.target.value })} placeholder="Internal reference name" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+  const handleDelete = (id: string) => {
+    if (confirm("Delete this slide?")) run(supabase.from("hero_slides").delete().eq("id", id));
+  };
 
-            <Card className="shadow-card">
-              <CardContent className="pt-6 space-y-4">
-                <h3 className="font-semibold">2. Images</h3>
-                <div className="space-y-2">
-                  <Label>Background Image <span className="text-xs text-muted-foreground">(recommended 2172 × 724 px)</span></Label>
-                  <ImageUpload value={form.image_url} onChange={setBg} bucket="product-images" />
-                  {imgWarning && (
-                    <p className="flex items-start gap-2 text-xs text-amber-600"><AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />{imgWarning}</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label>Transparent Product PNG <span className="text-xs text-muted-foreground">(recommended 800 × 800 px, transparent)</span></Label>
-                  <ImageUpload value={overlay.product_png || ""} onChange={(url) => set({ product_png: url })} bucket="product-images" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Mobile Image <span className="text-xs text-muted-foreground">(optional)</span></Label>
-                  <ImageUpload value={form.mobile_image_url} onChange={(url) => setF({ mobile_image_url: url })} bucket="product-images" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="grid gap-6 xl:grid-cols-2">
-              <Card className="shadow-card">
-                <CardContent className="pt-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold">3. Offer Badge</h3>
-                    <Switch checked={!!overlay.badge_enabled} onCheckedChange={(c) => set({ badge_enabled: c })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Badge Number</Label>
-                    <Input value={overlay.badge_number || ""} onChange={(e) => set({ badge_number: e.target.value })} placeholder="50" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Badge Text</Label>
-                    <Input value={overlay.badge_text || ""} onChange={(e) => set({ badge_text: e.target.value })} placeholder="TEAR-OFF SHEETS" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="shadow-card">
-                <CardContent className="pt-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold">4. Feature Icons</h3>
-                    <Button type="button" variant="outline" size="sm" className="gap-1" disabled={features.length >= 4}
-                      onClick={() => set({ features: [...features, { icon: "sparkles", label: "" }] })}>
-                      <Plus className="h-3.5 w-3.5" />Add
-                    </Button>
-                  </div>
-                  {features.length === 0 && <p className="text-xs text-muted-foreground">Add up to 4 feature points.</p>}
-                  {features.map((f, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <Select value={(f.icon as string) || "sparkles"} onValueChange={(v) => setFeature(i, { icon: v })}>
-                        <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {ICON_KEYS.map((k) => {
-                            const Icon = HERO_ICONS[k];
-                            return (
-                              <SelectItem key={k} value={k}>
-                                <span className="flex items-center gap-2"><Icon className="h-4 w-4" />{k}</span>
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                      <Input className="flex-1" value={f.label} onChange={(e) => setFeature(i, { label: e.target.value })} placeholder="Better Cleaning" />
-                      <Button type="button" variant="ghost" size="icon" className="text-destructive"
-                        onClick={() => set({ features: features.filter((_, idx) => idx !== i) })}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card className="shadow-card">
-              <CardContent className="pt-6 space-y-4">
-                <h3 className="font-semibold">5. Theme Colors</h3>
-                <div className="grid sm:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label>Primary Color</Label>
-                    <div className="flex gap-2">
-                      <Input type="color" className="w-14 p-1" value={overlay.accent || "#B40000"} onChange={(e) => set({ accent: e.target.value })} />
-                      <Input value={overlay.accent || "#B40000"} onChange={(e) => set({ accent: e.target.value })} />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Secondary Color</Label>
-                    <div className="flex gap-2">
-                      <Input type="color" className="w-14 p-1" value={overlay.secondary || "#111111"} onChange={(e) => set({ secondary: e.target.value })} />
-                      <Input value={overlay.secondary || "#111111"} onChange={(e) => set({ secondary: e.target.value })} />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Button Color</Label>
-                    <div className="flex gap-2">
-                      <Input type="color" className="w-14 p-1" value={overlay.button_color || "#C30000"} onChange={(e) => set({ button_color: e.target.value })} />
-                      <Input value={overlay.button_color || "#C30000"} onChange={(e) => set({ button_color: e.target.value })} />
-                    </div>
-                  </div>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Display Order</Label>
-                    <Input type="number" value={form.sort_order} onChange={(e) => setF({ sort_order: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Text Theme</Label>
-                    <Select value={overlay.theme || "dark"} onValueChange={(v) => set({ theme: v as "dark" | "light" })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="dark">Dark text</SelectItem>
-                        <SelectItem value="light">Light text</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between pt-2">
-                  <Label>Status (active on storefront)</Label>
-                  <Switch checked={form.is_active} onCheckedChange={(c) => setF({ is_active: c })} />
-                </div>
-                <div className="flex gap-2 pt-2">
-                  <Button variant="outline" className="flex-1" onClick={closeForm}>Cancel</Button>
-                  <Button className="flex-1 bg-gradient-accent" onClick={handleSave} disabled={isSaving}>
-                    {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{editing ? "Update" : "Publish"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* RIGHT: live preview */}
-          <div className="space-y-4 lg:sticky lg:top-4 self-start">
-            <Card className="shadow-card">
-              <CardContent className="pt-6 space-y-3">
-                <h3 className="font-semibold">Live Preview</h3>
-                <div className="relative w-full overflow-hidden rounded-lg border bg-muted" style={{ aspectRatio: "2172 / 724" }}>
-                  <HeroTemplate
-                    data={{ ...overlay, cta_text: form.cta_text }}
-                    imageNode={form.image_url ? <SignedImage src={form.image_url} alt="" className="absolute inset-0 w-full h-full object-cover" /> : null}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">This is exactly how the banner renders on desktop and tablet (2172 × 724).</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Swap positions with the neighbour; sort_order is rewritten as the list index so ties never stick.
+  const move = async (index: number, dir: -1 | 1) => {
+    const order = [...slides];
+    const [item] = order.splice(index, 1);
+    order.splice(index + dir, 0, item!);
+    const results = await Promise.all(order.map((s, i) => supabase.from("hero_slides").update({ sort_order: i }).eq("id", s.id)));
+    const error = results.find((r) => r.error)?.error;
+    if (error) fail(error);
+    fetchSlides();
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-muted-foreground text-sm">Manage homepage hero slider</p>
-        <Button onClick={() => openForm()} className="bg-gradient-accent gap-2"><Plus className="h-4 w-4" />Add Slide</Button>
+        <p className="text-sm text-muted-foreground">
+          Homepage slider. Upload finished banner artwork (text included in the image): desktop 2172 × 724 px, mobile 1024 × 1536 px.
+        </p>
+        <Button onClick={() => openForm()} className="gap-2"><Plus className="h-4 w-4" />Add Slide</Button>
       </div>
 
       <Card className="shadow-card">
@@ -391,42 +117,67 @@ export default function AdminHeroSlides() {
           {isLoading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>
           ) : slides.length === 0 ? (
-            <div className="text-center py-12"><ImageIcon className="h-12 w-12 mx-auto text-muted-foreground mb-4" /><p className="text-muted-foreground">No slides yet</p></div>
+            <div className="py-12 text-center"><ImageIcon className="mx-auto mb-4 h-12 w-12 text-muted-foreground" /><p className="text-muted-foreground">No slides yet</p></div>
           ) : (
-            <Table>
-              <TableHeader><TableRow><TableHead>Image</TableHead><TableHead>Title</TableHead><TableHead>Order</TableHead><TableHead>Status</TableHead><TableHead className="w-10"></TableHead></TableRow></TableHeader>
-              <TableBody>
-                {slides.map((slide) => (
-                  <TableRow key={slide.id}>
-                    <TableCell><SignedImage src={slide.image_url} alt="" className="w-20 h-12 object-cover rounded" /></TableCell>
-                    <TableCell className="font-medium">{slide.title}</TableCell>
-                    <TableCell>{slide.sort_order}</TableCell>
-                    <TableCell>
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded ${slide.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{slide.is_active ? "Active" : "Inactive"}</span>
-                    </TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openForm(slide)}><Edit className="h-4 w-4 mr-2" />Edit</DropdownMenuItem>
-                          <DropdownMenuItem onClick={async () => {
-                            await supabase.from("hero_slides").update({ is_active: !slide.is_active }).eq("id", slide.id);
-                            fetchSlides();
-                          }}>
-                            {slide.is_active ? <EyeOff className="h-4 w-4 mr-2" /> : <Eye className="h-4 w-4 mr-2" />}
-                            {slide.is_active ? "Deactivate" : "Activate"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleDelete(slide.id)} className="text-destructive"><Trash2 className="h-4 w-4 mr-2" />Delete</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ul className="divide-y">
+              {slides.map((slide, i) => (
+                <li key={slide.id} className="flex items-center gap-4 p-3">
+                  <SignedImage src={slide.image_url} alt="" className="h-16 w-48 shrink-0 rounded object-cover bg-muted" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{slide.title || "Slide"}</p>
+                    <p className="truncate text-xs text-muted-foreground">{slide.cta_link || "No link"}</p>
+                  </div>
+                  <Switch
+                    checked={!!slide.is_active}
+                    onCheckedChange={(c) => run(supabase.from("hero_slides").update({ is_active: c }).eq("id", slide.id))}
+                    aria-label="Show on website"
+                  />
+                  <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" disabled={i === slides.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => openForm(slide)} aria-label="Edit"><Pencil className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(slide.id)} aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>
+                </li>
+              ))}
+            </ul>
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader><DialogTitle>{editing ? "Edit Slide" : "Add Slide"}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Desktop image <span className="text-xs text-muted-foreground">(required, 2172 × 724 px)</span></Label>
+              <ImageUpload value={form.image_url} onChange={(url) => setForm((p) => ({ ...p, image_url: url }))} bucket="product-images" />
+            </div>
+            <div className="space-y-2">
+              <Label>Mobile image <span className="text-xs text-muted-foreground">(optional, 1024 × 1536 px portrait; desktop image is used if empty)</span></Label>
+              <ImageUpload value={form.mobile_image_url} onChange={(url) => setForm((p) => ({ ...p, mobile_image_url: url }))} bucket="product-images" />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Link when clicked</Label>
+                <Input value={form.cta_link} onChange={(e) => setForm((p) => ({ ...p, cta_link: e.target.value }))} placeholder="/products?category=sweets" />
+              </div>
+              <div className="space-y-2">
+                <Label>Name <span className="text-xs text-muted-foreground">(for screen readers)</span></Label>
+                <Input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} placeholder="Diwali Sweets Sale" />
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <Label>Show on website</Label>
+              <Switch checked={form.is_active} onCheckedChange={(c) => setForm((p) => ({ ...p, is_active: c }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{editing ? "Update" : "Add Slide"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

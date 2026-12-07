@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -46,11 +46,11 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={post ? post.meta_title || `${post.title} — Prasadam Blog` : "Blog — Prasadam"}
+        title={post ? post.meta_title || `${post.title} â€” desivae Blog` : "Blog â€” desivae"}
         description={
           post?.meta_description ||
           post?.excerpt ||
-          "Read the latest from the Prasadam blog."
+          "Read the latest from the desivae blog."
         }
         canonical={post ? post.canonical_url || `${window.location.origin}/blog/${post.slug}` : undefined}
         ogType="article"
@@ -65,8 +65,8 @@ export default function BlogPost() {
                 description: post.meta_description || post.excerpt || undefined,
                 image: post.cover_image || undefined,
                 datePublished: post.published_at,
-                author: { "@type": "Person", name: post.author || "Prasadam" },
-                publisher: { "@type": "Organization", name: "Prasadam" },
+                author: { "@type": "Person", name: post.author || "desivae" },
+                publisher: { "@type": "Organization", name: "desivae" },
                 mainEntityOfPage: {
                   "@type": "WebPage",
                   "@id": post.canonical_url || `${window.location.origin}/blog/${post.slug}`,
@@ -93,7 +93,7 @@ export default function BlogPost() {
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">{post.title}</h1>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {new Date(post.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
-              {post.author ? ` · ${post.author}` : ""}
+              {post.author ? ` Â· ${post.author}` : ""}
             </p>
             <div className="mt-5">
               <BlogContent content={post.content} />

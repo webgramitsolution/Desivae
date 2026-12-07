@@ -1,10 +1,10 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+﻿import { defineTool } from "@lovable.dev/mcp-js";
 import { supabaseForUser, withAudit } from "../helpers";
 
 export default defineTool({
   name: "get_my_profile",
   title: "Get my profile",
-  description: "Return the signed-in user's Prasadam profile (name, phone, buyer type).",
+  description: "Return the signed-in user's desivae profile (name, phone, buyer type).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: withAudit("get_my_profile", async (_input, ctx) => {

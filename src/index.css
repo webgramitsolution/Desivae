@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -33,27 +33,27 @@
 
 
     /* B2B Professional Color Palette */
-    --background: 33 74% 92%;
-    --foreground: 215 25% 15%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%;
 
     --card: 0 0% 100%;
-    --card-foreground: 215 25% 15%;
+    --card-foreground: 0 0% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 15%;
+    --popover-foreground: 0 0% 7%;
 
-    /* Deep Navy - Trust & Professionalism */
-    --primary: 213 55% 20%;
+    /* Dista purple #5246c0 */
+    --primary: 246 49% 51%;
     --primary-foreground: 0 0% 100%;
     
     /* Lighter Navy for hover states */
-    --primary-light: 213 50% 30%;
-    --primary-dark: 213 60% 12%;
+    --primary-light: 246 60% 62%;
+    --primary-dark: 246 49% 40%;
 
-    /* Prasadam maroon #770e19 - CTAs & Actions */
-    --accent: 353.714 78.947% 26.078%;
+    /* Dista purple #5246c0 - CTAs & Actions */
+    --accent: 246 49% 51%;
     --accent-foreground: 0 0% 100%;
-    --accent-hover: 354 79% 22%;
+    --accent-hover: 246 49% 43%;
 
     /* Shop/Wholesale Green */
     --shop: 142 70% 35%;
@@ -65,11 +65,11 @@
     --retail-foreground: 0 0% 100%;
     --retail-light: 201 70% 94%;
 
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 215 25% 25%;
+    --secondary: 0 0% 97%;
+    --secondary-foreground: 0 0% 7%;
 
-    --muted: 210 15% 94%;
-    --muted-foreground: 215 15% 45%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 35%;
 
     --destructive: 0 80% 55%;
     --destructive-foreground: 0 0% 100%;
@@ -77,40 +77,40 @@
     --success: 142 70% 40%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
+    --warning: 43 82% 50%;
     --warning-foreground: 0 0% 100%;
 
     --coupon-surface: 68 91% 77%;
     --coupon-code-surface: 0 0% 100%;
     --coupon-description: 55 87% 18%;
     --coupon-ink: 0 0% 3%;
-    --promo-category: 33 74% 92%;
-    --footer-background: 354 89% 14%;
-    --footer-foreground: 40 80% 94%;
-    --footer-gold: 42 77% 74%;
-    --footer-divider: 36 49% 43%;
+    --promo-category: 235 100% 95%;
+    --footer-background: 245 45% 18%;
+    --footer-foreground: 250 100% 97%;
+    --footer-gold: 250 85% 85%;
+    --footer-divider: 245 35% 42%;
     --payment-blue: 200 96% 42%;
     --payment-blue-soft: 202 100% 97%;
     --payment-green: 151 91% 30%;
     --payment-green-soft: 145 62% 94%;
     --payment-gold: 38 92% 43%;
 
-    --brand-navy: 213 72% 22%;
-    --brand-navy-soft: 208 80% 96%;
+    --brand-navy: 246 49% 51%;
+    --brand-navy-soft: 235 100% 95%;
     --brand-red: var(--accent);
     --brand-green: 112 61% 39%;
     --brand-green-soft: 112 58% 95%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 213 55% 20%;
+    --border: 0 0% 93%;
+    --input: 0 0% 87%;
+    --ring: 246 49% 51%;
 
-    --radius: 0.625rem;
+    --radius: 0.5rem;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(213 55% 20%) 0%, hsl(213 60% 12%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(246 49% 51%) 0%, hsl(246 49% 40%) 100%);
     --gradient-accent: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--accent-hover)) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(213 55% 20%) 0%, hsl(213 50% 30%) 50%, hsl(213 60% 12%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(246 49% 51%) 0%, hsl(246 60% 62%) 50%, hsl(246 49% 40%) 100%);
     --gradient-shop: linear-gradient(135deg, hsl(142 70% 35%) 0%, hsl(142 70% 28%) 100%);
     --gradient-retail: linear-gradient(135deg, hsl(201 90% 45%) 0%, hsl(201 90% 38%) 100%);
 
@@ -123,14 +123,14 @@
     --shadow-card: 0 2px 8px -2px hsl(215 25% 15% / 0.08), 0 4px 16px -4px hsl(215 25% 15% / 0.12);
 
     /* Sidebar */
-    --sidebar-background: 213 55% 20%;
-    --sidebar-foreground: 210 20% 95%;
-    --sidebar-primary: var(--accent);
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 10% 20%;
+    --sidebar-primary: 245 57% 56%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 213 50% 28%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 213 45% 25%;
-    --sidebar-ring: var(--accent);
+    --sidebar-accent: 250 100% 96%;
+    --sidebar-accent-foreground: 245 57% 50%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 245 57% 56%;
   }
 
   .dark {
@@ -225,12 +225,12 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Poppins', system-ui, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    @apply font-bold tracking-tight;
+    font-family: 'Poppins', system-ui, sans-serif;
+    @apply font-semibold;
   }
 }
 
@@ -272,7 +272,7 @@
     overflow: hidden;
   }
 
-  /* Running light along the dotted border — same rotating ring as the Razorpay card */
+  /* Running light along the dotted border */
   .coupon-running-border::before {
     content: "";
     position: absolute;
@@ -396,9 +396,6 @@
   .upi-mark { color: hsl(var(--foreground)); font-size: 17px; font-weight: 900; font-style: italic; }
   .upi-arrow { width: 10px; height: 14px; background: linear-gradient(90deg, hsl(var(--payment-gold)) 50%, hsl(var(--payment-green)) 50%); clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%, 50% 50%); }
 
-  .razorpay-mark { display: inline-flex; align-items: center; gap: 4px; color: hsl(var(--muted-foreground)); font-size: 8px; }
-  .razorpay-mark strong { color: hsl(var(--primary)); font-size: 14px; font-style: italic; }
-  .razorpay-mark i { color: hsl(var(--payment-blue)); font-size: 18px; margin-right: 1px; }
 
   .payment-method-row { display: flex; min-width: 0; align-items: center; gap: 6px; }
 
@@ -440,8 +437,6 @@
     .payment-mini-tile { padding-left: 6px; padding-right: 6px; }
     .payment-secure { margin-left: auto; padding-left: 6px; }
     .payment-secure small { display: none; }
-    .razorpay-mark { flex-shrink: 0; }
-    .razorpay-mark > span { display: none; }
     .payment-availability { max-width: 116px; flex-shrink: 0; padding: 7px 6px; font-size: 8px; line-height: 1.2; }
     .payment-availability svg { width: 14px; height: 14px; flex: 0 0 14px; }
   }
@@ -616,71 +611,20 @@
 
 
 
-  /* Soft diagonal shine sweep inside CTA buttons */
+  /* Flat CTA buttons: no shine sweep, no running border */
   .btn-premium-shine {
     position: relative;
-    overflow: hidden;
-    isolation: isolate;
   }
-  .btn-premium-shine::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      115deg,
-      transparent 36%,
-      rgba(255, 255, 255, 0.35) 46%,
-      rgba(255, 244, 214, 0.75) 50%,
-      rgba(255, 255, 255, 0.35) 54%,
-      transparent 64%
-    );
-    transform: translateX(-120%);
-    animation: gold-sweep 2.8s linear infinite;
-    pointer-events: none;
-  }
-
-  /* Complete metallic-gold perimeter frame with a running gold shimmer */
   .btn-gold-frame {
-    border: 2px solid transparent;
-    border-radius: 5px;
-    background:
-      linear-gradient(0deg, hsl(var(--accent)) 0%, hsl(var(--accent)) 100%) padding-box,
-      linear-gradient(
-          115deg,
-          #8a6410 0%,
-          #b8860b 16%,
-          #e6c15c 30%,
-          #f6e08a 38%,
-          #b8860b 52%,
-          #8a6410 70%,
-          #d4af37 86%,
-          #b8860b 100%
-        )
-        border-box;
-    background-size: 100% 100%, 300% 100%;
-    background-position: 0 0, 0% 50%;
-    animation: gold-border-run 3s linear infinite;
+    border: 2px solid hsl(var(--accent));
+    border-radius: 7px;
+    background: hsl(var(--accent));
     box-shadow: none;
     color: #fff;
   }
   .btn-gold-frame:hover {
-    background:
-      linear-gradient(0deg, #9c1a25 0%, #9c1a25 100%) padding-box,
-      linear-gradient(
-          115deg,
-          #8a6410 0%,
-          #b8860b 16%,
-          #e6c15c 30%,
-          #f6e08a 38%,
-          #b8860b 52%,
-          #8a6410 70%,
-          #d4af37 86%,
-          #b8860b 100%
-        )
-        border-box;
-    background-size: 100% 100%, 300% 100%;
-    animation: gold-border-run 3s linear infinite;
-    box-shadow: none;
+    border-color: hsl(var(--accent-hover));
+    background: hsl(var(--accent-hover));
   }
 
   @keyframes gold-border-run {
@@ -711,7 +655,7 @@
   }
 }
 
-/* ===== Checkout payment cards — ported 1:1 from houskase-checkout-payment plugin ===== */
+/* ===== Checkout payment cards â€” ported 1:1 from houskase-checkout-payment plugin ===== */
 @property --hkcp-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes hkcp-ring-spin { to { --hkcp-angle: 360deg; } }
 @keyframes hkcp-shine { 0% { transform: translateX(-140%) skewX(-18deg); } 55%,100% { transform: translateX(340%) skewX(-18deg); } }
@@ -841,7 +785,7 @@
   100% { left: 140%; }
 }
 
-/* ===== Checkout: ImageKit Razorpay + UPI logos ===== */
+/* ===== Checkout payment logos ===== */
 .hkcp-rzp-logo { height: clamp(14px, 2cqi, 26px); width: auto; max-width: 120px; object-fit: contain; display: block; }
 .hkcp-chip--upi .hkcp-upi-logo { width: clamp(32px, 5.5385cqi, 72px); height: clamp(11px, 1.8462cqi, 24px); object-fit: contain; display: block; }
 
@@ -852,54 +796,50 @@
 }
 
 /* Shared footer: phone artwork and live accordion links, desktop unchanged. */
-.prasadam-footer { position: relative; isolation: isolate; background: hsl(var(--footer-background)); color: hsl(var(--primary-foreground)); }
+.desivae-footer { position: relative; isolation: isolate; background: hsl(var(--footer-background)); color: hsl(var(--primary-foreground)); }
 .footer-content, .footer-copyright { position: relative; z-index: 1; }
-.mobile-footer-art { position: absolute; top: -5px; left: 0; width: 100%; height: auto; pointer-events: none; z-index: -1; }
-.desktop-footer-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; pointer-events: none; z-index: -1; }
-.prasadam-footer { overflow: hidden; }
-.mobile-footer-accordion li { position: relative; padding-left: 14px; }
-.mobile-footer-accordion li::before { content: '›'; position: absolute; left: 0; color: hsl(var(--footer-gold)); }
+/* The logo is dark grey on solid white: invert it, keep the leaf green, and let the black drop out against the dark footer. */
+.footer-logo-light { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+/* .footer-content is its own layer (z-index), so it needs the purple too or the blend shows black. */
+.desivae-footer .footer-content { background: hsl(var(--footer-background)); }
+.desivae-footer { overflow: hidden; }
 @media (min-width: 768px) {
-  .prasadam-footer .footer-content { padding: 64px 30px 50px; }
+  .desivae-footer .footer-content { padding: 64px 30px 50px; }
   .desktop-footer-grid { width: 82%; grid-template-columns: 2.1fr 1.25fr 1.3fr 1.15fr 1.15fr; }
   .desktop-footer-grid > div + div { border-left: 1px solid hsl(var(--footer-divider) / .35); padding-left: 18px; padding-right: 18px; }
   .desktop-footer-grid > div:first-child { padding-right: 24px; }
   .desktop-footer-grid > div:first-child img { height: 90px; max-width: 100%; width: 190px; margin: 0 auto 4px; }
   .desktop-footer-grid > div:first-child p { color: hsl(var(--footer-gold)); font-size: 13px; line-height: 1.6; }
   .desktop-footer-grid h4 { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid hsl(var(--footer-divider)); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; color: hsl(var(--footer-foreground)); }
-  .desktop-footer-grid h4 > svg { width: 25px; height: 25px; color: hsl(var(--footer-gold)); flex-shrink: 0; stroke-width: 1.7; }
   .desktop-footer-grid a { font-size: 12px; color: hsl(var(--footer-foreground)); }
-  .desktop-footer-grid > div:not(:last-child) li { position: relative; padding-left: 15px; }
-  .desktop-footer-grid > div:not(:last-child) li::before { content: '›'; position: absolute; left: 0; color: hsl(var(--footer-gold)); }
-  .prasadam-footer .footer-copyright { border-color: hsl(var(--footer-divider)); padding: 0; }
-  .prasadam-footer .footer-copyright p { color: hsl(var(--footer-foreground)); }
+  .desivae-footer .footer-copyright { border-color: hsl(var(--footer-divider)); padding: 0; }
+  .desivae-footer .footer-copyright p { color: hsl(var(--footer-foreground)); }
 }
 @media (min-width: 1440px) {
-  .prasadam-footer .footer-content { padding-top: 100px; padding-bottom: 70px; max-width: none; }
+  .desivae-footer .footer-content { padding-top: 100px; padding-bottom: 70px; max-width: none; }
   .desktop-footer-grid > div:first-child img { height: 120px; width: 230px; }
   .desktop-footer-grid > div:first-child p, .desktop-footer-grid a { font-size: 15px; }
   .desktop-footer-grid h4 { font-size: 20px; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .prasadam-footer .footer-content { padding: 40px 20px; }
+  .desivae-footer .footer-content { padding: 40px 20px; }
   .desktop-footer-grid { width: 100%; }
   .desktop-footer-grid > div + div { padding-left: 10px; padding-right: 10px; }
   .desktop-footer-grid h4 { gap: 6px; font-size: 14px; }
 }
 @media (max-width: 767px) {
-  .prasadam-footer { color: hsl(var(--footer-foreground)); }
-  .prasadam-footer .footer-content { padding-left: 18px; padding-right: 18px; }
+  .desivae-footer { color: hsl(var(--footer-foreground)); }
+  .desivae-footer .footer-content { padding-left: 18px; padding-right: 18px; }
   .mobile-footer-brand { padding: 20px 8px 18px; min-height: 258px; }
   .mobile-footer-logo { width: 140px; height: 80px; object-fit: contain; margin: 0 0 2px 10px; }
   .mobile-footer-description { max-width: 225px; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 14px; font-weight: 400; line-height: 1.48; color: hsl(var(--footer-gold)); }
   .mobile-footer-item { border-color: hsl(var(--footer-divider)); }
   .mobile-footer-trigger { min-height: 52px; padding: 10px 6px; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; color: hsl(var(--footer-foreground)); }
   .mobile-footer-trigger > span { display: flex; align-items: center; gap: 16px; }
-  .mobile-footer-trigger > span > svg { width: 22px; height: 22px; flex-shrink: 0; color: hsl(var(--footer-gold)); stroke-width: 1.7; }
   .mobile-footer-trigger > svg { width: 16px; height: 16px; }
-  .mobile-footer-accordion ul { padding-left: 44px; }
+  .mobile-footer-accordion ul { padding-left: 6px; }
   .mobile-footer-accordion a { color: hsl(var(--footer-foreground)); }
-  .prasadam-footer .footer-copyright { border-color: hsl(var(--footer-divider) / .45); }
+  .desivae-footer .footer-copyright { border-color: hsl(var(--footer-divider) / .45); }
 }
 
 /* Phone auth artwork keeps its full width and natural temple proportions. */
@@ -938,7 +878,7 @@
   outline-offset: 3px;
 }
 
-/* Order success flow — locally scoped brand palette */
+/* Order success flow â€” locally scoped brand palette */
 .osf {
   --osf-maroon: 0 62% 27%;
   --osf-gold: 37 59% 57%;

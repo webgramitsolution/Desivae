@@ -1,4 +1,4 @@
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+﻿import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { z } from 'npm:zod@3.23.8'
 import { logEmailDelivery, smtpPort } from '../_shared/email-log.ts'
@@ -48,7 +48,7 @@ class SmtpClient {
     await this.command(`RCPT TO:<${to}>`, [250, 251])
     await this.command('DATA', [354])
     await this.command([
-      `From: Prasadam <${from}>`, `To: ${to}`, `Subject: ${subject}`,
+      `From: desivae <${from}>`, `To: ${to}`, `Subject: ${subject}`,
       'MIME-Version: 1.0', 'Content-Type: text/html; charset=utf-8', '', html, '.',
     ].join('\r\n'), [250])
     await this.command('QUIT', [221])
@@ -148,13 +148,13 @@ Deno.serve(async (req) => {
       order_confirmed: 'Good news! Your order has been confirmed and is being prepared.',
       order_processing: 'Your order is currently being processed by our warehouse team.',
       order_shipped: 'Great news! Your package has been dispatched and is on its way to you.',
-      order_delivered: 'Your package has been delivered successfully. We hope you love your new Prasadam devotional offerings!',
+      order_delivered: 'Your package has been delivered successfully. We hope you love your new desivae devotional offerings!',
       order_cancelled: 'Your order has been cancelled as per request or due to unforeseen circumstances. If you have any questions, please contact support.',
     }
 
-    const itemRows = (items ?? []).map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #eee;font-size:14px;color:#444;">${escapeHtml(item.product_name)}${item.variation_details ? `<br><small style="color:#666">${escapeHtml(item.variation_details)}</small>` : ''}</td><td style="padding:12px;border-bottom:1px solid #eee;text-align:center;font-size:14px;color:#444;">${item.quantity}</td><td style="padding:12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;color:#444;font-weight:600;">₹${Number(item.total_price ?? 0).toFixed(2)}</td></tr>`).join('')
+    const itemRows = (items ?? []).map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #eee;font-size:14px;color:#444;">${escapeHtml(item.product_name)}${item.variation_details ? `<br><small style="color:#666">${escapeHtml(item.variation_details)}</small>` : ''}</td><td style="padding:12px;border-bottom:1px solid #eee;text-align:center;font-size:14px;color:#444;">${item.quantity}</td><td style="padding:12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;color:#444;font-weight:600;">â‚¹${Number(item.total_price ?? 0).toFixed(2)}</td></tr>`).join('')
     
-    const logoUrl = "/__l5e/assets-v1/d790c6ca-3f3e-4a9a-a2eb-aa297ef27f6b/prasadam-logo-transparent.png";
+    const logoUrl = "/__l5e/assets-v1/d790c6ca-3f3e-4a9a-a2eb-aa297ef27f6b/desivae-logo-transparent.png";
     const headerBg = "#001B3D";
     const footerBg = "#ad1e2a";
     const accentColor = "#E94E63";
@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
       <div class="container">
         <div class="header">
           <div class="header-left">
-            <img src="${logoUrl}" alt="Prasadam" class="logo">
+            <img src="${logoUrl}" alt="desivae" class="logo">
           </div>
           <div class="header-right">
             <p class="order-meta">Order Number: ${escapeHtml(order.order_number)}</p>
@@ -213,7 +213,7 @@ Deno.serve(async (req) => {
           <h1 class="status-title">${typeLabels[parsed.data.type]}</h1>
           <p class="greeting">Hi <strong>${escapeHtml(billing.full_name || shipping.full_name || 'Customer')}</strong>,</p>
           <p class="description">${typeDescriptions[parsed.data.type]}</p>
-          <p style="font-size: 14px; color: #666;">${parsed.data.type === 'order_delivered' ? 'Thank you for choosing Prasadam.' : 'You will receive the next update when your order status changes.'}</p>
+          <p style="font-size: 14px; color: #666;">${parsed.data.type === 'order_delivered' ? 'Thank you for choosing desivae.' : 'You will receive the next update when your order status changes.'}</p>
 
           
           <a href="https://houskase.com/dashboard" class="btn">VIEW YOUR ORDER</a>
@@ -234,23 +234,23 @@ Deno.serve(async (req) => {
           <div class="totals">
             <div class="total-row">
               <span class="total-label">Subtotal</span>
-              <span class="total-value">₹${Number(order.subtotal ?? 0).toFixed(2)}</span>
+              <span class="total-value">â‚¹${Number(order.subtotal ?? 0).toFixed(2)}</span>
             </div>
             ${Number(order.discount_amount ?? 0) > 0 ? `
             <div class="total-row">
               <span class="total-label">Discount</span>
-              <span class="total-value">-₹${Number(order.discount_amount).toFixed(2)}</span>
+              <span class="total-value">-â‚¹${Number(order.discount_amount).toFixed(2)}</span>
             </div>` : ''}
             <div class="total-row grand-total">
               <span class="total-label" style="color:#1a1a1a">Grand Total</span>
-              <span class="total-value">₹${Number(order.total ?? 0).toFixed(2)}</span>
+              <span class="total-value">â‚¹${Number(order.total ?? 0).toFixed(2)}</span>
             </div>
           </div>
         </div>
         
         <div class="footer">
           <div class="scam-advisory">
-            <strong>Important Scam Advisory:</strong> Beware of any fake offers and fraudulent site. <strong>Prasadam</strong> representatives do not demand money or ask for any personal details like your password/PIN/CVV by contacting you. Your bank account details may be requested only in case a refund is due for your order.
+            <strong>Important Scam Advisory:</strong> Beware of any fake offers and fraudulent site. <strong>desivae</strong> representatives do not demand money or ask for any personal details like your password/PIN/CVV by contacting you. Your bank account details may be requested only in case a refund is due for your order.
           </div>
           
           <div class="social-links">
@@ -347,33 +347,6 @@ Deno.serve(async (req) => {
 
     }
 
-    
-    // SMS Notification step
-    if (parsed.data.type === 'new_order') {
-      try {
-        const billing = (order.billing_address ?? {}) as Record<string, unknown>;
-        const shipping = (order.shipping_address ?? {}) as Record<string, unknown>;
-        const phone = String(billing.phone || shipping.phone || '');
-        if (phone) {
-          console.log(`Triggering SMS for order ${order.order_number} to ***${String(phone).slice(-4)}`);
-          fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-sms`, {
-            method: 'POST',
-            headers: { 
-              Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 
-              'Content-Type': 'application/json' 
-            },
-            body: JSON.stringify({ 
-              type: 'order_confirmation', 
-              phone, 
-              orderNumber: order.order_number,
-              fullName: billing.full_name || shipping.full_name || 'Customer'
-            }),
-          }).catch(err => console.error('SMS trigger failed:', err));
-        }
-      } catch (smsErr) {
-        console.error('SMS notification prep failed:', smsErr);
-      }
-    }
 
     return json({ success: failedDeliveries === 0, ...(failedDeliveries ? { error: 'One or more order emails failed. Check email delivery logs.' } : {}) }, failedDeliveries ? 502 : 200)
   } catch (error) {

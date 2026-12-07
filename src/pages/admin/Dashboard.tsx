@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
-  IndianRupee, ShoppingCart, Users, Package, FileText, Loader2, Ticket, Clock,
+  IndianRupee, ShoppingCart, Users, Package, Loader2, Ticket, Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,28 +27,19 @@ interface RecentOrder {
   profile?: { full_name: string | null; company_name: string | null } | null;
 }
 
-interface PendingRFQ {
-  id: string;
-  rfq_number: string | null;
-  full_name: string | null;
-  product_name: string | null;
-  quantity: number;
-}
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
-  const [pendingRFQs, setPendingRFQs] = useState<PendingRFQ[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => { fetchDashboardData(); }, []);
 
   const fetchDashboardData = async () => {
-    const [ordersRes, productsRes, usersRes, rfqRes, recentRes, couponsRes] = await Promise.all([
+    const [ordersRes, productsRes, usersRes, recentRes, couponsRes] = await Promise.all([
       supabase.from("orders").select("total, total_amount, status, payment_status"),
       supabase.from("products").select("id", { count: "exact", head: true }),
       supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("rfq_requests").select("id, rfq_number, full_name, product_name, quantity").eq("status", "pending").order("created_at", { ascending: false }).limit(5),
       supabase.from("orders").select("id, order_number, total, status, user_id").order("created_at", { ascending: false }).limit(5),
       supabase.rpc("list_all_coupons"),
     ]);
@@ -87,7 +78,6 @@ export default function AdminDashboard() {
         setRecentOrders(recent as any[]);
       }
     }
-    setPendingRFQs(rfqRes.data || []);
     setLoading(false);
   };
 
@@ -167,36 +157,6 @@ export default function AdminDashboard() {
                         )}>
                           {order.status}
                         </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.5 }}>
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5" /> Pending RFQ Requests
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {pendingRFQs.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-4">No pending RFQs</p>
-              ) : (
-                <div className="space-y-4">
-                  {pendingRFQs.map((rfq) => (
-                    <div key={rfq.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                      <div>
-                        <p className="font-medium text-sm text-foreground">{rfq.full_name}</p>
-                        <p className="text-xs text-muted-foreground">{rfq.product_name}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-foreground">{rfq.quantity.toLocaleString()} units</p>
-                        <span className="text-xs text-accent">{rfq.rfq_number}</span>
                       </div>
                     </div>
                   ))}

@@ -15,6 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { DEFAULT_RATES } from "@/contexts/DeliveryLocationContext";
 
 
 interface Category {
@@ -50,17 +51,19 @@ export default function AdminSettings() {
     gstPricingMode: "exclusive",
     logoUrl: "",
     socialFacebook: "",
-    socialInstagram: "",
     socialTwitter: "",
     socialYoutube: "",
     socialLinkedin: "",
     socialWhatsapp: "",
+    rateUSD: String(DEFAULT_RATES.USD),
+    rateGBP: String(DEFAULT_RATES.GBP),
+    rateCAD: String(DEFAULT_RATES.CAD),
+    rateAUD: String(DEFAULT_RATES.AUD),
   });
 
   // Notification Settings
   const [notificationSettings, setNotificationSettings] = useState({
     orderNotifications: true,
-    rfqNotifications: true,
     chatNotifications: true,
     lowStockAlerts: true,
     emailNotifications: true,
@@ -166,11 +169,14 @@ export default function AdminSettings() {
         gstPricingMode: v.gstPricingMode || "exclusive",
         logoUrl: v.logoUrl || "",
         socialFacebook: v.socialFacebook || "",
-        socialInstagram: v.socialInstagram || "",
         socialTwitter: v.socialTwitter || "",
         socialYoutube: v.socialYoutube || "",
         socialLinkedin: v.socialLinkedin || "",
         socialWhatsapp: v.socialWhatsapp || "",
+        rateUSD: String(v.rateUSD || DEFAULT_RATES.USD),
+        rateGBP: String(v.rateGBP || DEFAULT_RATES.GBP),
+        rateCAD: String(v.rateCAD || DEFAULT_RATES.CAD),
+        rateAUD: String(v.rateAUD || DEFAULT_RATES.AUD),
       });
     }
 
@@ -422,10 +428,6 @@ export default function AdminSettings() {
                     <Input placeholder="https://facebook.com/yourpage" value={storeSettings.socialFacebook} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialFacebook: e.target.value }))} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Instagram</Label>
-                    <Input placeholder="https://instagram.com/yourpage" value={storeSettings.socialInstagram} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialInstagram: e.target.value }))} />
-                  </div>
-                  <div className="space-y-2">
                     <Label>Twitter / X</Label>
                     <Input placeholder="https://twitter.com/yourpage" value={storeSettings.socialTwitter} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialTwitter: e.target.value }))} />
                   </div>
@@ -458,7 +460,6 @@ export default function AdminSettings() {
             <CardContent className="space-y-6">
               {[
                 { key: "orderNotifications", label: "New Order Notifications", desc: "Get notified when new orders are placed" },
-                { key: "rfqNotifications", label: "RFQ Notifications", desc: "Get notified when new RFQ requests arrive" },
                 { key: "chatNotifications", label: "Chat Notifications", desc: "Get notified when customers send messages" },
                 { key: "lowStockAlerts", label: "Low Stock Alerts", desc: "Get alerts when product stock is low" },
                 { key: "emailNotifications", label: "Email Notifications", desc: "Receive notifications via email" },
@@ -504,6 +505,20 @@ export default function AdminSettings() {
                   <Input type="number" value={shippingSettings.defaultShippingRate} onChange={(e) => setShippingSettings(prev => ({ ...prev, defaultShippingRate: e.target.value }))} />
                 </div>
               </div>
+            </CardContent>
+          </Card>
+          <Card className="shadow-card mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> Country Pricing (USA / UK / Canada / Australia)</CardTitle>
+              <CardDescription>Product prices are entered in ₹. Visitors see them converted with these rates (₹ per 1 unit). Payment is still charged in ₹.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {([["rateUSD", "₹ per 1 US Dollar ($)"], ["rateGBP", "₹ per 1 British Pound (£)"], ["rateCAD", "₹ per 1 Canadian Dollar (C$)"], ["rateAUD", "₹ per 1 Australian Dollar (A$)"]] as const).map(([key, label]) => (
+                <div key={key} className="space-y-2">
+                  <Label>{label}</Label>
+                  <Input type="number" min="1" step="0.01" value={storeSettings[key]} onChange={(e) => setStoreSettings(prev => ({ ...prev, [key]: e.target.value }))} />
+                </div>
+              ))}
             </CardContent>
           </Card>
         </TabsContent>

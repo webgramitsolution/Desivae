@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { ReelsSection } from "@/components/reels/ReelsSection";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { SignedImage } from "@/components/common/SignedImage";
-const mobileMenuBanner = { url: "https://ik.imagekit.io/Prasadam/Banner/ChatGPT%20Image%20Aug%2021,%202026,%2012_41_03%20AM.png?updatedAt=1787331579833", asset_id: "v3" };
+const mobileMenuBanner = { url: "https://ik.imagekit.io/desivae/Banner/ChatGPT%20Image%20Aug%2021,%202026,%2012_41_03%20AM.png?updatedAt=1787331579833", asset_id: "v3" };
 
 interface Product {
   id: string;
@@ -196,7 +195,6 @@ export default function Products() {
     setSearchQuery(search || "");
   }, [searchParams]);
 
-  // Removed handleAddToRFQ - not needed for B2C cards
 
   const clearSearch = () => {
     setSearchQuery("");
@@ -325,17 +323,17 @@ export default function Products() {
   return (
     <div className="min-h-screen bg-background overflow-x-clip">
       <SEOHead
-        title={categoryBanner?.name ? `${categoryBanner.name} — Buy Online at Prasadam` : "Shop Prasadam Offerings — Temple Prasad, Mithai & Pooja Samagri"}
+        title={categoryBanner?.name ? `${categoryBanner.name} â€” Buy Online at desivae` : "Shop desivae Offerings â€” Temple Prasad, Mithai & Pooja Samagri"}
         description={categoryBanner?.name
-          ? `Shop from Prasadam. Premium quality, trusted brand, fast delivery across India. Best prices & exclusive offers.`
-          : "Shop Prasadam Offerings — Temple Prasad, Mithai & Pooja Samagri. Premium temple prasad, mithai & sweets, and pooja samagri accessories with fast delivery."}
-        keywords={`${categoryBanner?.name || "Prasadam"}, buy ${categoryBanner?.name || "offerings"} online, temple prasad, mithai & sweets, pooja samagri, India`}
+          ? `Shop from desivae. Premium quality, trusted brand, fast delivery across India. Best prices & exclusive offers.`
+          : "Shop desivae Offerings â€” Temple Prasad, Mithai & Pooja Samagri. Premium temple prasad, mithai & sweets, and pooja samagri accessories with fast delivery."}
+        keywords={`${categoryBanner?.name || "desivae"}, buy ${categoryBanner?.name || "offerings"} online, temple prasad, mithai & sweets, pooja samagri, India`}
         jsonLd={[
           SchemaGenerators.collectionPage(
-            categoryBanner?.name ? `${categoryBanner.name} — Prasadam` : "All Products — Prasadam",
+            categoryBanner?.name ? `${categoryBanner.name} â€” desivae` : "All Products â€” desivae",
             categoryBanner?.name
-              ? `Shop from Prasadam with fast delivery across India.`
-              : "Browse the complete Prasadam catalogue of devotional offerings.",
+              ? `Shop from desivae with fast delivery across India.`
+              : "Browse the complete desivae catalogue of devotional offerings.",
             "https://houskase.com/products"
           ),
           SchemaGenerators.breadcrumb([
@@ -365,7 +363,7 @@ export default function Products() {
               <div className="relative rounded-lg overflow-hidden">
                 <img
                   src={`${mobileMenuBanner.url}?v=${mobileMenuBanner.asset_id}`}
-                  alt="Prasadam Offerings"
+                  alt="desivae Offerings"
                   className="w-full h-auto object-cover bg-secondary"
                   loading="eager"
                   onError={(e) => {
@@ -388,7 +386,7 @@ export default function Products() {
               even when the mobile banner is showing (no visible category h1). */}
           {!selectedCategory && (
             <h1 className="sr-only">
-              Shop Prasadam Offerings — Temple Prasad, Mithai & Pooja Samagri
+              Shop desivae Offerings â€” Temple Prasad, Mithai & Pooja Samagri
             </h1>
           )}
 
@@ -418,7 +416,7 @@ export default function Products() {
             </div>
           )}
 
-          {/* Active Filters (search only — category badge hidden) */}
+          {/* Active Filters (search only â€” category badge hidden) */}
           {searchQuery && (
             <div className="flex flex-wrap gap-2 mb-4">
               <Badge variant="secondary" className="gap-1 pr-1">
@@ -554,7 +552,6 @@ export default function Products() {
         </div>
       </main>
 
-      <ReelsSection title="Trending Reels" placement="home" catalogSpacing />
       <Footer />
     </div>
   );

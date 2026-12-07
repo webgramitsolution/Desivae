@@ -69,13 +69,13 @@ export function AnnouncementBar() {
   const loop = Array.from({ length: repeats }).flatMap(() => slides);
 
   return (
-    <div className="bg-background text-foreground border-y border-border overflow-hidden">
+    <div className="bg-primary text-primary-foreground overflow-hidden">
       <div className="marquee-track h-8 flex items-center relative overflow-hidden">
         <div className="animate-marquee flex whitespace-nowrap min-w-max">
           {loop.map((s, i) => (
             <span
               key={`${s.id}-${i}`}
-              className="inline-flex items-center gap-2 px-6 text-[12px] sm:text-[13px] font-medium text-[#661714]"
+              className="inline-flex items-center gap-2 px-6 text-[12px] sm:text-[13px] font-semibold text-primary-foreground"
             >
               <Gift className="h-3.5 w-3.5 shrink-0" />
               <span>{s.text}</span>

@@ -31,7 +31,6 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { RFQTab } from "@/components/dashboard/RFQTab";
 import { AccountAddresses, AccountReviews, AccountSettings, OrderProgress } from "@/components/dashboard/AccountSections";
 import { BuyerSidebar } from "@/components/dashboard/BuyerSidebar";
 import { ChatInterface } from "@/components/chat/ChatInterface";
@@ -458,7 +457,6 @@ export default function Dashboard() {
         </div>
         <div className={cn("mt-3 flex flex-wrap items-center justify-end gap-2", compact && "hidden sm:flex")}>
           <div className="mr-auto flex gap-1">{items.filter(item => item.product_image && item.product_image !== image).slice(0, 3).map(item => <img key={item.id} alt={item.product_name || ""} src={item.product_image!} className="h-9 w-9 rounded object-cover" loading="lazy" />)}</div>
-          {status !== "cancelled" && status !== "delivered" && <Button asChild size="sm" className="bg-[#850d12] text-white hover:bg-[#6c090e]"><Link to={`/track-order/${encodeURIComponent(order.order_number || order.id)}`}>Track Order</Link></Button>}
           <Button variant="outline" size="sm" onClick={() => { setActiveTab("orders"); void viewOrder(order); }}>View Details</Button>
           {items.some(item => item.product_id) && <Button variant="outline" size="sm" disabled={reordering} onClick={() => reorder(items)}>{status === "delivered" ? "Buy Again" : "Reorder"}</Button>}
           {status === "delivered" && <Button variant="outline" size="sm" onClick={() => downloadOrderInvoice(order)}>Download Invoice</Button>}
@@ -469,7 +467,7 @@ export default function Dashboard() {
 
   const recentReorder = orders.find(order => itemsByOrder[order.id]?.some(item => item.product_id));
   const shortcuts = [
-    { label: "Track Order", detail: "Check your order status", icon: Truck, action: () => selectTab("orders") },
+    { label: "My Orders", detail: "View your order status", icon: Truck, action: () => selectTab("orders") },
     { label: "Reorder", detail: "Buy your favourites again", icon: RefreshCcw, action: () => recentReorder ? void reorder(itemsByOrder[recentReorder.id] ?? []) : selectTab("orders") },
     { label: "My Addresses", detail: "Manage delivery addresses", icon: MapPin, action: () => selectTab("addresses") },
     { label: "My Reviews", detail: "Share your experience", icon: CheckCircle, action: () => selectTab("reviews") },
@@ -901,8 +899,6 @@ export default function Dashboard() {
     switch (activeTab) {
       case "orders":
         return OrdersContent();
-      case "rfq":
-        return <RFQTab />;
       case "invoices":
         return InvoicesContent();
       case "addresses":

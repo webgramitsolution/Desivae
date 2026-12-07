@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+﻿import { useCallback } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SocialRail } from "@/components/layout/SocialRail";
@@ -6,14 +6,13 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { HeroMarquee } from "@/components/home/HeroMarquee";
 import { PromoBanners } from "@/components/home/PromoBanners";
 import { OffersDeals } from "@/components/home/OffersDeals";
-import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { HomeProductTabs } from "@/components/home/HomeProductTabs";
 import { TaggedProductSection } from "@/components/home/TaggedProductSection";
 import { AboutUsSection } from "@/components/home/AboutUsSection";
-import { WhyChoosePrasadam } from "@/components/home/WhyChoosePrasadam";
+import { WhyChoosedesivae } from "@/components/home/WhyChoosePrasadam";
 
 import { BlogSection } from "@/components/home/BlogSection";
 import { TrustedFamilies } from "@/components/home/TrustedFamilies";
-import { ReelsSection } from "@/components/reels/ReelsSection";
 
 import { TrustSection } from "@/components/home/TrustSection";
 import { AvailableOnBanner } from "@/components/home/AvailableOnBanner";
@@ -26,9 +25,9 @@ const Index = () => {
   const noop = useCallback(() => {}, []);
 
   const jsonLd = [
-    SchemaGenerators.website("Prasadam", siteUrl),
+    SchemaGenerators.website("desivae", siteUrl),
     SchemaGenerators.localBusiness({
-      name: "Prasadam - A Divine Taste",
+      name: "desivae - A Divine Taste",
       url: siteUrl,
     }),
   ];
@@ -37,21 +36,20 @@ const Index = () => {
     <div className="min-h-screen bg-background relative">
       <ResponsiveDebug />
       <SEOHead
-        title="Prasadam — A Divine Taste | Temple Prasad & Devotional Offerings"
-        description="Prasadam delivers blessed temple prasad, mithai, dry fruit prasad and pooja samagri — devotional offerings crafted with purity and delivered with care across India."
-        keywords="Prasadam, temple prasad, mithai, dry fruit prasad, pooja samagri, devotional offerings, India"
+        title="desivae â€” A Divine Taste | Temple Prasad & Devotional Offerings"
+        description="desivae delivers blessed temple prasad, mithai, dry fruit prasad and pooja samagri â€” devotional offerings crafted with purity and delivered with care across India."
+        keywords="desivae, temple prasad, mithai, dry fruit prasad, pooja samagri, devotional offerings, India"
         jsonLd={jsonLd}
       />
       <Header />
       <SocialRail />
       <main className="pt-0">
-        <h1 className="sr-only">Prasadam: Blessed Temple Prasad & Devotional Offerings</h1>
+        <h1 className="sr-only">desivae: Blessed Temple Prasad & Devotional Offerings</h1>
         <HeroSection onFetchStatus={noop} />
         <HeroMarquee />
         <PromoBanners />
+        <HomeProductTabs />
         <OffersDeals />
-        <FeaturedProducts onFetchStatus={noop} />
-        <TaggedProductSection tag="mega saver packs" title="Mega Saver Packs" className="bg-[#ffffff]" limit={12} />
         <TaggedProductSection
           tag="bestseller"
           title="Bestseller"
@@ -61,8 +59,7 @@ const Index = () => {
         />
 
         <AboutUsSection />
-        <WhyChoosePrasadam />
-        <ReelsSection title="Festive Reels" />
+        <WhyChoosedesivae />
 
         
         <BlogSection />

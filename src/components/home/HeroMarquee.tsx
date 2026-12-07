@@ -13,7 +13,6 @@ const DUMMY: MarqueeItem[] = [
   { id: "h2", text: "🚚 Free shipping across India on orders above ₹499" },
   { id: "h3", text: "🏆 Trusted by 25,000+ homes & businesses" },
   { id: "h4", text: "♻️ Reusable, washable & eco-friendly essentials" },
-  { id: "h5", text: "💬 Bulk quote in 2–8 hours — Ask for Bulk Qty Quote" },
   { id: "h6", text: "⭐ 4.8/5 average rating from verified buyers" },
 ];
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Star, ShoppingCart, Loader2 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { Star, Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
+import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
 import { supabase } from "@/integrations/supabase/client";
+import { WishlistButton } from "@/components/products/WishlistButton";
 
 
 interface ProductCardProps {
@@ -22,16 +23,16 @@ interface ProductCardProps {
   };
   index?: number;
   className?: string;
+  /** Corner label on the image, e.g. "Best Seller" */
+  badge?: string | undefined;
 }
 
-export function ProductCard({ product, index = 0, className = "" }: ProductCardProps) {
-  const { user } = useAuth();
+export function ProductCard({ product, index = 0, className = "", badge }: ProductCardProps) {
   const { addToCart, getQuantityInCart } = useCart();
+  const formatPrice = usePrice();
   const inCart = getQuantityInCart(product.id);
-  const navigate = useNavigate();
 
   const [isAdding, setIsAdding] = useState(false);
-  const [isBuying, setIsBuying] = useState(false);
   const [imgIdx, setImgIdx] = useState(0);
   const [reviewStats, setReviewStats] = useState<{ avg: number; count: number } | null>(null);
   const [sizes, setSizes] = useState<{ id: string; size: string; guest_price: number; retail_price: number; regular_price: number }[]>([]);
@@ -40,15 +41,15 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
   const images = (product.images && product.images.length > 0 ? product.images : ["/placeholder.svg"]) as string[];
 
   const selectedSize = sizes.find((s) => s.id === selectedSizeId);
-  
-  const price = selectedSize 
+
+  const price = selectedSize
     ? (selectedSize.guest_price > 0 ? selectedSize.guest_price : selectedSize.retail_price)
     : (product.guest_price > 0 ? product.guest_price : product.retail_price);
-    
+
   const mrp = selectedSize
     ? (selectedSize.regular_price > 0 ? selectedSize.regular_price : price)
     : (product.regular_price > 0 ? product.regular_price : price);
-    
+
   const discount = mrp > 0 && price < mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   useEffect(() => {
@@ -81,8 +82,8 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
         if (cancelled || !data) return;
         const rows = (data as any[])
           .filter((v) => v.size && v.size.trim())
-          .map((v) => ({ 
-            id: v.id, 
+          .map((v) => ({
+            id: v.id,
             size: v.size as string,
             guest_price: Number(v.guest_price || 0),
             retail_price: Number(v.retail_price || 0),
@@ -105,8 +106,6 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
     return () => { cancelled = true; };
   }, [product.id, product.has_variations]);
 
-
-
   const startSlide = () => {
     if (images.length <= 1 || timerRef.current) return;
     timerRef.current = window.setInterval(() => {
@@ -122,25 +121,11 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
   };
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
 
-  const handleAddToCart = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isAdding || isBuying) return;
+  const handleAddToCart = async () => {
+    if (isAdding) return;
     setIsAdding(true);
     try { await addToCart(product.id, 1, selectedSizeId); } finally { setIsAdding(false); }
   };
-
-  const handleBuyNow = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isAdding || isBuying) return;
-    setIsBuying(true);
-    try {
-      const added = await addToCart(product.id, 1, selectedSizeId);
-      if (added) navigate("/checkout");
-    } finally { setIsBuying(false); }
-  };
-
 
   return (
     <motion.div
@@ -150,113 +135,87 @@ export function ProductCard({ product, index = 0, className = "" }: ProductCardP
       transition={{ duration: 0.3, delay: index * 0.03 }}
       className={`min-w-0 ${className}`}
     >
-      <Link
-        to={`/product/${product.slug}`}
-        className="group block h-full min-w-0"
-        onMouseEnter={startSlide}
-        onMouseLeave={stopSlide}
-      >
-        <div className="bg-white rounded-[5px] border border-border overflow-hidden hover:shadow-[0_4px_20px_rgba(0,0,0,0.12)] transition-all duration-300 h-full flex flex-col relative">
-          <div className="relative aspect-square overflow-hidden bg-[#f5f5f5]">
-            {mrp > price && (
-              <span className="badge-premium-gold absolute top-0 left-0 z-10">
-                <span className="badge-premium-inner text-white text-[12px] sm:text-[14px] font-bold pl-3 pr-4 pt-1 pb-2">
-                  Save ₹{(mrp - price).toLocaleString("en-IN")}
-                </span>
-              </span>
-            )}
+      <div className="flex h-full min-w-0 flex-col bg-white">
+        <div className="relative">
+        <WishlistButton productId={product.id} name={product.name} className="absolute right-1.5 top-1.5 z-[2]" />
+        <Link
+          to={`/product/${product.slug}`}
+          className="relative block aspect-square overflow-hidden rounded-lg bg-white"
+          onMouseEnter={startSlide}
+          onMouseLeave={stopSlide}
+        >
+          {images.map((src, i) => (
+            <SignedImage
+              key={i}
+              src={src}
+              alt={product.name}
+              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${i === imgIdx ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          {badge && (
+            <span className="absolute left-0 top-0 z-[1] rounded-[3px] bg-[#f5b70d] px-1.5 py-0.5 text-[11px] font-medium text-black sm:text-[13px]">
+              {badge}
+            </span>
+          )}
+        </Link>
+        </div>
 
-            {images.map((src, i) => (
-              <SignedImage
-                key={i}
-                src={src}
-                alt={product.name}
-                className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-500 ${i === imgIdx ? "opacity-100" : "opacity-0"}`}
-              />
-            ))}
-          </div>
+        <div className="flex min-w-0 flex-grow flex-col pt-2">
+          {reviewStats && reviewStats.count > 0 && (
+            <div className="mb-1 flex items-center gap-0.5" aria-label={`Rated ${reviewStats.avg.toFixed(1)} out of 5`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star
+                  key={n}
+                  className={`h-3.5 w-3.5 text-black sm:h-4 sm:w-4 ${n <= Math.round(reviewStats.avg) ? "fill-black" : ""}`}
+                />
+              ))}
+              <span className="ml-0.5 text-xs text-foreground sm:text-[13px]">({reviewStats.count})</span>
+            </div>
+          )}
 
-          <div className="px-2.5 sm:px-3 pb-3 pt-2 flex flex-col flex-grow min-w-0">
-            {reviewStats && reviewStats.count > 0 && (
-              <div className="mb-1.5 flex items-center justify-center gap-1.5 text-center">
-                <span className="flex items-center gap-[1px]">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star
-                      key={n}
-                      className={`h-3.5 w-3.5 ${n <= Math.round(reviewStats.avg) ? "fill-[#ffa41c] text-[#ffa41c]" : "text-muted-foreground/40"}`}
-                    />
-                  ))}
-                </span>
-                <span className="text-[14px] sm:text-[16px] font-bold text-foreground">
-                  {reviewStats.count} {reviewStats.count === 1 ? "review" : "reviews"}
-                </span>
-              </div>
-            )}
-
-            <h3 className="text-foreground text-[13px] sm:text-[15px] font-semibold line-clamp-2 min-h-[2.4em] mb-1.5 leading-snug break-words">
+          <Link to={`/product/${product.slug}`} className="hover:underline">
+            <h3 className="mb-1 line-clamp-2 min-h-[2.6em] break-words text-[13px] font-normal leading-snug text-foreground sm:text-[14px]">
               {product.name}
             </h3>
+          </Link>
 
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-base sm:text-xl font-extrabold text-foreground">
-                ₹{price.toLocaleString("en-IN")}
+          <div className="min-h-[2.8em] text-[13px] sm:text-[15px]">
+            {discount > 0 && (
+              <span className="block text-xs text-muted-foreground line-through sm:text-[13px]">
+                {formatPrice(mrp)}
               </span>
-              {discount > 0 && (
-                <>
-                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                    ₹{mrp.toLocaleString("en-IN")}
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-[#388e3c]">{discount}% off</span>
-                </>
-              )}
-            </div>
-
-            {sizes.length > 0 && (
-              <div className="mt-2 grid grid-cols-3 gap-1 w-full overflow-hidden">
-                {sizes.slice(0, 3).map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelectedSizeId(v.id);
-                    }}
-                    className={`min-w-0 px-0.5 py-1.5 rounded-[5px] border text-[9px] sm:text-[12px] font-bold transition-colors text-center truncate ${
-                      selectedSizeId === v.id
-                        ? "border-accent bg-accent text-accent-foreground shadow-sm"
-                        : "border-border bg-background text-foreground hover:border-accent"
-                    }`}
-                  >
-                    {v.size}
-                  </button>
-                ))}
-              </div>
             )}
+            <span className="flex items-baseline gap-1.5">
+              {discount > 0 && <span className="text-[#b00b32]">-{discount}%</span>}
+              <span className="font-semibold text-foreground">{formatPrice(price)}</span>
+            </span>
+          </div>
 
-            <div className="mt-auto pt-3 flex gap-2">
-              <button
-                onClick={handleAddToCart}
-                disabled={isAdding || isBuying}
-                aria-label={inCart > 0 ? `Add to cart (${inCart} in cart)` : "Add to cart"}
-                className="relative flex items-center justify-center w-10 h-9 border border-border rounded hover:bg-secondary transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          <div className="mt-auto space-y-2 pt-2">
+            {sizes.length > 0 && (
+              <select
+                value={selectedSizeId ?? ""}
+                onChange={(e) => setSelectedSizeId(e.target.value)}
+                aria-label={`Size for ${product.name}`}
+                className="h-9 w-full rounded-[7px] border border-border bg-white px-2 text-xs text-foreground focus:border-foreground focus:outline-none sm:text-[13px]"
               >
-                {isAdding ? <Loader2 className="h-4 w-4 animate-spin text-foreground" /> : <ShoppingCart className="h-4 w-4 text-foreground" />}
-                {inCart > 0 && (
-                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground">{inCart}</span>
-                )}
-              </button>
-              <button
-                onClick={handleBuyNow}
-                disabled={isAdding || isBuying}
-                className="btn-premium-shine btn-gold-frame flex-1 min-w-0 h-9 text-[11px] sm:text-xs font-bold rounded transition-colors uppercase tracking-wide disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
-              >
-                {isBuying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {isBuying ? "Processing..." : "Buy Now"}
-              </button>
-            </div>
+                {sizes.map((v) => (
+                  <option key={v.id} value={v.id}>{v.size}</option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isAdding}
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] border border-black bg-white text-[11px] font-semibold uppercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+            >
+              {isAdding && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {inCart > 0 ? `Add to cart (${inCart})` : "Add to cart"}
+            </button>
           </div>
         </div>
-      </Link>
+      </div>
     </motion.div>
   );
 }

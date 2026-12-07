@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Facebook, MessageCircle, Instagram } from "lucide-react";
+import { Facebook, MessageCircle } from "lucide-react";
 
 interface SocialLinks {
   facebook?: string;
-  instagram?: string;
   youtube?: string;
   linkedin?: string;
   whatsapp?: string;
@@ -14,7 +13,6 @@ import { supabase } from "@/integrations/supabase/client";
 export function SocialRail() {
   const [social, setSocial] = useState<SocialLinks>({
     facebook: "https://facebook.com",
-    instagram: "https://instagram.com",
     whatsapp: "https://wa.me",
   });
 
@@ -25,7 +23,6 @@ export function SocialRail() {
       if (v) {
         setSocial({
           facebook: v.socialFacebook || "https://facebook.com",
-          instagram: v.socialInstagram || "https://instagram.com",
           whatsapp: v.socialWhatsapp || "https://wa.me",
         });
       }
@@ -36,7 +33,6 @@ export function SocialRail() {
 
   const items = [
     { key: "Facebook", icon: Facebook, url: social.facebook, style: brandStyle },
-    { key: "Instagram", icon: Instagram, url: social.instagram, style: brandStyle },
     { key: "WhatsApp", icon: MessageCircle, url: social.whatsapp, style: brandStyle },
   ].filter((i) => i.url && i.url !== "#");
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Truck, ShoppingBag, X, ArrowRight } from "lucide-react";
 
@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void;
 }
 
-const LOGO = "/cdn/prasadam-logo-transparent.png";
+const LOGO = "/cdn/desivae-logo-transparent.png";
 
 function estimatedDelivery() {
   const d = new Date();
@@ -134,7 +134,7 @@ function CheckBadge({ size = 120 }: { size?: number }) {
 }
 
 function Logo({ className = "h-14" }: { className?: string }) {
-  return <img src={LOGO} alt="Prasadam" className={`${className} w-auto object-contain mx-auto`} />;
+  return <img src={LOGO} alt="desivae" className={`${className} w-auto object-contain mx-auto`} />;
 }
 
 const screen = {
@@ -178,7 +178,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
     <div className="rounded-xl bg-card shadow-[0_6px_24px_-10px_hsl(var(--osf-maroon)/0.35)] p-4 text-left">
       <div className="flex items-center justify-between font-semibold text-foreground">
         <span>Order #{orderNumber}</span>
-        <span>₹{total.toLocaleString("en-IN")}</span>
+        <span>â‚¹{total.toLocaleString("en-IN")}</span>
       </div>
       <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
         <Truck className="h-5 w-5" style={{ color: "hsl(var(--osf-maroon))" }} />
@@ -188,7 +188,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
         </div>
       </div>
       <button onClick={onViewOrder} className="mt-3 inline-flex items-center gap-1 text-sm font-medium underline" style={{ color: "hsl(var(--osf-maroon))" }}>
-        Track Order <ArrowRight className="h-3.5 w-3.5" />
+        View Order <ArrowRight className="h-3.5 w-3.5" />
       </button>
     </div>
   );
@@ -254,7 +254,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
                 <Logo className={isDesktop ? "h-10" : "h-14"} />
                 <CheckBadge size={isDesktop ? 72 : 100} />
                 <h2 className="osf-title">Order Placed Successfully!</h2>
-                <p className="mt-2 max-w-[300px] text-sm text-muted-foreground">Thank you for shopping with Prasadam by Divine Taste.</p>
+                <p className="mt-2 max-w-[300px] text-sm text-muted-foreground">Thank you for shopping with desivae by Divine Taste.</p>
                 {isDesktop && (
                   <div className="mt-5 w-full">
                     <div className="mb-4 grid grid-cols-2 gap-3 text-left">

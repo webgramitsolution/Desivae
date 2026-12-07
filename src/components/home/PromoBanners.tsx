@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SignedImage } from "@/components/common/SignedImage";
@@ -18,7 +18,19 @@ interface ShopAllSettings {
   ribbon_label?: string;
 }
 
-const DEFAULT_SHOP_ALL_IMAGE = "https://ik.imagekit.io/Prasadam/shop%20All.png?updatedAt=1791171289075";
+const DEFAULT_SHOP_ALL_IMAGE = "https://ik.imagekit.io/desivae/shop%20All.png?updatedAt=1791171289075";
+
+const MAIN_CATEGORIES: HomeCategory[] = [
+  { id: "food-and-snacks", name: "Food and Snacks", slug: "food-and-snacks", image_url: null, ribbon_label: "Food and Snacks" },
+  { id: "clothing", name: "Clothing", slug: "clothing", image_url: null, ribbon_label: "Clothing" },
+  { id: "skincare-and-beauty", name: "Skincare and Beauty", slug: "skincare-and-beauty", image_url: null, ribbon_label: "Skincare and Beauty" },
+  { id: "shop-by-brands", name: "Shop by Brands", slug: "shop-by-brands", image_url: null, ribbon_label: "Shop by Brands" },
+  { id: "home-decor-and-kitchen", name: "Home Decor and Kitchen", slug: "home-decor-and-kitchen", image_url: null, ribbon_label: "Home Decor and Kitchen" },
+  { id: "spirituality", name: "Spirituality", slug: "spirituality", image_url: null, ribbon_label: "Spirituality" },
+  { id: "footwear", name: "Footwear", slug: "footwear", image_url: null, ribbon_label: "Footwear" },
+  { id: "bridal-wear", name: "Bridal Wear", slug: "bridal-wear", image_url: null, ribbon_label: "Bridal Wear" },
+  { id: "wellness", name: "Wellness", slug: "wellness", image_url: null, ribbon_label: "Wellness" },
+];
 
 interface PromoBannersProps {
   onFetchStatus?: (status: string) => void;
@@ -79,7 +91,8 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           .eq("is_active", true)
           .eq("show_on_home", true)
           .is("parent_id", null)
-          .order("sort_order", { ascending: true }),
+          .order("sort_order", { ascending: true })
+          .order("created_at"),
         supabase
           .from("site_settings")
           .select("value")
@@ -90,7 +103,8 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
         onFetchStatus?.("error");
         return;
       }
-      const rows = (categoryResult.data || []) as HomeCategory[];
+      const rows = ((categoryResult.data || []) as HomeCategory[]);
+      const visibleRows = rows.length > 0 ? rows : MAIN_CATEGORIES;
       const shopAll = (shopAllResult.data?.value || {}) as ShopAllSettings;
       setCategories([
         {
@@ -100,7 +114,7 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           image_url: shopAll.image_url?.trim() || DEFAULT_SHOP_ALL_IMAGE,
           ribbon_label: shopAll.ribbon_label?.trim() || "Shop All",
         },
-        ...rows,
+        ...visibleRows,
       ]);
       onFetchStatus?.("success");
     })();

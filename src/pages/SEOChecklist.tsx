@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet-async";
+﻿import { Helmet } from "react-helmet-async";
 import { Card } from "@/components/ui/card";
 import { CheckCircle2, ExternalLink } from "lucide-react";
 
@@ -9,34 +9,34 @@ const steps = [
   },
   {
     title: "Verify sitemap loads in a browser",
-    detail: "Open https://houskase.com/sitemap.xml — it should show XML (not 404, not HTML).",
+    detail: "Open https://houskase.com/sitemap.xml â€” it should show XML (not 404, not HTML).",
     link: "https://houskase.com/sitemap.xml",
   },
   {
     title: "Verify robots.txt points to your domain sitemap",
-    detail: "Open https://houskase.com/robots.txt — bottom line must read: Sitemap: https://houskase.com/sitemap.xml",
+    detail: "Open https://houskase.com/robots.txt â€” bottom line must read: Sitemap: https://houskase.com/sitemap.xml",
     link: "https://houskase.com/robots.txt",
   },
   {
     title: "Open Google Search Console",
-    detail: "Go to Search Console → select the houskase.com property (Domain property recommended).",
+    detail: "Go to Search Console â†’ select the houskase.com property (Domain property recommended).",
     link: "https://search.google.com/search-console",
   },
   {
     title: "Remove the old/invalid sitemap entry",
-    detail: "Sitemaps → click the row showing 'Couldn't fetch' or 'Invalid' → Remove sitemap.",
+    detail: "Sitemaps â†’ click the row showing 'Couldn't fetch' or 'Invalid' â†’ Remove sitemap.",
   },
   {
     title: "Re-submit the sitemap",
-    detail: "In the 'Add a new sitemap' box, type: sitemap.xml → Submit. Status should turn to 'Success' within a few minutes.",
+    detail: "In the 'Add a new sitemap' box, type: sitemap.xml â†’ Submit. Status should turn to 'Success' within a few minutes.",
   },
   {
     title: "Force a fresh fetch (optional)",
-    detail: "URL Inspection → paste https://houskase.com/sitemap.xml → Test Live URL → Request Indexing.",
+    detail: "URL Inspection â†’ paste https://houskase.com/sitemap.xml â†’ Test Live URL â†’ Request Indexing.",
   },
   {
     title: "Wait for re-crawl",
-    detail: "Google usually re-fetches sitemaps within 24–48 hours. 'Discovered URLs' count will populate after that.",
+    detail: "Google usually re-fetches sitemaps within 24â€“48 hours. 'Discovered URLs' count will populate after that.",
   },
 ];
 
@@ -44,8 +44,8 @@ export default function SEOChecklist() {
   return (
     <div className="container mx-auto max-w-3xl px-4 py-10">
       <Helmet>
-        <title>Sitemap Re-Submit Checklist — Prasadam</title>
-        <meta name="description" content="Step-by-step checklist to re-submit the Prasadam sitemap in Google Search Console." />
+        <title>Sitemap Re-Submit Checklist â€” desivae</title>
+        <meta name="description" content="Step-by-step checklist to re-submit the desivae sitemap in Google Search Console." />
         <link rel="canonical" href="https://houskase.com/seo-checklist" />
         <meta name="robots" content="noindex" />
       </Helmet>

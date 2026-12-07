@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
 const allowedTabs = new Set(["categories", "offers", "banners"]);
-const DEFAULT_SHOP_ALL_IMAGE = "https://ik.imagekit.io/Prasadam/shop%20All.png?updatedAt=1791171289075";
+const DEFAULT_SHOP_ALL_IMAGE = "https://ik.imagekit.io/desivae/shop%20All.png?updatedAt=1791171289075";
 
 export default function HomeMerchandising() {
   const [searchParams, setSearchParams] = useSearchParams();

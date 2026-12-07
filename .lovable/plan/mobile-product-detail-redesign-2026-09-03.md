@@ -1,4 +1,4 @@
-# Mobile Product Detail Redesign
+﻿# Mobile Product Detail Redesign
 
 ## Goal
 Rebuild the phone product-detail experience to follow the supplied reference while preserving the existing desktop/tablet design and current product/cart logic.
@@ -6,20 +6,20 @@ Rebuild the phone product-detail experience to follow the supplied reference whi
 ## What will change
 
 ### 1. Dynamic product attributes and variation cards
-- Remove the hard-coded “Select Variant” label.
-- Use the exact admin-created variation attribute name, such as “Select Size”, “Select Fragrance”, or the appropriate combined labels for products with multiple attributes.
+- Remove the hard-coded â€œSelect Variantâ€ label.
+- Use the exact admin-created variation attribute name, such as â€œSelect Sizeâ€, â€œSelect Fragranceâ€, or the appropriate combined labels for products with multiple attributes.
 - Map each generated variation back to its attribute values, including custom attributes stored through the existing admin variation workflow.
 - Keep variation cards in natural order regardless of admin ordering, with product image, attribute value, sale price, crossed regular price, and selected-state checkmark.
 
 ### 2. Phone-only product-detail layout
 - Add a compact mobile product header with back navigation and Product Details title.
 - Reorganize product information into the reference-style mobile hierarchy without changing the desktop layout.
-- Add a product-specific benefits grid using the product’s configured features and suitable icons; show only real available product content and use sensible commerce defaults for missing items.
+- Add a product-specific benefits grid using the productâ€™s configured features and suitable icons; show only real available product content and use sensible commerce defaults for missing items.
 - Replace the long mobile specification/overview blocks with reference-style expandable rows for Product Details, What Is It Made Of, Shipping Information, and Returns & Warranty.
-- Add the four trust indicators below the expandable rows using Prasadam’s existing maroon/gold visual language.
+- Add the four trust indicators below the expandable rows using desivaeâ€™s existing maroon/gold visual language.
 
 ### 3. Frequently Bought Together
-- Add a phone-friendly “Frequently Bought Together” list based on related products.
+- Add a phone-friendly â€œFrequently Bought Togetherâ€ list based on related products.
 - Keep the current product selected, allow optional related items to be selected, show product image/name/price/MRP, and support adding selected related items individually to the cart.
 - Leave the existing Related Products section available further down the page.
 

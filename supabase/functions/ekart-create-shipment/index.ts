@@ -1,7 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { z } from 'npm:zod@3.23.8'
-import { validHmac } from '../_shared/razorpay-event.ts'
 
 const BodySchema = z.object({ order_id: z.string().uuid() })
 
@@ -17,9 +16,7 @@ Deno.serve(async (req) => {
     orderId = parsed.data.order_id
     const authHeader = req.headers.get('Authorization') ?? ''
     const token = authHeader.replace(/^Bearer\s+/i, '')
-    const timestamp = req.headers.get('x-payment-timestamp') ?? ''
-    const secret = Deno.env.get('RAZORPAY_WEBHOOK_SECRET')
-    const trustedPayment = Boolean(secret && /^\d+$/.test(timestamp) && Math.abs(Date.now() - Number(timestamp)) < 60000 && await validHmac(`${timestamp}.${raw}`, req.headers.get('x-payment-signature') ?? '', secret))
+    const trustedPayment = false
     const { data: authData } = token ? await admin.auth.getUser(token) : { data: { user: null } }
     if (!authData.user && !trustedPayment) return json({ success: false, error: 'Unauthorized' }, 401)
     const { data: order } = await admin.from('orders').select('*').eq('id', orderId).maybeSingle()

@@ -1,5 +1,5 @@
-import { jsPDF } from "jspdf";
-const PRASADAM_LOGO_URL = "/cdn/prasadam-logo-transparent.png";
+﻿import { jsPDF } from "jspdf";
+const DESIVAE_LOGO_URL = "/cdn/desivae-logo-transparent.png";
 
 interface InvoiceItem {
   name: string;
@@ -124,22 +124,22 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
   const brandColor: [number, number, number] = [30, 82, 130];
 
-  const storeName = data.store_name || "Prasadam";
+  const storeName = data.store_name || "desivae";
   const storeGSTIN = data.store_gstin || "";
   const storeAddress = data.store_address || "";
   const storePhone = data.store_phone || "";
   const storeEmail = data.store_email || "";
   const discountTotal = Math.max(Number(data.discount_total || 0), 0);
 
-  // ─── HEADER BAR ───
+  // â”€â”€â”€ HEADER BAR â”€â”€â”€
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
   doc.rect(0, 0, pw, 6, "F");
 
   y = 10;
 
-  // Logo (always brand logo - falls back to Prasadam logo if store setting missing)
+  // Logo (always brand logo - falls back to desivae logo if store setting missing)
   let logoWidth = 0;
-  const logoUrl = data.store_logo_url || PRASADAM_LOGO_URL;
+  const logoUrl = data.store_logo_url || DESIVAE_LOGO_URL;
   const logoBase64 = await loadImageAsBase64(logoUrl);
   if (logoBase64) {
     try {
@@ -179,7 +179,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
   y = 32;
 
-  // ─── STORE INFO (left) ───
+  // â”€â”€â”€ STORE INFO (left) â”€â”€â”€
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0, 0, 0);
@@ -198,7 +198,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   if (storePhone) { doc.text(`Phone: ${storePhone}`, m, y); y += 3.5; }
   if (storeEmail) { doc.text(`Email: ${storeEmail}`, m, y); }
 
-  // ─── AMOUNT DUE (right, compact, single line) ───
+  // â”€â”€â”€ AMOUNT DUE (right, compact, single line) â”€â”€â”€
   const boxW = 68;
   const boxH = 8;
   const boxX = pw - m - boxW;
@@ -234,7 +234,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
   y += 6;
 
-  // ─── BILL TO / SHIP TO ───
+  // â”€â”€â”€ BILL TO / SHIP TO â”€â”€â”€
   const billShipY = Math.max(y, ry + 6);
   y = billShipY;
 
@@ -341,7 +341,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.line(m, y, pw - m, y);
   y += 2;
 
-  // ─── ITEMS TABLE ───
+  // â”€â”€â”€ ITEMS TABLE â”€â”€â”€
   const tableX = m;
   const tableW = contentW;
   const cols = [12, 55, 22, 14, 16, 22, 22, 20, 22];
@@ -426,7 +426,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setDrawColor(220, 220, 220);
   doc.line(tableX, y, tableX + tableW, y);
 
-  // ─── TOTAL ROW ───
+  // â”€â”€â”€ TOTAL ROW â”€â”€â”€
   const totalRowH = 10;
   ensureSpace(totalRowH + 30); // reserve totals row + figures/words block
   doc.setFillColor(brandColor[0], brandColor[1], brandColor[2]);
@@ -447,7 +447,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   }
   y += totalRowH;
 
-  // ─── TOTAL IN FIGURES AND WORDS ───
+  // â”€â”€â”€ TOTAL IN FIGURES AND WORDS â”€â”€â”€
   y += 6;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
@@ -467,7 +467,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setTextColor(60, 60, 60);
   doc.text(numberToWords(Math.round(data.total)) + " Only", pw / 2 + 10, y);
 
-  // ─── TERMS & CUSTOMER NOTES ───
+  // â”€â”€â”€ TERMS & CUSTOMER NOTES â”€â”€â”€
   y += 14;
   ensureSpace(28);
   doc.setDrawColor(200, 200, 200);
@@ -499,7 +499,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setTextColor(100, 100, 100);
   doc.text("Thank you for your business!", pw / 2 + 10, notesY + 5);
 
-  // ─── FOOTER (draw on every page) ───
+  // â”€â”€â”€ FOOTER (draw on every page) â”€â”€â”€
   const pageCount = doc.getNumberOfPages();
   for (let p = 1; p <= pageCount; p++) {
     doc.setPage(p);

@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+﻿import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser, withAudit } from "../helpers";
 
@@ -7,7 +7,7 @@ const APP_URL = "https://houskase.com";
 /**
  * Initiate checkout for the signed-in user's cart.
  *
- * Payment on Prasadam runs through the Razorpay browser SDK (a JS modal), so
+ * Payment on desivae runs through Stripe Checkout or cash on delivery.
  * there is no external hosted payment page. This tool creates a pending order
  * on the backend and returns a checkout URL the user opens in their browser to
  * complete payment.
@@ -69,20 +69,10 @@ export default defineTool({
 
     const order = orderResult.order as { id: string; order_number: string; total: number };
 
-    // Create Razorpay order so the browser can resume with a valid payment intent.
-    let razorpayOrderId: string | null = null;
-    const { data: rzp, error: rzpErr } = await supabase.functions.invoke("create-razorpay-order", {
-      body: { order_id: order.id },
-    });
-    if (!rzpErr && rzp?.razorpay_order_id) {
-      razorpayOrderId = rzp.razorpay_order_id;
-    }
-
     const checkoutUrl = `${APP_URL}/checkout?order_id=${order.id}`;
     const message =
-      `Order ${order.order_number} created for ₹${order.total}. ` +
-      `Open ${checkoutUrl} in your browser to complete payment via Razorpay ` +
-      `(UPI / cards / netbanking / wallets).`;
+      `Order ${order.order_number} created for â‚¹${order.total}. ` +
+      `Open ${checkoutUrl} in your browser to choose Stripe or cash on delivery.`;
 
     return {
       content: [{ type: "text", text: message }],
@@ -90,9 +80,8 @@ export default defineTool({
         order_id: order.id,
         order_number: order.order_number,
         total: order.total,
-        razorpay_order_id: razorpayOrderId,
         checkout_url: checkoutUrl,
-        note: "Payment must be completed in a browser — Razorpay uses a JS modal, not a hosted URL.",
+        note: "Stripe Checkout or cash on delivery.",
       },
     };
   }),

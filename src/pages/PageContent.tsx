@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+﻿import { useState, useEffect, useMemo } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -104,7 +104,7 @@ function formatPlainTextToHtml(text: string): string {
 
     // Title Case / sentence-case short line that looks like a subheading
     // e.g. ends with ":" or short and next line is content
-    if (/:$/.test(trimmed) && trimmed.length <= 90 && !trimmed.startsWith("•") && !trimmed.startsWith("-")) {
+    if (/:$/.test(trimmed) && trimmed.length <= 90 && !trimmed.startsWith("â€¢") && !trimmed.startsWith("-")) {
       closeList();
       html += `<h3>${renderInline(trimmed.replace(/:$/, ""))}</h3>`;
       continue;
@@ -119,9 +119,9 @@ function formatPlainTextToHtml(text: string): string {
     }
 
     // Bulleted list
-    if (/^[•\-–*]\s+/.test(trimmed) || /^\([a-z0-9]\)\s+/i.test(trimmed)) {
+    if (/^[â€¢\-â€“*]\s+/.test(trimmed) || /^\([a-z0-9]\)\s+/i.test(trimmed)) {
       openList("ul");
-      const content = trimmed.replace(/^[•\-–*]\s+/, "").replace(/^\([a-z0-9]\)\s+/i, "");
+      const content = trimmed.replace(/^[â€¢\-â€“*]\s+/, "").replace(/^\([a-z0-9]\)\s+/i, "");
       html += `<li>${renderInline(content)}</li>`;
       continue;
     }
@@ -168,7 +168,7 @@ export default function PageContent({ pageKey, title, description }: PageContent
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={`${title} - Prasadam`} description={description || `Read the official Prasadam ${title.toLowerCase()}. Terms, policies, and important information for shoppers, retailers, and bulk buyers across India.`} />
+      <SEOHead title={`${title} - desivae`} description={description || `Read the official desivae ${title.toLowerCase()}. Terms, policies, and important information for shoppers, retailers, and bulk buyers across India.`} />
       <Header />
       <main className="pb-12">
         {/* Premium hero */}
@@ -176,7 +176,7 @@ export default function PageContent({ pageKey, title, description }: PageContent
           <div className="w-full px-[40px] py-6 md:py-8">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-[11px] font-medium mb-2">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Prasadam Legal
+              desivae Legal
             </div>
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-display font-bold text-foreground tracking-tight">
               {title}

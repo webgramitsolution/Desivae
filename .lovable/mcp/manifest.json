@@ -1,4 +1,4 @@
-{
+﻿{
   "version": 1,
   "sdk_version": "0.22.2",
   "path": "/mcp",
@@ -11,15 +11,15 @@
   },
   "mcp": {
     "server": {
-      "name": "prasadam-mcp",
+      "name": "desivae-mcp",
       "version": "0.2.0",
-      "title": "Prasadam"
+      "title": "desivae"
     },
     "tools": [
       {
         "name": "search_products",
-        "title": "Search Prasadam products",
-        "description": "Search the Prasadam catalog by keyword and/or category. Returns product name, slug, short description, price, MOQ, and stock.",
+        "title": "Search desivae products",
+        "description": "Search the desivae catalog by keyword and/or category. Returns product name, slug, short description, price, MOQ, and stock.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -51,7 +51,7 @@
       {
         "name": "get_product",
         "title": "Get product details",
-        "description": "Fetch full details for a single Prasadam product by id or slug — description, features, images, pricing, and stock.",
+        "description": "Fetch full details for a single desivae product by id or slug â€” description, features, images, pricing, and stock.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -77,7 +77,7 @@
       {
         "name": "list_categories",
         "title": "List product categories",
-        "description": "List all active product categories on Prasadam (name, slug, parent).",
+        "description": "List all active product categories on desivae (name, slug, parent).",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -93,7 +93,7 @@
       {
         "name": "list_my_orders",
         "title": "List my orders",
-        "description": "List the signed-in user's Prasadam orders — id, order number, status, payment status, total, placed date. RLS restricts to the caller's own orders.",
+        "description": "List the signed-in user's desivae orders â€” id, order number, status, payment status, total, placed date. RLS restricts to the caller's own orders.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -117,7 +117,7 @@
       {
         "name": "get_order",
         "title": "Get order details",
-        "description": "Fetch full details for one of the signed-in user's Prasadam orders — items, shipping address, totals, status. RLS restricts to the caller's own orders.",
+        "description": "Fetch full details for one of the signed-in user's desivae orders â€” items, shipping address, totals, status. RLS restricts to the caller's own orders.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -143,7 +143,7 @@
       {
         "name": "get_order_timeline",
         "title": "Get order status timeline",
-        "description": "Return the full status change history for one of the signed-in user's orders — every status transition with a timestamp, plus payment status changes.",
+        "description": "Return the full status change history for one of the signed-in user's orders â€” every status transition with a timestamp, plus payment status changes.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -193,7 +193,7 @@
       {
         "name": "create_rfq",
         "title": "Create bulk quote request (RFQ)",
-        "description": "Create a Prasadam bulk quote request (RFQ) for the signed-in user with a list of products, quantities, and optional notes. Returns the RFQ number.",
+        "description": "Create a desivae bulk quote request (RFQ) for the signed-in user with a list of products, quantities, and optional notes. Returns the RFQ number.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -335,7 +335,7 @@
       {
         "name": "get_my_profile",
         "title": "Get my profile",
-        "description": "Return the signed-in user's Prasadam profile (name, phone, buyer type).",
+        "description": "Return the signed-in user's desivae profile (name, phone, buyer type).",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,

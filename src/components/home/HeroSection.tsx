@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import promoOffice from "@/assets/promo-office.jpg";
 import promoTowels from "@/assets/promo-towels.jpg";
@@ -11,7 +10,6 @@ import promoSports from "@/assets/promo-sports.jpg";
 import promoCleaning from "@/assets/promo-cleaning.jpg";
 import promoTissues from "@/assets/promo-tissues.jpg";
 import { SignedImage } from "@/components/common/SignedImage";
-import { HeroTemplate, HeroCta, type HeroOverlayData } from "@/components/home/HeroOverlay";
 
 interface HeroSlide {
   id: string;
@@ -58,6 +56,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
   const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(fallbackBanners);
   const [showPromoBanners, setShowPromoBanners] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [slider, setSlider] = useState({ autoplay: true, interval: 2800, loop: true });
 
   useEffect(() => {
@@ -67,8 +66,8 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       for (let attempt = 1; attempt <= 3; attempt += 1) {
         try {
           const [slidesRes, bannersRes, settingsRes] = await Promise.all([
-            supabase.from("hero_slides").select("*").order("sort_order"),
-            supabase.from("promo_banners").select("*").order("sort_order"),
+            supabase.from("hero_slides").select("*").eq("is_active", true).order("sort_order").order("created_at"),
+            supabase.from("promo_banners").select("*").order("sort_order").order("created_at"),
             supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle(),
           ]);
 
@@ -83,6 +82,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
             setPromoBanners([...fetched, ...fallbackFill].slice(0, 5));
           }
           setShowPromoBanners(true);
+          setLoaded(true);
 
           const hasErrors = !!(slidesRes.error || bannersRes.error || settingsRes.error);
           onFetchStatus?.("hero", hasErrors);
@@ -124,90 +124,117 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
   const activeSlide = heroSlides[currentSlide] || heroSlides[0];
-  // Descriptive label for the full-bleed hero link (internal slide names are never exposed).
-  const overlayHeading = [activeSlide?.overlay?.heading, activeSlide?.overlay?.subheading]
-    .map((v: unknown) => (typeof v === "string" ? v.trim() : ""))
-    .filter(Boolean)
-    .join(" — ");
-  const heroLinkLabel = overlayHeading || activeSlide?.badge_label?.trim() || "Shop the featured Prasadam offerings";
-  const heroImageAlt = overlayHeading || activeSlide?.badge_label?.trim() || activeSlide?.cta_text?.trim() || "Prasadam blessed temple offerings";
+  const slideName = activeSlide?.title?.trim() ?? "";
+  const heroImageAlt = slideName && !/^untitled slide/i.test(slideName) ? slideName : "desivae offers";
 
 
   return (
     <section className="w-full">
-      {/* Hero Slider - fixed height on mobile, responsive aspect ratio on desktop */}
+      {!loaded && (
+        <div className="container mx-auto px-3 py-4 sm:px-4" aria-hidden="true">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
+            <div className="w-full animate-pulse rounded-2xl bg-muted aspect-[2/3] md:[aspect-ratio:2172/724]" />
+            <div className="hidden animate-pulse rounded-2xl bg-muted lg:block" />
+          </div>
+        </div>
+      )}
+      {loaded && heroSlides.length === 0 && (
+        <div className="container mx-auto px-3 py-4 sm:px-4">
+          <div className="grid min-h-[280px] grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
+            <Link
+              to="/products?category=food-and-snacks"
+              className="relative overflow-hidden rounded-2xl bg-[#ebe7ff]"
+            >
+              <img src={promoSports} alt="" className="absolute inset-0 h-full w-full object-cover object-right" />
+              <div className="relative z-10 flex h-full max-w-[55%] flex-col justify-center px-6 py-10 sm:px-10">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#73151c]">Seasonal favourites</p>
+                <h2 className="text-3xl font-extrabold leading-tight text-[#17132c] sm:text-5xl">
+                  Discover More <span className="text-[#7357c8]">Everyday</span>
+                </h2>
+                <p className="mt-3 max-w-md text-sm font-medium text-[#4d4a61] sm:text-base">Fresh food, thoughtful gifts and essentials for every moment.</p>
+                <span className="mt-5 w-fit rounded-md bg-[#73151c] px-5 py-2.5 text-sm font-bold text-white">Shop Now</span>
+              </div>
+            </Link>
+            <Link
+              to="/products?category=spirituality"
+              className="relative min-h-[240px] overflow-hidden rounded-2xl bg-[#f8cfd5]"
+            >
+              <img src={promoOffice} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute left-5 top-5 z-10">
+                <p className="text-xl font-extrabold text-[#18131b] sm:text-2xl">Spiritual Essentials</p>
+                <span className="mt-2 inline-block text-sm font-bold underline underline-offset-4">Shop Now</span>
+              </div>
+            </Link>
+          </div>
+        </div>
+      )}
+      {/* Hero: slider (2/3) + side promo banner (1/3), Dista-style */}
       {heroSlides.length > 0 && (
+      <div className="container mx-auto px-3 py-4 sm:px-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
       <div
-        className="relative w-full overflow-hidden h-[500px] md:h-auto md:[aspect-ratio:2171/724]"
+        className="relative w-full overflow-hidden rounded-2xl aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]"
       >
-        <AnimatePresence>
-
+        <AnimatePresence initial={false}>
           <motion.div
-            key={heroSlides[currentSlide]?.id || currentSlide}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ 
-              duration: 0.8,
-              ease: [0.4, 0, 0.2, 1]
-            }}
+            key={activeSlide?.id || currentSlide}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="absolute inset-0"
           >
-            <HeroTemplate
-              data={activeSlide?.overlay?.enabled !== false ? (activeSlide?.overlay as HeroOverlayData) || {} : {}}
-              imageNode={
-                <>
-                  {activeSlide?.mobile_image_url && (
-                    <SignedImage
-                      src={activeSlide.mobile_image_url || null}
-                      alt={heroImageAlt}
-                      loading={currentSlide === 0 ? "eager" : "lazy"}
-                      {...(currentSlide === 0 ? { fetchPriority: "high" } : {})}
-                      className="block md:hidden absolute inset-0 w-full h-full bg-muted object-cover object-top"
-                    />
-                  )}
-
-                  <SignedImage
-                    src={activeSlide?.image_url || null}
-                    alt={heroImageAlt}
-                    loading={currentSlide === 0 ? "eager" : "lazy"}
-                    {...(currentSlide === 0 ? { fetchPriority: "high" } : {})}
-                    className={`${activeSlide?.mobile_image_url ? "hidden md:block" : "block"} absolute inset-0 w-full h-full bg-muted object-cover`}
-                  />
-                  {activeSlide?.cta_link && (
-                    <SmartLink to={activeSlide.cta_link} ariaLabel={heroLinkLabel} className="absolute inset-0 z-[1]">
-                      <span className="sr-only">{heroLinkLabel}</span>
-                    </SmartLink>
-                  )}
-                </>
-              }
-              ctaNode={
-                (activeSlide?.overlay?.cta_text?.trim() || activeSlide?.cta_text?.trim()) ? (
-                  <SmartLink to={activeSlide?.cta_link || "/products"}>
-                    <HeroCta data={{ ...(activeSlide?.overlay || {}), cta_text: activeSlide?.overlay?.cta_text || activeSlide?.cta_text || "" }} />
-                  </SmartLink>
-                ) : null
-              }
-            />
+            <SmartLink to={activeSlide?.cta_link ?? null} ariaLabel={heroImageAlt} className="absolute inset-0 block">
+              {activeSlide?.mobile_image_url && (
+                <SignedImage src={activeSlide.mobile_image_url} alt={heroImageAlt} className="absolute inset-0 h-full w-full bg-muted object-cover md:hidden" />
+              )}
+              <SignedImage
+                src={activeSlide?.image_url}
+                alt={heroImageAlt}
+                loading={currentSlide === 0 ? "eager" : "lazy"}
+                {...(currentSlide === 0 ? { fetchPriority: "high" as const } : {})}
+                className={`${activeSlide?.mobile_image_url ? "hidden md:block" : "block"} absolute inset-0 h-full w-full bg-muted object-cover`}
+              />
+            </SmartLink>
           </motion.div>
         </AnimatePresence>
 
-        {/* Nav Arrows removed per design */}
-
-        {/* Dots */}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-          {heroSlides.map((_, idx) => (
-            <button
-              key={idx}
-              aria-label={`Go to slide ${idx + 1}`}
-              aria-current={idx === currentSlide}
-              onClick={() => goToSlide(idx)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                idx === currentSlide ? "bg-accent w-6" : "bg-white/50 hover:bg-white/70 w-1.5"
-              }`}
-            />
-          ))}
-        </div>
+        {heroSlides.length > 1 && (
+          <>
+            <button type="button" onClick={prevSlide} aria-label="Previous slide" className="absolute left-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={nextSlide} aria-label="Next slide" className="absolute right-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
+              <ChevronRight className="h-5 w-5" />
+            </button>
+            <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+              {heroSlides.map((_, idx) => (
+                <button
+                  key={idx}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-current={idx === currentSlide}
+                  onClick={() => goToSlide(idx)}
+                  className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${idx === currentSlide ? "bg-[#5a4fcf]" : "bg-white/70 hover:bg-white"}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      {showPromoBanners && promoBanners[0] && (
+        <SmartLink
+          to={promoBanners[0].link || "/products"}
+          ariaLabel={promoBanners[0].title}
+          className="relative block min-h-[200px] overflow-hidden rounded-2xl bg-muted"
+        >
+          <SignedImage
+            src={promoBanners[0].image_url}
+            alt={promoBanners[0].title}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </SmartLink>
+      )}
+      </div>
       </div>
       )}
 

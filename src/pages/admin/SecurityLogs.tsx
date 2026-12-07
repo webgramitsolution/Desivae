@@ -138,8 +138,6 @@ export default function AdminSecurityLogs() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Events</SelectItem>
-                  <SelectItem value="otp_verification">OTP Verification</SelectItem>
-                  <SelectItem value="otp_verification_failed">OTP Failed</SelectItem>
                   <SelectItem value="password_change">Password Change</SelectItem>
                   <SelectItem value="admin_diagnostics_access">Admin Diagnostics</SelectItem>
                   <SelectItem value="payment_verified">Payment Verified</SelectItem>

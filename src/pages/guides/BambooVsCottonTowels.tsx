@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -25,7 +25,7 @@ const faqs = [
   {
     question: "Is it better to buy Prasad or make it at home?",
     answer:
-      "While home-made Prasad is ideal for personal devotion, authentic Temple Prasad sourced from sacred sites carries unique spiritual energy. Prasadam ensures that even when you buy, you get offerings prepared with traditional methods and pure ingredients.",
+      "While home-made Prasad is ideal for personal devotion, authentic Temple Prasad sourced from sacred sites carries unique spiritual energy. desivae ensures that even when you buy, you get offerings prepared with traditional methods and pure ingredients.",
   },
   {
     question: "Are these offerings suitable for daily pooja?",
@@ -63,10 +63,10 @@ export default function BambooVsCottonTowels() {
       headline: "Guide to Pure Temple Prasad & Devotional Offerings",
       description:
         "A guide to choosing the purest temple prasad and devotional offerings. Understand the significance of different types of Bhog for your pooja.",
-      author: { "@type": "Organization", name: "Prasadam" },
+      author: { "@type": "Organization", name: "desivae" },
       publisher: {
         "@type": "Organization",
-        name: "Prasadam",
+        name: "desivae",
         logo: { "@type": "ImageObject", url: "https://houskase.com/icon-512.png" },
       },
       mainEntityOfPage: url,
@@ -127,21 +127,21 @@ export default function BambooVsCottonTowels() {
               <Sparkles className="h-5 w-5 text-accent" /> Our Promise
             </h2>
             <p className="text-foreground leading-relaxed">
-              At <strong>Prasadam</strong>, we believe that devotional offerings must be pure and authentic. Our Prasad is prepared using traditional recipes and Sattvic ingredients like pure A2 ghee and organic grains, ensuring that your pooja is performed with the highest standards of sanctity.
+              At <strong>desivae</strong>, we believe that devotional offerings must be pure and authentic. Our Prasad is prepared using traditional recipes and Sattvic ingredients like pure A2 ghee and organic grains, ensuring that your pooja is performed with the highest standards of sanctity.
             </p>
           </section>
 
           {/* Comparison table */}
           <section aria-labelledby="comparison" className="mb-14">
             <h2 id="comparison" className="text-2xl md:text-3xl font-display font-bold text-foreground mb-6">
-              Prasadam vs. Market Sweets
+              desivae vs. Market Sweets
             </h2>
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-sm">
                 <thead className="bg-secondary/50 text-foreground">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold">Property</th>
-                    <th className="text-left px-4 py-3 font-semibold">Prasadam</th>
+                    <th className="text-left px-4 py-3 font-semibold">desivae</th>
                     <th className="text-left px-4 py-3 font-semibold">Commercial Sweets</th>
                     <th className="text-left px-4 py-3 font-semibold">Winner</th>
                   </tr>
@@ -160,7 +160,7 @@ export default function BambooVsCottonTowels() {
                               ? "inline-flex items-center rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-semibold"
                               : "text-xs text-muted-foreground"
                         }>
-                          {r.winner === "tie" ? "Tie" : r.winner === "bamboo" ? "Prasadam" : "Market"}
+                          {r.winner === "tie" ? "Tie" : r.winner === "bamboo" ? "desivae" : "Market"}
                         </span>
                       </td>
                     </tr>
@@ -176,10 +176,10 @@ export default function BambooVsCottonTowels() {
               <Droplets className="h-6 w-6 text-accent" /> Spiritual Significance of Bhog
             </h2>
             <p className="text-foreground leading-relaxed mb-3">
-              Bhog is the food offered to a deity. In the Bhagavad Gita, Lord Krishna says that he accepts whatever is offered with love and devotion—be it a leaf, a flower, a fruit, or water. When we offer Bhog, it becomes Prasad, sanctified by the Lord's acceptance.
+              Bhog is the food offered to a deity. In the Bhagavad Gita, Lord Krishna says that he accepts whatever is offered with love and devotionâ€”be it a leaf, a flower, a fruit, or water. When we offer Bhog, it becomes Prasad, sanctified by the Lord's acceptance.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              Using pure ingredients is essential because the food we offer should be 'Sattvic'—pure, clean, and wholesome. This purity helps in calming the mind and elevating our spiritual state.
+              Using pure ingredients is essential because the food we offer should be 'Sattvic'â€”pure, clean, and wholesome. This purity helps in calming the mind and elevating our spiritual state.
             </p>
           </section>
 
@@ -189,10 +189,10 @@ export default function BambooVsCottonTowels() {
               <Leaf className="h-6 w-6 text-accent" /> Our Purity Standards
             </h2>
             <ul className="space-y-2 text-foreground">
-              <li className="flex gap-2"><span className="text-accent font-bold">•</span> Sourced from certified Sattvic kitchens that follow traditional preparation rules.</li>
-              <li className="flex gap-2"><span className="text-accent font-bold">•</span> Only pure cow ghee and natural sweeteners are used in our mithai.</li>
-              <li className="flex gap-2"><span className="text-accent font-bold">•</span> No artificial preservatives, colors, or flavors are added.</li>
-              <li className="flex gap-2"><span className="text-accent font-bold">•</span> Packaged in eco-friendly and sanitary containers to maintain sanctity.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> Sourced from certified Sattvic kitchens that follow traditional preparation rules.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> Only pure cow ghee and natural sweeteners are used in our mithai.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> No artificial preservatives, colors, or flavors are added.</li>
+              <li className="flex gap-2"><span className="text-accent font-bold">â€¢</span> Packaged in eco-friendly and sanitary containers to maintain sanctity.</li>
             </ul>
           </section>
 
@@ -205,10 +205,10 @@ export default function BambooVsCottonTowels() {
               Depending on the deity and the occasion, different types of Prasad are preferred:
             </p>
             <ul className="space-y-2 text-muted-foreground">
-              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Daily Pooja</strong> — Dry fruits, Mishri, or simple Besan Ladoo are perfect.</span></li>
-              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Special Festivals</strong> — Modak for Ganesh, Halwa for Devi, or seasonal fruits.</span></li>
-              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Bhog for Annakut</strong> — A variety of 56 dishes (Chhappan Bhog) for grand occasions.</span></li>
-              <li className="flex gap-2"><span className="text-primary font-bold">•</span> <span><strong className="text-foreground">Travel & Distant Pooja</strong> — Dry fruit mixes are best as they stay fresh longer.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Daily Pooja</strong> â€” Dry fruits, Mishri, or simple Besan Ladoo are perfect.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Special Festivals</strong> â€” Modak for Ganesh, Halwa for Devi, or seasonal fruits.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Bhog for Annakut</strong> â€” A variety of 56 dishes (Chhappan Bhog) for grand occasions.</span></li>
+              <li className="flex gap-2"><span className="text-primary font-bold">â€¢</span> <span><strong className="text-foreground">Travel & Distant Pooja</strong> â€” Dry fruit mixes are best as they stay fresh longer.</span></li>
             </ul>
           </section>
 
@@ -241,8 +241,8 @@ export default function BambooVsCottonTowels() {
               >
                 <ShoppingBag className="h-5 w-5 text-accent shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-semibold text-foreground">Shop Prasadam offerings</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Temple prasad, mithai & sweets, and pooja samagri — delivered with divine care.</div>
+                  <div className="font-semibold text-foreground">Shop desivae offerings</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">Temple prasad, mithai & sweets, and pooja samagri â€” delivered with divine care.</div>
                 </div>
               </Link>
             </div>

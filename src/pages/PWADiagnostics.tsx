@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Check, X, RefreshCw, Copy, Download, RotateCw } from "lucide-react";
 import { toast } from "sonner";
@@ -85,7 +85,7 @@ export default function PWADiagnosticsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <Helmet>
-        <title>PWA Diagnostics — Prasadam</title>
+        <title>PWA Diagnostics â€” desivae</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
@@ -108,7 +108,7 @@ export default function PWADiagnosticsPage() {
       </div>
 
       {loading || !diag ? (
-        <p className="text-muted-foreground">Running checks…</p>
+        <p className="text-muted-foreground">Running checksâ€¦</p>
       ) : (
         <div className="space-y-6">
           <section className="rounded-lg border border-border p-4">
@@ -152,8 +152,8 @@ export default function PWADiagnosticsPage() {
             </div>
             <Row label="Supported" value={diag.serviceWorkerSupported ? "Yes" : "No"} />
             <Row label="Registered" value={diag.serviceWorkerRegistered ? "Yes" : "No"} />
-            <Row label="Scope" value={diag.serviceWorkerScope ?? "—"} mono />
-            <Row label="/sw.js content-type" value={diag.serviceWorkerContentType ?? "—"} mono />
+            <Row label="Scope" value={diag.serviceWorkerScope ?? "â€”"} mono />
+            <Row label="/sw.js content-type" value={diag.serviceWorkerContentType ?? "â€”"} mono />
           </section>
 
           {diag.platform.startsWith("ios") && (
@@ -181,13 +181,13 @@ export default function PWADiagnosticsPage() {
           <section className="rounded-lg border border-border p-4">
             <h2 className="font-semibold mb-3">Manifest</h2>
             <Row label="Linked" value={diag.manifestLinked ? "Yes" : "No"} />
-            <Row label="URL" value={diag.manifestUrl ?? "—"} mono small />
+            <Row label="URL" value={diag.manifestUrl ?? "â€”"} mono small />
             <Row label="Parsed" value={diag.manifestParsed ? "Yes" : "No"} />
-            <Row label="Name" value={diag.manifestFields.name ?? "—"} />
-            <Row label="start_url" value={diag.manifestFields.start_url ?? "—"} mono />
-            <Row label="scope" value={diag.manifestFields.scope ?? "—"} mono />
-            <Row label="display" value={diag.manifestFields.display ?? "—"} />
-            <Row label="theme_color" value={diag.manifestFields.theme_color ?? "—"} />
+            <Row label="Name" value={diag.manifestFields.name ?? "â€”"} />
+            <Row label="start_url" value={diag.manifestFields.start_url ?? "â€”"} mono />
+            <Row label="scope" value={diag.manifestFields.scope ?? "â€”"} mono />
+            <Row label="display" value={diag.manifestFields.display ?? "â€”"} />
+            <Row label="theme_color" value={diag.manifestFields.theme_color ?? "â€”"} />
 
             {diag.manifestFields.icons.length > 0 && (
               <div className="mt-3">
@@ -202,7 +202,7 @@ export default function PWADiagnosticsPage() {
                       )}
                       <span className="font-mono truncate">{i.src}</span>
                       <span className="text-muted-foreground">
-                        {i.sizes} {i.purpose ? `(${i.purpose})` : ""} {i.httpStatus ? `· ${i.httpStatus}` : ""}
+                        {i.sizes} {i.purpose ? `(${i.purpose})` : ""} {i.httpStatus ? `Â· ${i.httpStatus}` : ""}
                       </span>
                     </li>
                   ))}

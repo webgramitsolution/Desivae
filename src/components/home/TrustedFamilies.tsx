@@ -27,7 +27,8 @@ export function TrustedFamilies() {
         .from("family_testimonials")
         .select("id, name, age, heading, message, rating, image_url")
         .eq("is_active", true)
-        .order("sort_order", { ascending: true });
+        .order("sort_order", { ascending: true })
+        .order("created_at");
       if (!cancelled) setItems((data as FamilyTestimonial[]) || []);
     };
     fetchItems();
@@ -60,7 +61,7 @@ export function TrustedFamilies() {
   if (items.length === 0) return null;
 
   return (
-    <section className="py-[15px] bg-[#661714]">
+    <section className="py-[15px] bg-accent">
       <div className="container mx-auto px-3 sm:px-4">
         <SectionHeading title="Trusted by Families" tone="onDark" />
 

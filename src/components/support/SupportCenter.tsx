@@ -17,7 +17,6 @@ import {
   MessageSquare,
   Phone,
   Mail,
-  FileText,
   ShoppingCart,
   Truck,
   CreditCard,
@@ -34,9 +33,7 @@ export const faqCategories = [
     title: "Orders & Purchasing",
     icon: ShoppingCart,
     faqs: [
-      { question: "How do I place a bulk order?", answer: "You can place bulk orders directly through our products page. Select the items, choose your quantity (meeting the MOQ), and proceed to checkout. For very large orders, we recommend using our RFQ (Request for Quotation) system for better pricing." },
       { question: "What is MOQ (Minimum Order Quantity)?", answer: "MOQ is the minimum number of units you need to purchase. We have different MOQs for shop buyers (wholesale) and retail buyers. Shop buyers typically have higher MOQs but get better per-unit pricing." },
-      { question: "Can I get a custom quote for large orders?", answer: 'Yes! Use our RFQ system to submit a request. Go to the "Request Quote" page, add the products you need, specify quantities and your target price, and our team will respond with a competitive quote within 2-8 hours.' },
       { question: "How do I track my order?", answer: "Log into your dashboard and navigate to the Orders tab. You can see the status of all your orders including pending, confirmed, processing, shipped, and delivered statuses." },
     ],
   },
@@ -73,14 +70,6 @@ export const faqCategories = [
     faqs: [
       { question: "How do I register as a buyer?", answer: 'Click on "Login" and then "Sign Up" to create your account. You can register as either a shop (wholesale) buyer or retail buyer.' },
       { question: "What is the difference between Shop and Retail buyers?", answer: "Shop buyers are wholesale/business buyers who purchase in larger quantities and get better pricing. Retail buyers can purchase in smaller quantities at retail pricing." },
-    ],
-  },
-  {
-    title: "RFQ (Request for Quotation)",
-    icon: FileText,
-    faqs: [
-      { question: "What is the RFQ process?", answer: "RFQ allows you to request custom pricing for bulk orders. Browse products, add them to your RFQ cart with desired quantities, submit the request, and our team will respond with a detailed quotation." },
-      { question: "How long does it take to get a quote?", answer: "We typically respond to RFQ requests within 2-8 business hours. Complex requirements may take up to 1-2 business days." },
     ],
   },
 ];
@@ -238,7 +227,6 @@ function ContactForm() {
 }
 
 const shortcuts = [
-  { icon: Package, title: "Track My Order", label: "Track Order", body: "Check your shipment status.", to: "/courier-tracking", tone: "bg-orange-100 text-orange-800" },
   { icon: RotateCcw, title: "Returns & Refunds", label: "View Policy", body: "Find answers about returns and refunds.", topic: "Returns & Warranty", tone: "bg-amber-100 text-amber-800" },
   { icon: Ticket, title: "Offers & Coupons", label: "Get Help", body: "Get help with discounts and coupon codes.", topic: "Offers & Coupons", tone: "bg-rose-100 text-rose-800" },
   { icon: UserRound, title: "Account & Payments", label: "View Guide", body: "Find help with billing and payments.", topic: "Payment & Invoicing", tone: "bg-sky-100 text-sky-800" },
@@ -257,7 +245,6 @@ const popularTopics = [
   { icon: RotateCcw, name: "Returns & Refunds", topic: "Returns & Warranty", detail: "Return products and get a refund", tone: "bg-orange-50 text-orange-700" },
   { icon: Tag, name: "Offers & Coupons", topic: "Offers & Coupons", detail: "Apply coupons and get discounts", tone: "bg-violet-50 text-violet-700" },
   { icon: UserRound, name: "Account & Profile", topic: "Account & Registration", detail: "Login, profile and account settings", tone: "bg-cyan-50 text-cyan-700" },
-  { icon: Package, name: "Products & Stock", topic: "RFQ (Request for Quotation)", detail: "Product availability and bulk orders", tone: "bg-violet-50 text-violet-700" },
 ];
 
 const card = "rounded-xl border border-[#eee4dd] bg-white p-4 sm:p-5";

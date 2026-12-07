@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+﻿import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Mic, MicOff, X, Volume2, VolumeX, Send, Sofa, Search, Calendar, ShoppingCart, Package, ChevronRight, MessageSquare, ThumbsUp, ThumbsDown, Square } from "lucide-react";
+import { Mic, MicOff, X, Volume2, VolumeX, Send, Sofa, Search, ShoppingCart, Package, ChevronRight, MessageSquare, ThumbsUp, ThumbsDown, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,15 +20,14 @@ const SR: any =
 const isHindi = (text: string) => /[\u0900-\u097F]/.test(text);
 
 const hindiKeywords: Array<{ re: RegExp; intent: string }> = [
-  { re: /(श्रेणी|कैटेगरी|categor)/i, intent: "categories" },
-  { re: /(कार्ट|टोकरी|cart|बास्केट)/i, intent: "cart" },
-  { re: /(ऑर्डर|आर्डर|order).*(ट्रैक|track|कहाँ|कहां)/i, intent: "track" },
-  { re: /(लॉगिन|साइन|login|signin)/i, intent: "login" },
-  { re: /(डैशबोर्ड|प्रोफ़ाइल|profile|dashboard)/i, intent: "dashboard" },
-  { re: /(सहायता|मदद|help|support)/i, intent: "help" },
-  { re: /(कोटेशन|आरएफक्यू|rfq|बल्क|थोक|quote)/i, intent: "rfq" },
-  { re: /(होम|घर|home|मुख)/i, intent: "home" },
-  { re: /(खोज|खोजो|ढूं|search|find|दिखा)/i, intent: "search" },
+  { re: /(à¤¶à¥à¤°à¥‡à¤£à¥€|à¤•à¥ˆà¤Ÿà¥‡à¤—à¤°à¥€|categor)/i, intent: "categories" },
+  { re: /(à¤•à¤¾à¤°à¥à¤Ÿ|à¤Ÿà¥‹à¤•à¤°à¥€|cart|à¤¬à¤¾à¤¸à¥à¤•à¥‡à¤Ÿ)/i, intent: "cart" },
+  { re: /(à¤‘à¤°à¥à¤¡à¤°|à¤†à¤°à¥à¤¡à¤°|order).*(à¤Ÿà¥à¤°à¥ˆà¤•|track|à¤•à¤¹à¤¾à¤|à¤•à¤¹à¤¾à¤‚)/i, intent: "track" },
+  { re: /(à¤²à¥‰à¤—à¤¿à¤¨|à¤¸à¤¾à¤‡à¤¨|login|signin)/i, intent: "login" },
+  { re: /(à¤¡à¥ˆà¤¶à¤¬à¥‹à¤°à¥à¤¡|à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤²|profile|dashboard)/i, intent: "dashboard" },
+  { re: /(à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾|à¤®à¤¦à¤¦|help|support)/i, intent: "help" },
+  { re: /(à¤¹à¥‹à¤®|à¤˜à¤°|home|à¤®à¥à¤–)/i, intent: "home" },
+  { re: /(à¤–à¥‹à¤œ|à¤–à¥‹à¤œà¥‹|à¤¢à¥‚à¤‚|search|find|à¤¦à¤¿à¤–à¤¾)/i, intent: "search" },
 ];
 
 const QUICK_REPLIES = [
@@ -36,13 +35,11 @@ const QUICK_REPLIES = [
   { icon: Search, label: "Find Product", sub: "Search any product", message: "Find a product" },
   { icon: ShoppingCart, label: "My Cart", sub: "View your cart", message: "Show my cart" },
   { icon: Package, label: "Track Order", sub: "Track your order", message: "Track my order" },
-  { icon: Calendar, label: "RFQ / Quote", sub: "Request for quote", message: "I want to request a quote" },
   { icon: MessageSquare, label: "Help & Support", sub: "Get quick help", message: "I need help and support" },
 ];
 
 const POPULAR_QUESTIONS = [
   "How can I track my order?",
-  "Do you offer bulk orders?",
   "What is your return policy?",
   "How long is delivery time?",
 ];
@@ -57,7 +54,7 @@ const ACTION_CHIPS: Array<{ label: string; message: string }> = [
 
 const wantsNavigation = (text: string) =>
   /(take me|go to|open|redirect|navigate|show me the|visit)/i.test(text) ||
-  /(ले जा|ले चल|पर ले|पेज खोल|खोल दो|दिखा दो पेज|पर जा)/i.test(text);
+  /(à¤²à¥‡ à¤œà¤¾|à¤²à¥‡ à¤šà¤²|à¤ªà¤° à¤²à¥‡|à¤ªà¥‡à¤œ à¤–à¥‹à¤²|à¤–à¥‹à¤² à¤¦à¥‹|à¤¦à¤¿à¤–à¤¾ à¤¦à¥‹ à¤ªà¥‡à¤œ|à¤ªà¤° à¤œà¤¾)/i.test(text);
 
 export function VoiceAssistant() {
   const navigate = useNavigate();
@@ -113,7 +110,7 @@ export function VoiceAssistant() {
         voices.find((v) => /(Samantha|Karen|Tessa|Moira|Veena|Priya|Raveena)/i.test(v.name)) ||
         voices[0] || null;
       femaleHiRef.current =
-        voices.find((v) => /Google.*हिन्दी|Google.*Hindi/i.test(v.name)) ||
+        voices.find((v) => /Google.*à¤¹à¤¿à¤¨à¥à¤¦à¥€|Google.*Hindi/i.test(v.name)) ||
         voices.find((v) => /hi-IN/i.test(v.lang)) ||
         femaleEnRef.current;
     };
@@ -218,10 +215,10 @@ export function VoiceAssistant() {
     const navIntent = wantsNavigation(original);
     const closeAndGo = (path: string) => { setOpen(false); navigate(path); };
 
-    if (/(hello|hi|hey|namaste|नमस्ते)/i.test(original)) {
+    if (/(hello|hi|hey|namaste|à¤¨à¤®à¤¸à¥à¤¤à¥‡)/i.test(original)) {
       return respond(t(
-        "Hello! I am your Prasadam shopping assistant.",
-        "नमस्ते! मैं प्रसादम की शॉपिंग सहायक हूँ।"
+        "Hello! I am your desivae shopping assistant.",
+        "à¤¨à¤®à¤¸à¥à¤¤à¥‡! à¤®à¥ˆà¤‚ à¤ªà¥à¤°à¤¸à¤¾à¤¦à¤® à¤•à¥€ à¤¶à¥‰à¤ªà¤¿à¤‚à¤— à¤¸à¤¹à¤¾à¤¯à¤• à¤¹à¥‚à¤à¥¤"
       ));
     }
 
@@ -236,7 +233,7 @@ export function VoiceAssistant() {
     }
     if (productMatches.length) {
       return respond(
-        t(`Found ${productMatches.length} products.`, `${productMatches.length} प्रोडक्ट मिले।`),
+        t(`Found ${productMatches.length} products.`, `${productMatches.length} à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤®à¤¿à¤²à¥‡à¥¤`),
         productMatches
       );
     }
@@ -247,29 +244,28 @@ export function VoiceAssistant() {
     if (intent === "categories") {
       return respond(t(
         `Popular categories include ${categoryNames || "our devotional collections"}. Tap Categories below to browse all.`,
-        `लोकप्रिय श्रेणियाँ हैं ${categoryNames || "हमारे भक्ति संग्रह"}। सभी देखने के लिए नीचे Categories दबाएँ।`
+        `à¤²à¥‹à¤•à¤ªà¥à¤°à¤¿à¤¯ à¤¶à¥à¤°à¥‡à¤£à¤¿à¤¯à¤¾à¤ à¤¹à¥ˆà¤‚ ${categoryNames || "à¤¹à¤®à¤¾à¤°à¥‡ à¤­à¤•à¥à¤¤à¤¿ à¤¸à¤‚à¤—à¥à¤°à¤¹"}à¥¤ à¤¸à¤­à¥€ à¤¦à¥‡à¤–à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤¨à¥€à¤šà¥‡ Categories à¤¦à¤¬à¤¾à¤à¤à¥¤`
       ));
     }
-    if (intent === "cart") return respond(t("Open My Cart below to review your selected items.", "अपने चुने हुए सामान देखने के लिए नीचे My Cart खोलें।"));
-    if (intent === "track") return respond(t("Open Track Order below and enter your order details.", "नीचे Track Order खोलें और अपने ऑर्डर की जानकारी भरें।"));
-    if (intent === "rfq") return respond(t("For bulk orders, open Request Quote below and add the required quantities.", "थोक ऑर्डर के लिए नीचे Request Quote खोलें और आवश्यक मात्रा जोड़ें।"));
-    if (intent === "login" || intent === "dashboard") return respond(t("Use Account in the website menu to sign in and view your orders.", "साइन इन और ऑर्डर देखने के लिए वेबसाइट मेनू में Account खोलें।"));
-    if (intent === "help" || /(contact|phone|call|sales)/i.test(original)) return respond(t("Our support team can help at +91 9851295129, or open Help below.", "हमारी सहायता टीम +91 9851295129 पर उपलब्ध है, या नीचे Help खोलें।"));
-    if (/(return|refund|वापसी)/i.test(original)) return respond(t("Returns follow the product and brand policy. Please contact support within 7 days for a damaged or incorrect order.", "रिटर्न प्रोडक्ट और ब्रांड नीति के अनुसार होता है। गलत या क्षतिग्रस्त ऑर्डर के लिए 7 दिनों के भीतर सहायता टीम से संपर्क करें।"));
-    if (/(deliver|shipping|delivery|डिलीवरी)/i.test(original)) return respond(t("Enter your pincode on a product page to see availability and the estimated delivery date.", "उपलब्धता और अनुमानित तारीख देखने के लिए प्रोडक्ट पेज पर अपना पिनकोड डालें।"));
-    if (/(find a product|search a product|product खोज)/i.test(original)) return respond(t("Tell me the product name you want to find.", "जिस प्रोडक्ट को खोजना है उसका नाम बताइए।"));
+    if (intent === "cart") return respond(t("Open My Cart below to review your selected items.", "à¤…à¤ªà¤¨à¥‡ à¤šà¥à¤¨à¥‡ à¤¹à¥à¤ à¤¸à¤¾à¤®à¤¾à¤¨ à¤¦à¥‡à¤–à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤¨à¥€à¤šà¥‡ My Cart à¤–à¥‹à¤²à¥‡à¤‚à¥¤"));
+    if (intent === "track") return respond(t("Open Track Order below and enter your order details.", "à¤¨à¥€à¤šà¥‡ Track Order à¤–à¥‹à¤²à¥‡à¤‚ à¤”à¤° à¤…à¤ªà¤¨à¥‡ à¤‘à¤°à¥à¤¡à¤° à¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤­à¤°à¥‡à¤‚à¥¤"));
+    if (intent === "login" || intent === "dashboard") return respond(t("Use Account in the website menu to sign in and view your orders.", "à¤¸à¤¾à¤‡à¤¨ à¤‡à¤¨ à¤”à¤° à¤‘à¤°à¥à¤¡à¤° à¤¦à¥‡à¤–à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤µà¥‡à¤¬à¤¸à¤¾à¤‡à¤Ÿ à¤®à¥‡à¤¨à¥‚ à¤®à¥‡à¤‚ Account à¤–à¥‹à¤²à¥‡à¤‚à¥¤"));
+    if (intent === "help" || /(contact|phone|call|sales)/i.test(original)) return respond(t("Our support team can help at +91 9851295129, or open Help below.", "à¤¹à¤®à¤¾à¤°à¥€ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤Ÿà¥€à¤® +91 9851295129 à¤ªà¤° à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¹à¥ˆ, à¤¯à¤¾ à¤¨à¥€à¤šà¥‡ Help à¤–à¥‹à¤²à¥‡à¤‚à¥¤"));
+    if (/(return|refund|à¤µà¤¾à¤ªà¤¸à¥€)/i.test(original)) return respond(t("Returns follow the product and brand policy. Please contact support within 7 days for a damaged or incorrect order.", "à¤°à¤¿à¤Ÿà¤°à¥à¤¨ à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤”à¤° à¤¬à¥à¤°à¤¾à¤‚à¤¡ à¤¨à¥€à¤¤à¤¿ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤—à¤²à¤¤ à¤¯à¤¾ à¤•à¥à¤·à¤¤à¤¿à¤—à¥à¤°à¤¸à¥à¤¤ à¤‘à¤°à¥à¤¡à¤° à¤•à¥‡ à¤²à¤¿à¤ 7 à¤¦à¤¿à¤¨à¥‹à¤‚ à¤•à¥‡ à¤­à¥€à¤¤à¤° à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤Ÿà¥€à¤® à¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚à¥¤"));
+    if (/(deliver|shipping|delivery|à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€)/i.test(original)) return respond(t("Enter your pincode on a product page to see availability and the estimated delivery date.", "à¤‰à¤ªà¤²à¤¬à¥à¤§à¤¤à¤¾ à¤”à¤° à¤…à¤¨à¥à¤®à¤¾à¤¨à¤¿à¤¤ à¤¤à¤¾à¤°à¥€à¤– à¤¦à¥‡à¤–à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤ªà¥‡à¤œ à¤ªà¤° à¤…à¤ªà¤¨à¤¾ à¤ªà¤¿à¤¨à¤•à¥‹à¤¡ à¤¡à¤¾à¤²à¥‡à¤‚à¥¤"));
+    if (/(find a product|search a product|product à¤–à¥‹à¤œ)/i.test(original)) return respond(t("Tell me the product name you want to find.", "à¤œà¤¿à¤¸ à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤•à¥‹ à¤–à¥‹à¤œà¤¨à¤¾ à¤¹à¥ˆ à¤‰à¤¸à¤•à¤¾ à¤¨à¤¾à¤® à¤¬à¤¤à¤¾à¤‡à¤à¥¤"));
 
     respond(t(
-      "I can search products and help with categories, delivery, orders, returns, cart, or bulk quotations. What do you need?",
-      "मैं प्रोडक्ट खोजने और श्रेणी, डिलीवरी, ऑर्डर, रिटर्न, कार्ट या थोक कोटेशन में मदद कर सकती हूँ। आपको क्या चाहिए?"
+      "I can search products and help with categories, delivery, orders, returns, or your cart. What do you need?",
+      "à¤®à¥ˆà¤‚ à¤ªà¥à¤°à¥‹à¤¡à¤•à¥à¤Ÿ à¤–à¥‹à¤œà¤¨à¥‡ à¤”à¤° à¤¶à¥à¤°à¥‡à¤£à¥€, à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€, à¤‘à¤°à¥à¤¡à¤°, à¤°à¤¿à¤Ÿà¤°à¥à¤¨, à¤•à¤¾à¤°à¥à¤Ÿ à¤¯à¤¾ à¤¥à¥‹à¤• à¤•à¥‹à¤Ÿà¥‡à¤¶à¤¨ à¤®à¥‡à¤‚ à¤®à¤¦à¤¦ à¤•à¤° à¤¸à¤•à¤¤à¥€ à¤¹à¥‚à¤à¥¤ à¤†à¤ªà¤•à¥‹ à¤•à¥à¤¯à¤¾ à¤šà¤¾à¤¹à¤¿à¤?"
     ));
   }, [navigate, respond, searchProducts]);
 
   const startListening = useCallback(() => {
     if (!supported) {
       toast({
-        title: isHindi("") ? "समर्थित नहीं है" : "Not Supported",
-        description: isHindi("") ? "आपका ब्राउज़र वॉयस सर्च का समर्थन नहीं करता है।" : "Your browser does not support voice search.",
+        title: isHindi("") ? "à¤¸à¤®à¤°à¥à¤¥à¤¿à¤¤ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ" : "Not Supported",
+        description: isHindi("") ? "à¤†à¤ªà¤•à¤¾ à¤¬à¥à¤°à¤¾à¤‰à¤œà¤¼à¤° à¤µà¥‰à¤¯à¤¸ à¤¸à¤°à¥à¤š à¤•à¤¾ à¤¸à¤®à¤°à¥à¤¥à¤¨ à¤¨à¤¹à¥€à¤‚ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆà¥¤" : "Your browser does not support voice search.",
         variant: "destructive",
       });
       return;
@@ -371,16 +367,16 @@ export function VoiceAssistant() {
             <div className="hidden sm:block rounded-xl bg-white shadow-lg border border-black/5 px-3 py-2 text-[11px] leading-tight text-[#333333]">
               Hi! Need help?
               <br />
-              Chat with us 😊
+              Chat with us ðŸ˜Š
             </div>
             <button
               onClick={() => { setOpen(true); setMinimized(false); }}
-              aria-label="Open Prasadam Assistant"
+              aria-label="Open desivae Assistant"
               className="relative h-16 w-16 rounded-full shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
               style={{ backgroundColor: BRAND }}
             >
               <span className="h-11 w-11 rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/cdn/prasadam-logo-transparent.png" alt="Prasadam Assistant" className="h-8 w-8 object-contain" />
+                <img src="/cdn/desivae-logo-transparent.png" alt="desivae Assistant" className="h-8 w-8 object-contain" />
               </span>
               <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-white text-[10px] font-bold flex items-center justify-center shadow" style={{ color: BRAND }}>
                 1
@@ -402,10 +398,10 @@ export function VoiceAssistant() {
             <div className="flex items-center justify-between px-3 py-2.5" style={{ backgroundColor: BRAND }}>
               <div className="flex items-center gap-2">
                 <span className="h-8 w-8 rounded-full bg-white flex items-center justify-center overflow-hidden">
-                  <img src="/cdn/prasadam-logo-transparent.png" alt="" className="h-6 w-6 object-contain" />
+                  <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-6 w-6 object-contain" />
                 </span>
                 <div className="text-white">
-                  <p className="text-xs font-bold leading-tight">Prasadam Assistant</p>
+                  <p className="text-xs font-bold leading-tight">desivae Assistant</p>
                   <span className="flex items-center gap-1 text-[9px] text-white/80">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-400" /> Online
                   </span>
@@ -417,7 +413,7 @@ export function VoiceAssistant() {
             </div>
             <div className="p-3 space-y-3">
               <div className="flex items-start gap-2 rounded-lg bg-[#F7F7F7] p-2.5">
-                <img src="/cdn/prasadam-logo-transparent.png" alt="" className="h-4 w-4 object-contain mt-0.5" />
+                <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-4 w-4 object-contain mt-0.5" />
                 <p className="text-[11px] text-[#333333]">Hi! How can I help you today?</p>
               </div>
               <button
@@ -480,10 +476,10 @@ export function VoiceAssistant() {
             <div className="px-4 py-3 flex items-center justify-between" style={{ backgroundColor: BRAND }}>
               <div className="flex items-center gap-3">
                 <span className="h-10 w-10 rounded-full bg-white flex items-center justify-center overflow-hidden">
-                  <img src="/cdn/prasadam-logo-transparent.png" className="h-7 w-7 object-contain" alt="Prasadam Assistant" />
+                  <img src="/cdn/desivae-logo-transparent.png" className="h-7 w-7 object-contain" alt="desivae Assistant" />
                 </span>
                 <div className="text-white">
-                  <h3 className="font-bold text-sm leading-tight">Prasadam Assistant</h3>
+                  <h3 className="font-bold text-sm leading-tight">desivae Assistant</h3>
                   <div className="flex items-center gap-1.5 text-[10px] text-white/85">
                     <span className={cn("w-1.5 h-1.5 rounded-full", thinking || listening || isSpeaking ? "bg-amber-300 animate-pulse" : "bg-green-400")} />
                     {listening ? "Listening..." : thinking ? "Thinking..." : isSpeaking ? "Speaking..." : "Online"}
@@ -508,8 +504,8 @@ export function VoiceAssistant() {
               {messages.length === 0 ? (
                 <div className="space-y-5">
                   <div className="text-center space-y-2 pt-2">
-                    <img src="/cdn/prasadam-logo-transparent.png" alt="" className="h-12 w-12 object-contain mx-auto" />
-                    <h3 className="font-bold text-lg text-[#333333]">Welcome to Prasadam 👋</h3>
+                    <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-12 w-12 object-contain mx-auto" />
+                    <h3 className="font-bold text-lg text-[#333333]">Welcome to desivae ðŸ‘‹</h3>
                     <p className="text-[13px] text-[#333333]/70 leading-relaxed px-2">
                       Hi! I'm your shopping assistant. Ask me about products, orders, delivery, or anything else. I'm here to help!
                     </p>
@@ -556,7 +552,7 @@ export function VoiceAssistant() {
                     <div key={i} className={cn("flex gap-2", m.role === "user" ? "justify-end" : "items-start")}>
                       {m.role === "assistant" && (
                         <span className="h-7 w-7 rounded-full bg-[#F7F7F7] flex items-center justify-center flex-shrink-0 mt-1">
-                          <img src="/cdn/prasadam-logo-transparent.png" alt="" className="h-4 w-4 object-contain" />
+                          <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-4 w-4 object-contain" />
                         </span>
                       )}
                       <div className="max-w-[78%] space-y-2">
@@ -616,7 +612,7 @@ export function VoiceAssistant() {
                   {thinking && (
                     <div className="flex items-start gap-2">
                       <span className="h-7 w-7 rounded-full bg-[#F7F7F7] flex items-center justify-center flex-shrink-0">
-                        <img src="/cdn/prasadam-logo-transparent.png" alt="" className="h-4 w-4 object-contain" />
+                        <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-4 w-4 object-contain" />
                       </span>
                       <div className="bg-[#F7F7F7] px-3.5 py-3 rounded-2xl rounded-bl-md">
                         <div className="flex items-center gap-1">
@@ -672,7 +668,7 @@ export function VoiceAssistant() {
                   <Send className="h-4 w-4" />
                 </button>
               </form>
-              <p className="text-center text-[10px] text-[#333333]/50 mt-2">We're here 24/7 to help you! ❤️</p>
+              <p className="text-center text-[10px] text-[#333333]/50 mt-2">We're here 24/7 to help you! â¤ï¸</p>
             </div>
           </motion.div>
         )}

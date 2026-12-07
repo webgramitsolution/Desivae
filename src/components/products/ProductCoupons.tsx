@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { BadgePercent, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -19,6 +20,7 @@ interface ProductCouponsProps {
 
 // Dashed-border green coupon strip.
 export function ProductCoupons({ categoryId }: ProductCouponsProps) {
+  const formatPrice = usePrice();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const { toast } = useToast();
@@ -52,7 +54,7 @@ export function ProductCoupons({ categoryId }: ProductCouponsProps) {
           c.description ||
           (c.discount_type === "percentage"
             ? `Get flat ${c.discount_value}% Discount.`
-            : `Get flat ₹${c.discount_value} Discount.`);
+            : `Get flat ${formatPrice(Number(c.discount_value))} Discount.`);
         return (
           <div
             key={c.id}

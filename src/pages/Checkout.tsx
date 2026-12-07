@@ -1,5 +1,5 @@
-import { BulkOrderHero } from "@/components/rfq/BulkOrderHero";
 import { useState, useEffect, useRef } from "react";
+import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
@@ -19,46 +19,12 @@ import { SEOHead } from "@/components/SEOHead";
 import { CouponInput } from "@/components/checkout/CouponInput";
 import { AccountAddresses } from "@/components/dashboard/AccountSections";
 import { getSavedAddresses, type AccountAddress } from "@/lib/accountAddresses";
-import { RFQBenefits } from "@/components/rfq/RFQBenefits";
 import { OrderSuccessFlow, type OrderFlowStage } from "@/components/checkout/OrderSuccessFlow";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Database } from "@/integrations/supabase/types";
 
-declare global {
-  interface Window {
-    Razorpay?: any;
-  }
-}
-
-const RAZORPAY_SCRIPT_URL = "https://checkout.razorpay.com/v1/checkout.js";
-function loadRazorpayScript(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (typeof window === "undefined") return resolve(false);
-    if (window.Razorpay) return resolve(true);
-    const existing = document.querySelector(`script[src="${RAZORPAY_SCRIPT_URL}"]`);
-    if (existing) {
-      let done = false;
-      const finish = (ok: boolean) => { if (!done) { done = true; resolve(ok); } };
-      existing.addEventListener("load", () => finish(!!window.Razorpay));
-      existing.addEventListener("error", () => finish(false));
-      // Poll in case script already loaded before we attached listeners
-      let tries = 0;
-      const iv = setInterval(() => {
-        if (window.Razorpay) { clearInterval(iv); finish(true); }
-        else if (++tries > 40) { clearInterval(iv); finish(false); }
-      }, 100);
-      return;
-    }
-    const s = document.createElement("script");
-    s.src = RAZORPAY_SCRIPT_URL;
-    s.async = true;
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.body.appendChild(s);
-  });
-}
-
 export default function Checkout() {
+  const formatPrice = usePrice();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, profile, role } = useAuth();
@@ -71,7 +37,7 @@ export default function Checkout() {
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
-  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">("razorpay");
+  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("stripe");
   const [shippingConfig, setShippingConfig] = useState({
     enabled: true,
     freeThreshold: 500,
@@ -151,65 +117,18 @@ export default function Checkout() {
     setAppliedCoupon(coupon);
   };
 
-  const startRazorpayCheckout = async (order: any, formData: FormData) => {
-    const scriptOk = await loadRazorpayScript();
-    if (!scriptOk || !window.Razorpay) {
-      throw new Error("Failed to load payment gateway. Please check your connection.");
-    }
-
-    const { data: rzp, error: rzpErr } = await supabase.functions.invoke("create-razorpay-order", {
-      body: { order_id: order.id },
+  const startStripeCheckout = async (order: any) => {
+    const { data, error } = await supabase.functions.invoke("create-stripe-checkout", {
+      body: {
+        order_id: order.id,
+        success_url: `${window.location.origin}/checkout?payment=success&order=${encodeURIComponent(order.order_number)}`,
+        cancel_url: `${window.location.origin}/checkout?payment=cancelled`,
+      },
     });
-    if (rzpErr || !rzp?.success) {
-      throw new Error(rzp?.error || rzpErr?.message || "Failed to initialize payment");
+    if (error || !data?.url) {
+      throw new Error(data?.error || error?.message || "Failed to initialize Stripe checkout");
     }
-
-    return new Promise<void>((resolve, reject) => {
-      const rz = new window.Razorpay({
-        key: rzp.key_id,
-        amount: rzp.amount,
-        currency: rzp.currency,
-        order_id: rzp.razorpay_order_id,
-        name: "Prasadam",
-        description: `Order ${rzp.order_number}`,
-        prefill: {
-          name: (formData.get("fullName") as string) || profile?.full_name || "",
-          email: user?.email || "",
-          contact: (formData.get("phone") as string) || profile?.phone || "",
-        },
-        theme: { color: `hsl(${getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()})` },
-        modal: {
-          ondismiss: () => reject(new Error("Payment cancelled")),
-        },
-        handler: async (response: any) => {
-          try {
-            const { data: verify, error: verifyErr } = await supabase.functions.invoke("verify-razorpay-payment", {
-              body: {
-                order_id: order.id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              },
-            });
-            if (verifyErr || !verify?.success) {
-              return reject(new Error(verify?.error || "Payment verification failed"));
-            }
-            if (!verify.confirmed) {
-              toast({ title: "Payment confirmation pending", description: "Your order is saved. Confirmation will appear in My Orders after Razorpay confirms payment." });
-              navigate("/dashboard?tab=orders");
-              return reject(new Error("Payment confirmation pending. Please check My Orders."));
-            }
-            resolve();
-          } catch (err) {
-            reject(err);
-          }
-        },
-      });
-      rz.on("payment.failed", (resp: any) => {
-        reject(new Error(resp?.error?.description || "Payment failed"));
-      });
-      rz.open();
-    });
+    window.location.assign(data.url);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -331,9 +250,9 @@ export default function Checkout() {
 
       const order = orderResult.order;
 
-      if (paymentMethod === "razorpay") {
+      if (paymentMethod === "stripe") {
         try {
-          await startRazorpayCheckout(order, formData);
+          await startStripeCheckout(order);
         } catch (payErr) {
           const msg = payErr instanceof Error ? payErr.message : "Payment failed";
           toast({ title: "Payment not completed", description: msg, variant: "destructive" });
@@ -355,7 +274,7 @@ export default function Checkout() {
       await clearCart();
       
       toast({
-        title: paymentMethod === "razorpay" ? "Payment Successful!" : "Order Placed!",
+        title: paymentMethod === "stripe" ? "Redirecting to payment..." : "Order Placed!",
         description: `Your order ${order.order_number} has been placed successfully.`,
       });
     } catch (error) {
@@ -377,14 +296,12 @@ export default function Checkout() {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="pb-20">
-          <BulkOrderHero variant="checkout" />
           <div className="container mx-auto px-4 pt-4 text-center">
             <h1 className="text-2xl font-bold mb-4">Please Login</h1>
             <p className="text-muted-foreground mb-6">You need to be logged in to checkout.</p>
             <Button onClick={() => navigate("/login")}>Login</Button>
           </div>
         </main>
-        <RFQBenefits />
         <Footer />
       </div>
     );
@@ -398,13 +315,12 @@ export default function Checkout() {
           orderNumber={orderNumber}
           total={placedTotal}
           onStageChange={setFlowStage}
-          onViewOrder={() => navigate(`/track-order/${encodeURIComponent(orderNumber)}`)}
+          onViewOrder={() => navigate("/dashboard?tab=orders")}
           onContinue={() => navigate("/products")}
           onClose={() => setFlowStage("idle")}
         />
         <Header />
         <main className="pb-20">
-          <BulkOrderHero variant="checkout" />
           <div className="container mx-auto px-4 pt-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -427,14 +343,13 @@ export default function Checkout() {
                 <Button onClick={() => navigate("/products")} variant="outline">
                   Continue Shopping
                 </Button>
-                <Button onClick={() => navigate(`/track-order/${encodeURIComponent(orderNumber)}`)} className="bg-gradient-accent">
-                  Track Order
+                <Button onClick={() => navigate("/dashboard?tab=orders")} className="bg-gradient-accent">
+                  View Order
                 </Button>
               </div>
             </motion.div>
           </div>
         </main>
-        <RFQBenefits />
         <Footer />
       </div>
     );
@@ -445,14 +360,12 @@ export default function Checkout() {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="pb-20">
-          <BulkOrderHero variant="checkout" />
           <div className="container mx-auto px-4 pt-4 text-center">
             <h1 className="text-2xl font-bold mb-4">Your Cart is Empty</h1>
             <p className="text-muted-foreground mb-6">Add some products to checkout.</p>
             <Button onClick={() => navigate("/products")}>Browse Products</Button>
           </div>
         </main>
-        <RFQBenefits />
         <Footer />
       </div>
     );
@@ -469,7 +382,7 @@ export default function Checkout() {
         onContinue={() => {}}
         onClose={() => {}}
       />
-      <SEOHead title="Checkout" description="Complete your order on Prasadam. Secure checkout with multiple payment options." noIndex />
+      <SEOHead title="Checkout" description="Complete your order on desivae. Secure checkout with multiple payment options." noIndex />
       <Header />
       
       <main className="bg-[#fcf7f0] pb-16">
@@ -695,13 +608,13 @@ export default function Checkout() {
                       <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                         {item.product?.images?.[0] && <img src={item.product.images[0]} alt="" className="h-14 w-14 rounded-md object-cover" loading="lazy" />}
                         <div className="min-w-0 flex-1"><Link className="line-clamp-2 text-sm font-semibold hover:underline" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
-                          <span className="text-sm text-muted-foreground">₹{getItemPrice(item).toLocaleString("en-IN")} each</span></div>
+                          <span className="text-sm text-muted-foreground">{formatPrice(getItemPrice(item))} each</span></div>
                         <div className="flex items-center rounded-md border">
                           <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Decrease quantity" disabled={updatingCart || isSubmitting || item.quantity <= Math.max(1, getItemMoq(item))} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity - 1))}><Minus size={15} /></Button>
                           <span className="px-1 text-sm tabular-nums">{item.quantity}</span>
                           <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Increase quantity" disabled={updatingCart || isSubmitting} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity + 1))}><Plus size={15} /></Button>
                         </div>
-                        <span className="text-sm font-semibold">₹{(getItemPrice(item) * item.quantity).toLocaleString("en-IN")}</span>
+                        <span className="text-sm font-semibold">{formatPrice((getItemPrice(item) * item.quantity))}</span>
                         <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label={`Remove ${item.product?.name || "item"}`} disabled={updatingCart || isSubmitting} onClick={() => changeCart(() => removeFromCart(item.id))}><X size={16} /></Button>
                       </div>
                     ))}
@@ -722,7 +635,7 @@ export default function Checkout() {
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Subtotal ({items.length} {items.length === 1 ? "item" : "items"})</span>
-                        <span>₹{subtotal.toLocaleString("en-IN")}</span>
+                        <span>{formatPrice(subtotal)}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">
@@ -733,11 +646,11 @@ export default function Checkout() {
                             return "";
                           })()}
                         </span>
-                        <span>₹{tax.toLocaleString("en-IN")}</span>
+                        <span>{formatPrice(tax)}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Delivery Charges</span>
-                        <span>{shipping === 0 ? "Free" : `₹${shipping.toLocaleString("en-IN")}`}</span>
+                        <span>{shipping === 0 ? "Free" : `${formatPrice(shipping)}`}</span>
                       </div>
                       {couponDiscount > 0 && (
                         <div className="flex justify-between text-sm text-success">
@@ -749,7 +662,7 @@ export default function Checkout() {
                               </span>
                             )}
                           </span>
-                          <span>-₹{couponDiscount.toLocaleString("en-IN")}</span>
+                          <span>-{formatPrice(couponDiscount)}</span>
                         </div>
                       )}
                       <div className="flex justify-between text-lg font-bold pt-2 border-t">
@@ -757,15 +670,18 @@ export default function Checkout() {
                         <div className="text-right">
                           {couponDiscount > 0 && (
                             <div className="text-xs font-normal text-muted-foreground line-through">
-                              ₹{(total + couponDiscount).toLocaleString("en-IN")}
+                              {formatPrice((total + couponDiscount))}
                             </div>
                           )}
-                          <span className="text-accent">₹{total.toLocaleString("en-IN")}</span>
+                          <span className="text-accent">{formatPrice(total)}</span>
                         </div>
                       </div>
+                      <p className="text-[11px] text-muted-foreground text-right">
+                        Charged in Indian Rupees: ₹{total.toLocaleString("en-IN")}
+                      </p>
                       {couponDiscount > 0 && (
                         <p className="text-[11px] text-success text-right font-medium">
-                          🎉 You saved ₹{couponDiscount.toLocaleString("en-IN")} on this order
+                          🎉 You saved {formatPrice(couponDiscount)} on this order
                         </p>
                       )}
                     </div>
@@ -780,9 +696,9 @@ export default function Checkout() {
                         <button
                           type="button"
                           role="radio"
-                          aria-checked={paymentMethod === "razorpay"}
-                          onClick={() => setPaymentMethod("razorpay")}
-                          className={cn("hkcp-card hkcp-online", paymentMethod === "razorpay" && "is-checked")}
+                          aria-checked={paymentMethod === "stripe"}
+                          onClick={() => setPaymentMethod("stripe")}
+                          className={cn("hkcp-card hkcp-online", paymentMethod === "stripe" && "is-checked")}
                         >
                           <span className="hkcp-radio" aria-hidden="true" />
                           <span className="hkcp-head">
@@ -790,17 +706,11 @@ export default function Checkout() {
                               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" fill="#2a7de1"/><path d="M3 9.5h18" stroke="#fff" strokeWidth="1.6"/><rect x="14" y="12" width="5" height="3.5" rx="1.2" fill="#fff"/></svg>
                             </span>
                             <span className="hkcp-titlewrap">
-                              <span className="hkcp-title">Pay Online</span>
+                              <span className="hkcp-title">Pay with Stripe</span>
                               <span className="hkcp-sub">UPI, Cards &amp; NetBanking</span>
                             </span>
                             <span className="hkcp-powered">
-                              <span>Powered by</span>
-                              <img
-                                src="https://ik.imagekit.io/Prasadam/razor%20pay%20icon/Razorpay_logo.svg"
-                                alt="Razorpay"
-                                className="hkcp-rzp-logo"
-                                loading="lazy"
-                              />
+                              <span>Powered by Stripe</span>
                             </span>
                           </span>
                           <span className="hkcp-body">
@@ -819,7 +729,7 @@ export default function Checkout() {
                             </span>
                             <span className="hkcp-trust">
                               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="#1f9d55"/><path d="m8.5 12 2.4 2.4L15.8 9.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                              <span><b>100% Secure Payment</b><small>Your payments are safe with Razorpay</small></span>
+                              <span><b>100% Secure Payment</b><small>Payments are processed securely by Stripe</small></span>
                             </span>
                           </span>
                         </button>
@@ -858,10 +768,10 @@ export default function Checkout() {
                       {isSubmitting && <Loader2 className="h-4 w-4 animate-spin flex-shrink-0" />}
                       <span className="text-sm sm:text-base whitespace-nowrap">
                         {isSubmitting
-                          ? paymentMethod === "razorpay"
+                          ? paymentMethod === "stripe"
                             ? "PROCESSING PAYMENT..."
                             : "PLACING ORDER..."
-                          : paymentMethod === "razorpay"
+                          : paymentMethod === "stripe"
                             ? `PAY ₹${total.toLocaleString("en-IN")}`
                             : "PLACE ORDER"}
                       </span>
@@ -878,8 +788,8 @@ export default function Checkout() {
                     </p>
 
                     <img
-                      src="https://ik.imagekit.io/Prasadam/Status-scaled.jpg?updatedAt=1787405014112"
-                      alt="Prasadam divine offerings"
+                      src="https://ik.imagekit.io/desivae/Status-scaled.jpg?updatedAt=1787405014112"
+                      alt="desivae divine offerings"
                       loading="lazy"
                       decoding="async"
                       className="mt-4 w-full rounded-md object-cover"
@@ -892,7 +802,6 @@ export default function Checkout() {
         </div>
       </main>
 
-      <RFQBenefits />
       <Footer />
     </div>
   );

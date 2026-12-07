@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -37,13 +37,13 @@ export default function Blog() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Blog — Prasadam Home & Pooja Samagri Tips"
-        description="Guides, tips and stories from Prasadam on temple prasad, mithai & sweets and everyday pooja samagri offerings for Indian homes and businesses."
+        title="Blog â€” desivae Home & Pooja Samagri Tips"
+        description="Guides, tips and stories from desivae on temple prasad, mithai & sweets and everyday pooja samagri offerings for Indian homes and businesses."
       />
       <Header />
       <main className="container mx-auto px-3 sm:px-4 py-8">
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">Blog</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Tips, guides and stories from the Prasadam team.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Tips, guides and stories from the desivae team.</p>
 
         {loading ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -67,7 +67,7 @@ export default function Blog() {
                 <div className="p-4">
                   <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
                     {new Date(post.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                    {post.author ? ` · ${post.author}` : ""}
+                    {post.author ? ` Â· ${post.author}` : ""}
                   </p>
                   <h2 className="mt-1 text-base font-semibold text-foreground line-clamp-2">{post.title}</h2>
                   {post.excerpt && <p className="mt-1.5 text-sm text-muted-foreground line-clamp-3">{post.excerpt}</p>}

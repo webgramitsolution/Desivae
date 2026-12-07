@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export default function Login() {
   const { signIn, user, isAdmin: authIsAdmin, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
 
-  // If a session is already active, don't get stuck on /login — send them on.
+  // If a session is already active, don't get stuck on /login â€” send them on.
   // (Fixes cases where /login appears blank because the user is already signed
   // in, e.g. after the OAuth consent redirect roundtrip.)
   useEffect(() => {
@@ -108,7 +108,7 @@ export default function Login() {
           .auth-grid-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
       `}} />
-      <SEOHead title="Sign In" description="Sign in to your Prasadam account to track orders, manage bulk quote requests, and check out faster with saved addresses." />
+      <SEOHead title="Sign In" description="Sign in to your desivae account to track orders and check out faster with saved addresses." />
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -142,8 +142,8 @@ export default function Login() {
             </Button>
             {/* Promo image is rendered once by AuthShell on mobile; show it here only on desktop. */}
             <img
-              src="https://ik.imagekit.io/Prasadam/Status-scaled.jpg?updatedAt=1787405014112"
-              alt="Prasadam divine offerings"
+              src="https://ik.imagekit.io/desivae/Status-scaled.jpg?updatedAt=1787405014112"
+              alt="desivae divine offerings"
               loading="lazy"
               decoding="async"
               className="hidden md:block mt-6 w-full max-w-sm rounded-xl object-cover"

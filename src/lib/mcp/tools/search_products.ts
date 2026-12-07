@@ -1,12 +1,12 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+﻿import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser, withAudit } from "../helpers";
 
 export default defineTool({
   name: "search_products",
-  title: "Search Prasadam products",
+  title: "Search desivae products",
   description:
-    "Search the Prasadam catalog by keyword and/or category. Returns product name, slug, short description, price, MOQ, and stock.",
+    "Search the desivae catalog by keyword and/or category. Returns product name, slug, short description, price, MOQ, and stock.",
   inputSchema: {
     query: z.string().trim().optional().describe("Free-text search across name and description."),
     category_slug: z.string().trim().optional().describe("Filter by category slug (optional)."),

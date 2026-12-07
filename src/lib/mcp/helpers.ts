@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+﻿import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ToolContext } from "@lovable.dev/mcp-js";
 import { recordMcpCall } from "./audit";
 import { checkRateLimit } from "./rateLimit";
@@ -35,12 +35,12 @@ export function withAudit<Args, Result>(
       let retryHint = "Please retry shortly.";
       if (/per minute/i.test(reason)) retryHint = "Try again in about 60 seconds.";
       else if (/per hour/i.test(reason)) retryHint = "Try again in about an hour.";
-      else if (/24 hours|per day/i.test(reason)) retryHint = "Your daily quota resets in 24 hours — try again tomorrow.";
+      else if (/24 hours|per day/i.test(reason)) retryHint = "Your daily quota resets in 24 hours â€” try again tomorrow.";
 
       const friendly =
-        `⏳ ${reason}\n\n${retryHint}\n\n` +
-        `This limit protects Prasadam from runaway agent retries. ` +
-        `If you need higher limits, contact the Prasadam team.`;
+        `â³ ${reason}\n\n${retryHint}\n\n` +
+        `This limit protects desivae from runaway agent retries. ` +
+        `If you need higher limits, contact the desivae team.`;
 
       recordMcpCall({
         toolName,

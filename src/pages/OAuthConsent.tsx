@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Loader2, ShieldCheck, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,17 +83,17 @@ export default function OAuthConsent() {
         ) : !details ? (
           <div className="text-center space-y-3 py-8">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-accent" />
-            <p className="text-sm text-muted-foreground">Loading authorization request…</p>
+            <p className="text-sm text-muted-foreground">Loading authorization requestâ€¦</p>
           </div>
         ) : (
           <>
             <div className="text-center mb-6">
               <ShieldCheck className="mx-auto h-10 w-10 text-accent mb-2" />
               <h1 className="text-2xl font-semibold text-foreground">
-                Connect {details.client?.name ?? "an app"} to Prasadam
+                Connect {details.client?.name ?? "an app"} to desivae
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                This lets {details.client?.name ?? "the app"} access Prasadam as you — browse products
+                This lets {details.client?.name ?? "the app"} access desivae as you â€” browse products
                 and read your own orders, quotes, and profile. It cannot see anyone else's data.
               </p>
             </div>

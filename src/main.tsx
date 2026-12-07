@@ -1,4 +1,4 @@
-import { createRoot } from "react-dom/client";
+﻿import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import "./index.css";
@@ -21,7 +21,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     window.houskaseDeferredInstallPrompt = event as BeforeInstallPromptEvent;
-    window.dispatchEvent(new Event("prasadam-beforeinstallprompt"));
+    window.dispatchEvent(new Event("desivae-beforeinstallprompt"));
   });
 
   window.addEventListener(

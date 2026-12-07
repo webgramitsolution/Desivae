@@ -1,4 +1,4 @@
-import { Toaster } from "@/components/ui/toaster";
+﻿import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -21,12 +21,11 @@ import Index from "./pages/Index";
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const Products = lazy(() => import("./pages/Products"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const RFQ = lazy(() => import("./pages/RFQ"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const Chat = lazy(() => import("./pages/Chat"));
 const Help = lazy(() => import("./pages/Help"));
-const CourierTracking = lazy(() => import("./pages/CourierTracking"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PageContent = lazy(() => import("./pages/PageContent"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -54,7 +53,6 @@ const AdminUsers = lazy(() => import("./pages/admin/Users"));
 const AdminUserCreate = lazy(() => import("./pages/admin/UserCreate"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
 const AdminOrders = lazy(() => import("./pages/admin/Orders"));
-const AdminRFQ = lazy(() => import("./pages/admin/RFQ"));
 const AdminCategories = lazy(() => import("./pages/admin/Categories"));
 const AdminBrands = lazy(() => import("./pages/admin/Brands"));
 const AdminChat = lazy(() => import("./pages/admin/Chat"));
@@ -69,7 +67,6 @@ const AdminPromoBanners = lazy(() => import("./pages/admin/PromoBanners"));
 const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
 const AdminPincodes = lazy(() => import("./pages/admin/Pincodes"));
 
-const AdminReels = lazy(() => import("./pages/admin/Reels"));
 const AdminRoles = lazy(() => import("./pages/admin/Roles"));
 const AdminDiagnostics = lazy(() => import("./pages/admin/Diagnostics"));
 const AdminContactInquiries = lazy(() => import("./pages/admin/ContactInquiries"));
@@ -78,11 +75,9 @@ const AdminEkartSettings = lazy(() => import("./pages/admin/EkartSettings"));
 const AdminBlog = lazy(() => import("./pages/admin/Blog"));
 const AdminFamilyTestimonials = lazy(() => import("./pages/admin/FamilyTestimonials"));
 const AdminWebhookLogs = lazy(() => import("./pages/admin/WebhookLogs"));
-const AdminOtpLogs = lazy(() => import("./pages/admin/OtpLogs"));
 const AdminSecurityLogs = lazy(() => import("./pages/admin/SecurityLogs"));
 const InvoicePreview = lazy(() => import("./pages/dev/InvoicePreview"));
 const AdminSecurityDiagnostics = lazy(() => import("./pages/admin/SecurityDiagnostics"));
-const AdminSmsLogs = lazy(() => import("./pages/admin/SmsLogs"));
 const AdminEmailSettings = lazy(() => import("./pages/admin/EmailSettings"));
 const AdminHomeMerchandising = lazy(() => import("./pages/admin/HomeMerchandising"));
 
@@ -90,7 +85,7 @@ const AdminHomeMerchandising = lazy(() => import("./pages/admin/HomeMerchandisin
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 min — reduces repeated network calls (site_settings, categories, etc.)
+      staleTime: 5 * 60 * 1000, // 5 min â€” reduces repeated network calls (site_settings, categories, etc.)
       gcTime: 30 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
@@ -125,11 +120,10 @@ const App = () => (
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/product/:id" element={<ProductDetail />} />
-              <Route path="/rfq" element={<RFQ />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/chat" element={<Chat />} />
-              <Route path="/courier-tracking" element={<CourierTracking />} />
               <Route path="/help" element={<Help />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/onboarding" element={<Onboarding />} />
@@ -142,12 +136,10 @@ const App = () => (
               <Route path="/guides/bamboo-vs-cotton-towels" element={<BambooVsCottonGuide />} />
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/connect" element={<Connect />} />
-              <Route path="/track-order" element={<CourierTracking />} />
-              <Route path="/track-order/:orderNumber" element={<CourierTracking />} />
-              <Route path="/privacy-policy" element={<PageContent pageKey="privacy_policy" title="Privacy Policy" description="How Prasadam collects, uses, stores, and protects your personal data — including cookies, order history, and marketing preferences." />} />
-              <Route path="/terms-of-service" element={<PageContent pageKey="terms_of_service" title="Terms of Service" description="The terms governing your use of Prasadam — accounts, orders, payments, cancellations, and acceptable use of the marketplace." />} />
-              <Route path="/payment-terms" element={<PageContent pageKey="payment_terms" title="Payment Terms" description="Accepted payment methods, invoicing rules, taxes, and refund timing for retail and wholesale orders on Prasadam." />} />
-              <Route path="/shipping-delivery" element={<PageContent pageKey="shipping_delivery" title="Shipping & Delivery" description="Shipping timelines, courier partners, delivery charges, and how Prasadam handles delayed or damaged shipments across India." />} />
+              <Route path="/privacy-policy" element={<PageContent pageKey="privacy_policy" title="Privacy Policy" description="How desivae collects, uses, stores, and protects your personal data â€” including cookies, order history, and marketing preferences." />} />
+              <Route path="/terms-of-service" element={<PageContent pageKey="terms_of_service" title="Terms of Service" description="The terms governing your use of desivae â€” accounts, orders, payments, cancellations, and acceptable use of the marketplace." />} />
+              <Route path="/payment-terms" element={<PageContent pageKey="payment_terms" title="Payment Terms" description="Accepted payment methods, invoicing rules, taxes, and refund timing for retail and wholesale orders on desivae." />} />
+              <Route path="/shipping-delivery" element={<PageContent pageKey="shipping_delivery" title="Shipping & Delivery" description="Shipping timelines, courier partners, delivery charges, and how desivae handles delayed or damaged shipments across India." />} />
               <Route path="/shipping-policy" element={<Navigate to="/shipping-delivery" replace />} />
               <Route path="/return-policy" element={<Navigate to="/payment-terms" replace />} />
 
@@ -160,7 +152,6 @@ const App = () => (
                 <Route path="users/new" element={<AdminUserCreate />} />
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="orders" element={<AdminOrders />} />
-                <Route path="rfq" element={<AdminRFQ />} />
                 <Route path="categories" element={<AdminCategories />} />
                 <Route path="brands" element={<AdminBrands />} />
                 <Route path="hero-slides" element={<AdminHeroSlides />} />
@@ -175,7 +166,6 @@ const App = () => (
                 <Route path="reviews" element={<AdminReviews />} />
                 <Route path="custom-tabs" element={<AdminCustomTabs />} />
                 
-                <Route path="reels" element={<AdminReels />} />
                 <Route path="roles" element={<AdminRoles />} />
                 <Route path="diagnostics" element={<AdminDiagnostics />} />
                 <Route path="security-diagnostics" element={<AdminSecurityDiagnostics />} />
@@ -185,9 +175,7 @@ const App = () => (
                 <Route path="blog" element={<AdminBlog />} />
                 <Route path="family-testimonials" element={<AdminFamilyTestimonials />} />
                 <Route path="webhook-logs" element={<AdminWebhookLogs />} />
-                 <Route path="otp-logs" element={<AdminOtpLogs />} />
                  <Route path="security-logs" element={<AdminSecurityLogs />} />
-                 <Route path="sms-logs" element={<AdminSmsLogs />} />
                  <Route path="email-settings" element={<AdminEmailSettings />} />
                  <Route path="dev/invoice-preview" element={<InvoicePreview />} />
                  <Route path="dev/email-preview-internal" element={<EmailPreview />} />

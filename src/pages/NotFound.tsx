@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+﻿import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { SEOHead } from "@/components/SEOHead";
 
@@ -12,8 +12,8 @@ const NotFound = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted">
       <SEOHead
-        title="404 — Page Not Found"
-        description="The Prasadam page you're looking for doesn't exist or has moved. Return home or browse our product catalogue."
+        title="404 â€” Page Not Found"
+        description="The desivae page you're looking for doesn't exist or has moved. Return home or browse our product catalogue."
         canonical={`https://houskase.com${location.pathname}`}
         noIndex
       />
