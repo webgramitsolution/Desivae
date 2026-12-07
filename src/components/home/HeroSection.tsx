@@ -157,7 +157,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
             </Link>
             <Link
               to="/products?category=spirituality"
-              className="relative min-h-[240px] overflow-hidden rounded-2xl bg-[#f8cfd5]"
+              className="relative hidden min-h-[240px] overflow-hidden rounded-2xl bg-[#f8cfd5] lg:block"
             >
               <img src={promoOffice} alt="" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute left-5 top-5 z-10">
@@ -225,7 +225,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
         <SmartLink
           to={promoBanners[0].link || "/products"}
           ariaLabel={promoBanners[0].title}
-          className="relative block min-h-[200px] overflow-hidden rounded-2xl bg-muted"
+          className="relative hidden min-h-[200px] overflow-hidden rounded-2xl bg-muted lg:block"
         >
           <SignedImage
             src={promoBanners[0].image_url}

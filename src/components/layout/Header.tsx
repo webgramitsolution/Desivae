@@ -278,13 +278,13 @@ export function Header() {
         <InstantSearch placeholder="Search for product, brand & more" />
       </div>
 
-      {/* Bottom Header - category bar (all screens; scrolls sideways on phones) */}
-      <div className="border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)]">
+      {/* Bottom Header - category bar (phones: categories only, scrolls sideways) */}
+      <div className={cn("border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)]", categories.length === 0 && "hidden md:block")}>
         <div className="container mx-auto px-2 md:px-4">
           <nav className="flex h-10 items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12 md:justify-center">
             <Link
               to="/products"
-              className="flex items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap hover:text-[#5a4fcf]"
+              className="hidden items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap hover:text-[#5a4fcf] md:flex"
             >
               <Menu className="h-4 w-4" />
               All Categories
@@ -354,10 +354,10 @@ function CountrySelect() {
       <DropdownMenuTrigger asChild>
         <button
           aria-label={`Shopping in ${current.name}. Change country`}
-          className="group flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-semibold text-foreground transition-colors hover:bg-white/60"
+          className="group flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1 text-sm font-semibold text-foreground transition-colors hover:bg-white/60 sm:gap-1.5 sm:px-1.5"
         >
           <CountryFlag code={country} />
-          {current.short} {current.symbol}
+          <span>{current.short}<span className="hidden sm:inline">&nbsp;{current.symbol}</span></span>
           <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
         </button>
       </DropdownMenuTrigger>
