@@ -5,21 +5,10 @@ import {
   HelpCircle
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useMenuCategories } from "@/hooks/useMenuCategories";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const FOOTER_LOGO_URL = "/cdn/desivae-logo-transparent.png";
-
-const categoryLinks = [
-  { label: "Food and Snacks", href: "/products?category=food-and-snacks" },
-  { label: "Clothing", href: "/products?category=clothing" },
-  { label: "Skincare and Beauty", href: "/products?category=skincare-and-beauty" },
-  { label: "Shop by Brands", href: "/products?category=shop-by-brands" },
-  { label: "Home Decor and Kitchen", href: "/products?category=home-decor-and-kitchen" },
-  { label: "Spirituality", href: "/products?category=spirituality" },
-  { label: "Footwear", href: "/products?category=footwear" },
-  { label: "Bridal Wear", href: "/products?category=bridal-wear" },
-  { label: "Wellness", href: "/products?category=wellness" },
-];
 
 const policyLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
@@ -52,6 +41,8 @@ interface StoreInfo {
 }
 
 export function Footer() {
+  // Same categories as the header menu (Admin → Categories)
+  const categoryLinks = useMenuCategories().map((cat) => ({ label: cat.name, href: `/products?category=${cat.slug}` }));
   const [store, setStore] = useState<StoreInfo>({
     storeName: "", storeEmail: "", storePhone: "", logoUrl: "",
   });

@@ -15,6 +15,7 @@ import { CartSheet } from "@/components/cart/CartSheet";
 import { Badge } from "@/components/ui/badge";
 import { InstantSearch } from "@/components/search/InstantSearch";
 import { supabase } from "@/integrations/supabase/client";
+import { useMenuCategories } from "@/hooks/useMenuCategories";
 const mobileMenuBanner = { url: "https://ik.imagekit.io/desivae/Banner/ChatGPT%20Image%20Aug%2021,%202026,%2012_41_03%20AM.png?updatedAt=1787331579833", asset_id: "v3" };
 const DEFAULT_LOGO_URL = "/cdn/desivae-logo-transparent.png";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
@@ -32,83 +33,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-interface Category {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface BottomMenuItem {
-  type: "page" | "category";
-  id: string;
-  enabled: boolean;
-}
-
-const MAIN_CATEGORIES: Category[] = [
-  { id: "food-snacks", name: "Food and Snacks", slug: "food-and-snacks" },
-  { id: "clothing", name: "Clothing", slug: "clothing" },
-  { id: "beauty", name: "Skincare and Beauty", slug: "skincare-and-beauty" },
-  { id: "brands", name: "Shop by Brands", slug: "shop-by-brands" },
-  { id: "home-kitchen", name: "Home Decor and Kitchen", slug: "home-decor-and-kitchen" },
-  { id: "spirituality", name: "Spirituality", slug: "spirituality" },
-  { id: "footwear", name: "Footwear", slug: "footwear" },
-  { id: "bridal", name: "Bridal Wear", slug: "bridal-wear" },
-  { id: "wellness", name: "Wellness", slug: "wellness" },
-];
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const categories = useMenuCategories();
   const [logoUrl, setLogoUrl] = useState("");
   const currentPath = useLocation().pathname;
   const navigate = useNavigate();
   const { user, profile, role, signOut, isLoading } = useAuth();
   
 
-  // Fetch categories + logo with retry
+  // Store logo (categories come from useMenuCategories, shared with the footer)
   useEffect(() => {
     let isMounted = true;
-    const fetchData = async () => {
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          const [catRes, logoRes, bottomMenuRes] = await Promise.all([
-            supabase.from("categories").select("id, name, slug").eq("is_active", true).is("parent_id", null).order("sort_order").order("created_at"),
-            supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
-            supabase.from("site_settings").select("value").eq("key", "bottom_menu").maybeSingle(),
-          ]);
-
-          if (!isMounted) return;
-
-          const allParentCategories = catRes.data?.length ? catRes.data : MAIN_CATEGORIES;
-          const bottomMenuItems = (bottomMenuRes.data?.value as { items?: BottomMenuItem[] } | null)?.items;
-
-          if (Array.isArray(bottomMenuItems)) {
-            const selectedCategoryIds = bottomMenuItems
-              .filter((item) => item.enabled && item.type === "category" && item.id.startsWith("cat-"))
-              .map((item) => item.id.replace("cat-", ""));
-
-            const selectedCategories = selectedCategoryIds
-              .map((catId) => allParentCategories.find((cat) => cat.id === catId))
-              .filter((cat): cat is Category => Boolean(cat));
-
-            setCategories(selectedCategories.length > 0 ? selectedCategories : allParentCategories);
-          } else {
-            setCategories(allParentCategories);
-          }
-
-          if (logoRes.data?.value) {
-            const v = logoRes.data.value as any;
-            if (v.logoUrl) setLogoUrl(v.logoUrl);
-          }
-
-          if (!catRes.error && !logoRes.error && !bottomMenuRes.error) break;
-          if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 500));
-        } catch (err) {
-          console.error("Header fetch failed:", err);
-          if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 500));
-        }
-      }
-    };
-    fetchData();
+    supabase.from("site_settings").select("value").eq("key", "store").maybeSingle().then(({ data }) => {
+      const v = data?.value as { logoUrl?: string } | null;
+      if (isMounted && v?.logoUrl) setLogoUrl(v.logoUrl);
+    });
     return () => {
       isMounted = false;
     };
@@ -338,10 +278,10 @@ export function Header() {
         <InstantSearch placeholder="Search for product, brand & more" />
       </div>
 
-      {/* Bottom Header - category bar (Desktop/Tablet only) */}
-      <div className="hidden md:block border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)]">
-        <div className="container mx-auto px-4">
-          <nav className="flex h-12 items-center justify-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Bottom Header - category bar (all screens; scrolls sideways on phones) */}
+      <div className="border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)]">
+        <div className="container mx-auto px-2 md:px-4">
+          <nav className="flex h-10 items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12 md:justify-center">
             <Link
               to="/products"
               className="flex items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap hover:text-[#5a4fcf]"
