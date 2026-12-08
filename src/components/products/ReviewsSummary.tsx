@@ -1,78 +1,45 @@
 import { useState, useEffect } from "react";
-import { Star, StarHalf } from "lucide-react";
+import { Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
 
-interface ReviewsSummaryProps {
-  productId: string;
-  variant?: "default" | "compact";
-}
-
-export function ReviewsSummary({ productId, variant = "default" }: ReviewsSummaryProps) {
+export function ReviewsSummary({ productId }: { productId: string }) {
   const [avg, setAvg] = useState(0);
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data } = await supabase.rpc("get_product_review_stats", { _product_id: productId });
+    supabase.rpc("get_product_review_stats", { _product_id: productId }).then(({ data }) => {
       const row: any = Array.isArray(data) ? data[0] : data;
-      if (row && Number(row.review_count) > 0) {
-        setAvg(Math.round(Number(row.avg_rating) * 10) / 10);
-        setCount(Number(row.review_count));
-      } else {
-        setCount(0);
-        setAvg(0);
-      }
-    };
-    fetch();
+      const n = Number(row?.review_count) || 0;
+      setCount(n);
+      setAvg(n > 0 ? Math.round(Number(row.avg_rating) * 10) / 10 : 0);
+    });
   }, [productId]);
 
   if (count === 0) return null;
 
   return (
-    <div className={cn(
-      "flex items-center bg-[#f3f9f2] rounded border border-[#e2e8e1] overflow-hidden px-2 py-0.5",
-      variant === "compact" ? "h-6" : "h-7"
-    )}>
-      <div className={cn(
-        "flex items-center gap-0.5 h-full",
-        variant === "default" && "border-r border-[#d1d7d0] pr-1"
-      )}>
-        <div className={cn(
-          "flex items-center gap-0.5",
-          variant === "default" ? "mr-1" : "mr-1"
-        )}>
-          {variant === "compact" ? (
-            <Star className="h-3.5 w-3.5 fill-[#ffa41c] text-[#ffa41c]" />
-          ) : (
-            [1, 2, 3, 4, 5].map((star) => {
-              const fullStars = Math.floor(avg);
-              const hasHalfStar = avg % 1 >= 0.3 && avg % 1 <= 0.7;
-              
-              if (star <= fullStars) {
-                return <Star key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />;
-              } else if (star === fullStars + 1 && hasHalfStar) {
-                return <StarHalf key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />;
-              } else if (star === fullStars + 1 && avg % 1 > 0.7) {
-                 return <Star key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />;
-              } else {
-                return <Star key={star} className="h-4 w-4 text-muted-foreground" />;
-              }
-            })
-          )}
-        </div>
-        <span className={cn(
-          "font-bold text-foreground leading-none",
-          variant === "compact" ? "text-sm" : "text-base"
-        )}>
-          {avg}{variant === "default" ? "/5" : ` (${count})`}
-        </span>
+    <div
+      className="inline-flex items-center gap-2.5 rounded-lg border border-[#e2e8e1] bg-[#f3f9f2] px-2.5 py-1.5"
+      aria-label={`Rated ${avg} out of 5 from ${count} reviews`}
+    >
+      <div className="flex items-center gap-0.5" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => {
+          const fill = Math.min(1, Math.max(0, avg - i)) * 100;
+          return (
+            <span key={i} className="relative h-4 w-4 sm:h-5 sm:w-5">
+              <Star className="absolute inset-0 h-full w-full fill-[#e5e7eb] text-[#e5e7eb]" />
+              <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill}%` }}>
+                <Star className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c] sm:h-5 sm:w-5" />
+              </span>
+            </span>
+          );
+        })}
       </div>
-      {variant === "default" && (
-        <span className="text-sm font-medium text-foreground whitespace-nowrap leading-none pl-2">
-          {count} reviews
-        </span>
-      )}
+      <span className="text-base font-bold leading-none text-foreground sm:text-lg">{avg}/5</span>
+      <span className="h-5 w-px bg-[#d1d7d0]" aria-hidden="true" />
+      <span className="whitespace-nowrap text-sm font-medium leading-none text-foreground sm:text-base">
+        {count} {count === 1 ? "review" : "reviews"}
+      </span>
     </div>
   );
 }

@@ -708,7 +708,7 @@ export default function ProductDetail() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     {discountPct > 0 && <span className="text-2xl text-[#b00b32]">-{discountPct}%</span>}
                     <span className="text-2xl font-bold text-foreground sm:text-[28px]">{formatPrice(currentPrice)}</span>
@@ -717,7 +717,7 @@ export default function ProductDetail() {
                     )}
                   </div>
                   <div className="shrink-0">
-                    <ReviewsSummary productId={product.id} variant="compact" />
+                    <ReviewsSummary productId={product.id} />
                   </div>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
