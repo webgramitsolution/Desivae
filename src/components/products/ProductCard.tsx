@@ -7,7 +7,6 @@ import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
 import { supabase } from "@/integrations/supabase/client";
 import { WishlistButton } from "@/components/products/WishlistButton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 interface ProductCardProps {
@@ -200,22 +199,17 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
 
           <div className="mt-auto space-y-2 pt-2">
             {sizes.length > 0 && (
-              // compact list (about 8 rows, then scrolls) instead of the browser's full-height native list
-              <Select value={selectedSizeId ?? undefined} onValueChange={setSelectedSizeId}>
-                <SelectTrigger
-                  aria-label={`Size for ${product.name}`}
-                  className="h-9 w-full rounded-[7px] border-border bg-white px-2 text-left text-xs text-foreground focus:ring-0 focus:ring-offset-0 data-[state=open]:border-foreground sm:text-[13px] [&>span]:truncate"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-h-64">
-                  {sizes.map((v) => (
-                    <SelectItem key={v.id} value={v.id} className="py-1.5 text-xs sm:text-[13px]">
-                      {v.size}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              // plain browser dropdown, like distacart.com; it lists only active variations (admin Status switch)
+              <select
+                value={selectedSizeId ?? ""}
+                onChange={(e) => setSelectedSizeId(e.target.value)}
+                aria-label={`Size for ${product.name}`}
+                className="h-[30px] w-full rounded-[7px] border border-border bg-white px-2 text-[13px] text-foreground focus:border-foreground focus:outline-none sm:text-sm"
+              >
+                {sizes.map((v) => (
+                  <option key={v.id} value={v.id}>{v.size}</option>
+                ))}
+              </select>
             )}
             <button
               type="button"
