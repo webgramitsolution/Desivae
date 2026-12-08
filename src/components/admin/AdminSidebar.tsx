@@ -133,7 +133,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
             <img
               src="/cdn/desivae-logo-transparent.png"
               alt="desivae"
-              className="h-8 w-auto object-contain"
+              className="h-8 w-auto object-contain mix-blend-multiply"
             />
           </Link>
         ) : (
@@ -142,7 +142,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
               <img
                 src="/favicon.png?v=6"
                 alt="desivae"
-                className="h-10 w-10 object-contain"
+                className="h-10 w-10 object-contain mix-blend-multiply"
               />
             </Link>
             <Button
