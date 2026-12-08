@@ -125,7 +125,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
     >
       {/* Logo Area */}
       <div className={cn(
-        "h-12 flex items-center border-b border-sidebar-border bg-white",
+        "h-12 flex items-center border-b border-[#d6d8f5] bg-[#e6e8ff]",
         collapsed ? "justify-center px-1.5 gap-1" : "justify-between px-3"
       )}>
         {!collapsed ? (
@@ -149,7 +149,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              className="text-sidebar-foreground hover:bg-sidebar-accent h-10 w-10"
+              className="text-foreground hover:bg-white/60 h-10 w-10"
             >
               <ChevronLeft className="h-5 w-5 rotate-180" />
             </Button>
@@ -160,7 +160,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
             variant="ghost"
             size="icon"
             onClick={onToggle}
-            className="text-sidebar-foreground hover:bg-sidebar-accent h-7 w-7"
+            className="text-foreground hover:bg-white/60 h-7 w-7"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -218,7 +218,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
                           "flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] transition-colors",
                           isActive
                             ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                         )}
                       >
                         <item.icon className="h-3.5 w-3.5 flex-shrink-0" />
