@@ -11,7 +11,6 @@ import { TaggedProductSection } from "@/components/home/TaggedProductSection";
 import { BlogSection } from "@/components/home/BlogSection";
 
 import { TrustSection } from "@/components/home/TrustSection";
-import { AvailableOnBanner } from "@/components/home/AvailableOnBanner";
 
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { ResponsiveDebug } from "@/components/debug/ResponsiveDebug";
@@ -68,7 +67,6 @@ const Index = () => {
         
       </main>
       <TrustSection />
-      <AvailableOnBanner />
       <Footer />
     </div>
   );

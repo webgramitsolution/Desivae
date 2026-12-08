@@ -18,7 +18,7 @@ interface ShopAllSettings {
   ribbon_label?: string;
 }
 
-const DEFAULT_SHOP_ALL_IMAGE = "https://ik.imagekit.io/desivae/shop%20All.png?updatedAt=1791171289075";
+const DEFAULT_SHOP_ALL_IMAGE = "/cdn/categories/shop-all.webp";
 
 interface PromoBannersProps {
   onFetchStatus?: (status: string) => void;
