@@ -278,8 +278,8 @@ export function Header() {
         <InstantSearch placeholder="Search for product, brand & more" />
       </div>
 
-      {/* Bottom Header - category bar (phones: categories only, scrolls sideways) */}
-      <div className={cn("border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)]", categories.length === 0 && "hidden md:block")}>
+      {/* Bottom Header - category bar (laptop/desktop only; phones use the ☰ menu) */}
+      <div className="hidden border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)] md:block">
         <div className="container mx-auto px-2 md:px-4">
           <nav className="flex h-10 items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12 md:justify-center">
             <Link
