@@ -20,6 +20,21 @@ const isCountryCode = (v: unknown): v is CountryCode => typeof v === "string" &&
 // ponytail: static fallback rates, used only until the admin saves real ones.
 export const DEFAULT_RATES: Record<Currency, number> = { USD: 88, GBP: 115, CAD: 63, AUD: 57 };
 
+/**
+ * Price label like distacart.com: symbol + amount + currency code, e.g. "$8.98 USD", "£7.10 GBP",
+ * "$12.30 CAD", "$13.60 AUD" (the code tells CAD/AUD dollars apart, so the symbol stays a plain "$").
+ */
+export function formatMoney(inr: number, currency: Currency, inrPerUnit: number): string {
+  const amount = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format((inr || 0) / inrPerUnit);
+  return `${amount} ${currency}`;
+}
+
 const CANADA_TIMEZONES = new Set([
   "America/Toronto", "America/Montreal", "America/Vancouver", "America/Edmonton", "America/Winnipeg",
   "America/Halifax", "America/St_Johns", "America/Regina", "America/Moncton", "America/Glace_Bay",
@@ -148,7 +163,7 @@ export function DeliveryLocationProvider({ children }: { children: ReactNode }) 
   const formatPrice = useCallback(
     (inr: number) => {
       const { currency } = COUNTRIES[country];
-      return new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2 }).format((inr || 0) / rates[currency]);
+      return formatMoney(inr, currency, rates[currency]);
     },
     [country, rates],
   );
