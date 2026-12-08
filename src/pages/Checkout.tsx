@@ -823,25 +823,11 @@ export default function Checkout() {
                             ? `PAY $${total.toLocaleString("en-US")}`
                             : "PLACE ORDER"}
                       </span>
-                      <img
-                        src="https://ik.imagekit.io/4hcna271xz/upi-icons.svg?updatedAt=1787541720375"
-                        alt=""
-                        aria-hidden="true"
-                        className="h-12 w-12 object-contain flex-shrink-0"
-                      />
                     </button>
 
                     <p className="text-xs text-muted-foreground text-center">
                       By placing an order, you agree to our Terms of Service.
                     </p>
-
-                    <img
-                      src="https://ik.imagekit.io/desivae/Status-scaled.jpg?updatedAt=1787405014112"
-                      alt="desivae divine offerings"
-                      loading="lazy"
-                      decoding="async"
-                      className="mt-4 w-full rounded-md object-cover"
-                    />
                   </CardContent>
                 </Card>
               </div>
