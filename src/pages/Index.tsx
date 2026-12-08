@@ -3,7 +3,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SocialRail } from "@/components/layout/SocialRail";
 import { HeroSection } from "@/components/home/HeroSection";
-import { HeroMarquee } from "@/components/home/HeroMarquee";
 import { PromoBanners } from "@/components/home/PromoBanners";
 import { OffersDeals } from "@/components/home/OffersDeals";
 import { HomeProductTabs } from "@/components/home/HomeProductTabs";
@@ -47,7 +46,6 @@ const Index = () => {
         {/* Phones show the category circles above the hero; larger screens below it */}
         <div className="flex flex-col">
           <HeroSection onFetchStatus={noop} />
-          <HeroMarquee />
           <div className="order-first md:order-none">
             <PromoBanners />
           </div>

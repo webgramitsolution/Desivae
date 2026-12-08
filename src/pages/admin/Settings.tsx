@@ -85,16 +85,6 @@ export default function AdminSettings() {
     ],
   });
 
-  const [heroMarqueeSettings, setHeroMarqueeSettings] = useState({
-    enabled: true,
-    items: [
-      { id: "hm1", text: "🌿 100% Pure — Traditional & Divine" },
-      { id: "hm2", text: "🚚 Free shipping across India on orders above ₹499" },
-      { id: "hm3", text: "🏆 Trusted by 25,000+ homes & businesses" },
-      { id: "hm4", text: "♻️ Reusable, washable & eco-friendly essentials" },
-    ],
-  });
-
   // CMS Pages
   const [pages, setPages] = useState({
     privacy_policy: "",
@@ -188,19 +178,6 @@ export default function AdminSettings() {
       });
     }
 
-    const { data: hmData } = await supabase
-      .from("site_settings")
-      .select("value")
-      .eq("key", "hero_marquee")
-      .maybeSingle();
-    if (hmData?.value) {
-      const v = hmData.value as any;
-      setHeroMarqueeSettings({
-        enabled: v.enabled !== false,
-        items: Array.isArray(v.items) && v.items.length ? v.items : heroMarqueeSettings.items,
-      });
-    }
-
 
     const loadedCats = catsRes.data || [];
     setCategories(loadedCats);
@@ -258,7 +235,6 @@ export default function AdminSettings() {
       supabase.from("site_settings").upsert({ key: "ekart_settings", value: ekartSettings as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "bottom_menu", value: { items: bottomMenuItems } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "announcement_bar", value: announcementSettings as any }, { onConflict: "key" }),
-      supabase.from("site_settings").upsert({ key: "hero_marquee", value: heroMarqueeSettings as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_privacy_policy", value: { content: pages.privacy_policy } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_terms_of_service", value: { content: pages.terms_of_service } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_payment_terms", value: { content: pages.payment_terms } as any }, { onConflict: "key" }),
@@ -403,20 +379,6 @@ export default function AdminSettings() {
                   </div>
                 ))}
                 <Button type="button" variant="outline" size="sm" onClick={() => setAnnouncementSettings(prev => ({ ...prev, items: [...prev.items, { id: `a-${Date.now()}`, text: "", code: "" }] }))}><Plus className="h-4 w-4 mr-1" /> Add Announcement</Button>
-              </div>
-              <Separator />
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div><Label>Hero Marquee (below hero slider)</Label><p className="text-sm text-muted-foreground">Running text ribbon that appears just below the hero slider on the homepage.</p></div>
-                  <Switch checked={heroMarqueeSettings.enabled} onCheckedChange={(checked) => setHeroMarqueeSettings(prev => ({ ...prev, enabled: checked }))} />
-                </div>
-                {heroMarqueeSettings.items.map((item, idx) => (
-                  <div key={item.id || idx} className="grid grid-cols-[1fr_auto] gap-2">
-                    <Input value={item.text} placeholder="Marquee text (emoji supported)" onChange={(e) => setHeroMarqueeSettings(prev => ({ ...prev, items: prev.items.map((x, i) => i === idx ? { ...x, text: e.target.value } : x) }))} />
-                    <Button type="button" variant="outline" size="icon" onClick={() => setHeroMarqueeSettings(prev => ({ ...prev, items: prev.items.filter((_, i) => i !== idx) }))}><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => setHeroMarqueeSettings(prev => ({ ...prev, items: [...prev.items, { id: `hm-${Date.now()}`, text: "" }] }))}><Plus className="h-4 w-4 mr-1" /> Add Marquee Item</Button>
               </div>
               <Separator />
               <div>
