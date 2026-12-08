@@ -282,13 +282,6 @@ export function Header() {
       <div className="hidden border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)] md:block">
         <div className="container mx-auto px-2 md:px-4">
           <nav className="flex h-10 items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12 md:justify-center">
-            <Link
-              to="/products"
-              className="hidden items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap hover:text-[#5a4fcf] md:flex"
-            >
-              <Menu className="h-4 w-4" />
-              All Categories
-            </Link>
             {categories.map((cat) => (
               <Link
                 key={cat.id}

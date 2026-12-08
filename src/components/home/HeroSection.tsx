@@ -135,7 +135,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       {!loaded && (
         <div className="container mx-auto px-3 py-4 sm:px-4" aria-hidden="true">
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
-            <div className="w-full animate-pulse rounded-2xl bg-muted [aspect-ratio:2172/724]" />
+            <div className="w-full animate-pulse rounded-2xl bg-muted aspect-[11/4] md:[aspect-ratio:2172/724]" />
             <div className="hidden animate-pulse rounded-2xl bg-muted lg:block" />
           </div>
         </div>
@@ -175,7 +175,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       <div className="container mx-auto px-3 py-4 sm:px-4">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
       <div
-        className={`relative w-full overflow-hidden rounded-2xl ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "[aspect-ratio:2172/724]"}`}
+        className={`relative w-full overflow-hidden rounded-2xl ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"}`}
       >
         <AnimatePresence initial={false}>
           <motion.div
