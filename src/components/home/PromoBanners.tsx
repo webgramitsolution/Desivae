@@ -53,11 +53,6 @@ function CardLink({
 function CategoryRibbon({ title }: { title: string }) {
   return (
     <div className="promo-category-ribbon" aria-hidden="true">
-      <svg viewBox="0 0 100 24" preserveAspectRatio="none">
-        <path d="M 6 12 L 0 0 L 100 0 L 94 12 L 100 24 L 0 24 Z" fill="currentColor" />
-        <line x1="8" y1="4" x2="92" y2="4" stroke="hsl(var(--accent-foreground))" strokeWidth="0.8" strokeOpacity="0.8" />
-        <line x1="8" y1="20" x2="92" y2="20" stroke="hsl(var(--accent-foreground))" strokeWidth="0.8" strokeOpacity="0.8" />
-      </svg>
       <span>{title}</span>
     </div>
   );
@@ -162,17 +157,17 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           onPointerLeave={() => { isInteractingRef.current = false; }}
           onFocusCapture={() => { isInteractingRef.current = true; }}
           onBlurCapture={() => { isInteractingRef.current = false; }}
-          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:container lg:gap-5 lg:overflow-visible lg:px-4 lg:py-3 ${hasOverflow ? "justify-start" : "justify-center"}`}
+          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-5 lg:overflow-visible lg:px-4 lg:py-4 ${hasOverflow ? "justify-start" : "justify-center"}`}
         >
           {categories.map((category, i) => (
             <CardLink
               key={category.id}
               to={category.slug ? `/products?category=${encodeURIComponent(category.slug)}` : "/products"}
               ariaLabel={category.name}
-              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[140px]`}
+              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[170px]`}
             >
               <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
-                <div className="h-full w-full overflow-hidden rounded-full border-2 border-accent/30 bg-muted shadow-sm">
+                <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#a89cf0] bg-white shadow-[0_2px_8px_rgb(90_75_199/0.12)]">
                 <SignedImage
                   src={category.image_url}
                   alt={category.name}

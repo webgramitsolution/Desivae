@@ -246,31 +246,19 @@
     background-color: hsl(var(--promo-category));
   }
 
+  /* Rounded purple pill across the lower part of the circle (ref) */
   .promo-category-ribbon {
-    @apply pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-accent;
+    @apply pointer-events-none absolute inset-x-[6%] bottom-[13%] z-10 flex h-[21%] items-center justify-center rounded-md border border-white px-1 sm:rounded-[10px] sm:border-[1.5px];
+    background: #5a4bc7;
+    box-shadow: 0 3px 6px rgb(40 30 110 / 0.28);
+    container-type: inline-size;
   }
 
-  .promo-category-ribbon svg {
-    @apply block w-[94%] overflow-visible;
-    filter: drop-shadow(0 2px 3px hsl(var(--foreground) / 0.28));
-  }
-
+  /* Text scales with the circle so long names fit like the ref */
   .promo-category-ribbon span {
-    @apply absolute inset-x-[8%] truncate text-center font-sans text-[7px] font-bold uppercase leading-none text-accent-foreground sm:text-[9px] lg:text-[10px];
+    @apply truncate text-center font-sans font-bold uppercase leading-none text-white;
+    font-size: clamp(7px, 12.5cqw, 16px);
     letter-spacing: 0;
-  }
-
-  .promo-category-ribbon::after {
-    content: "";
-    @apply absolute inset-y-[42%] -left-1/2 w-1/3 skew-x-[-24deg];
-    background: linear-gradient(90deg, transparent, hsl(var(--accent-foreground) / 0.62), transparent);
-    animation: category-ribbon-shine 3.2s ease-in-out infinite;
-  }
-
-  @keyframes category-ribbon-shine {
-    0%, 48% { transform: translateX(0) skewX(-24deg); opacity: 0; }
-    58% { opacity: 1; }
-    78%, 100% { transform: translateX(470%) skewX(-24deg); opacity: 0; }
   }
 
   .coupon-running-border {
