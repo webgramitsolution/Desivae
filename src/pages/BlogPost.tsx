@@ -92,7 +92,7 @@ export default function BlogPost() {
             <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">{post.title}</h1>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              {new Date(post.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+              {new Date(post.published_at).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}
               {post.author ? ` · ${post.author}` : ""}
             </p>
             <div className="mt-5">

@@ -21,11 +21,11 @@ describe("detectCountry", () => {
 });
 
 describe("formatMoney", () => {
-  it("shows symbol, amount and currency code like distacart", () => {
-    expect(formatMoney(790.24, "USD", 88)).toBe("$8.98 USD");
-    expect(formatMoney(1150, "GBP", 115)).toBe("£10.00 GBP");
-    expect(formatMoney(630, "CAD", 63)).toBe("$10.00 CAD");
-    expect(formatMoney(570, "AUD", 57)).toBe("$10.00 AUD");
-    expect(formatMoney(176000, "USD", 88)).toBe("$2,000.00 USD");
+  it("shows a USD store price in the shopping currency with symbol and code, like distacart", () => {
+    expect(formatMoney(8.98, "USD", 1)).toBe("$8.98 USD");
+    expect(formatMoney(10, "GBP", 0.79)).toBe("£7.90 GBP");
+    expect(formatMoney(10, "CAD", 1.38)).toBe("$13.80 CAD");
+    expect(formatMoney(10, "AUD", 1.53)).toBe("$15.30 AUD");
+    expect(formatMoney(2000, "USD", 1)).toBe("$2,000.00 USD");
   });
 });

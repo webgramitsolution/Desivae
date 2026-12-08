@@ -190,7 +190,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
             </div>
           )}
 
-          <Link to={`/product/${product.slug}`} className="hover:underline">
+          <Link to={`/product/${product.slug}`}>
             <h3 className="mb-1 line-clamp-2 min-h-[2.6em] break-words text-[13px] font-normal leading-snug text-foreground sm:text-[14px]">
               {product.name}
             </h3>

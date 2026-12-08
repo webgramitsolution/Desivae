@@ -148,7 +148,7 @@ export default function AdminCoupons() {
                   <div className="space-y-2"><Label>Discount Type</Label>
                     <Select value={form.discount_type} onValueChange={v => setForm(p => ({...p, discount_type: v}))}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent><SelectItem value="percentage">Percentage (%)</SelectItem><SelectItem value="fixed">Fixed Amount (₹)</SelectItem></SelectContent>
+                      <SelectContent><SelectItem value="percentage">Percentage (%)</SelectItem><SelectItem value="fixed">Fixed Amount ($)</SelectItem></SelectContent>
                     </Select>
                   </div>
                 </div>
@@ -159,7 +159,7 @@ export default function AdminCoupons() {
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div className="space-y-2"><Label>Discount Value *</Label><Input type="number" value={form.discount_value} onChange={e => setForm(p => ({...p, discount_value: e.target.value}))} /></div>
                   <div className="space-y-2"><Label>Min Order Amount</Label><Input type="number" value={form.min_order_amount} onChange={e => setForm(p => ({...p, min_order_amount: e.target.value}))} /></div>
-                  <div className="space-y-2"><Label>Max Discount (₹)</Label><Input type="number" value={form.max_discount_amount} onChange={e => setForm(p => ({...p, max_discount_amount: e.target.value}))} placeholder="No limit" /></div>
+                  <div className="space-y-2"><Label>Max Discount ($)</Label><Input type="number" value={form.max_discount_amount} onChange={e => setForm(p => ({...p, max_discount_amount: e.target.value}))} placeholder="No limit" /></div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2"><Label>Usage Limit</Label><Input type="number" value={form.usage_limit} onChange={e => setForm(p => ({...p, usage_limit: e.target.value}))} placeholder="Unlimited" /></div>
@@ -217,9 +217,9 @@ export default function AdminCoupons() {
                       {coupons.map(c => (
                         <TableRow key={c.id}>
                           <TableCell><Badge variant="outline" className="font-mono">{c.code}</Badge></TableCell>
-                          <TableCell>{c.discount_type === "percentage" ? `${c.discount_value}%` : `₹${c.discount_value}`}</TableCell>
+                          <TableCell>{c.discount_type === "percentage" ? `${c.discount_value}%` : `$${c.discount_value}`}</TableCell>
                           <TableCell><span className="text-xs text-muted-foreground">{getCategoryName(c.category_id)}</span></TableCell>
-                          <TableCell>₹{c.min_order_amount || 0}</TableCell>
+                          <TableCell>${c.min_order_amount || 0}</TableCell>
                           <TableCell>{c.used_count || 0}{c.usage_limit ? `/${c.usage_limit}` : ""}</TableCell>
                           <TableCell>{c.auto_apply ? <Badge className="bg-accent text-accent-foreground text-[10px]">Auto</Badge> : "—"}</TableCell>
                           <TableCell>

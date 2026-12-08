@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  IndianRupee, ShoppingCart, Users, Package, Ticket, Clock, Loader2,
+  DollarSign, ShoppingCart, Users, Package, Ticket, Clock, Loader2,
   Plus, ExternalLink, CheckCircle2, Circle, ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
   }
 
   const stats = [
-    { label: "Revenue", value: `₹${data.revenue.toLocaleString("en-IN")}`, icon: IndianRupee, to: "/admin/orders" },
+    { label: "Revenue", value: `$${data.revenue.toLocaleString("en-US")}`, icon: DollarSign, to: "/admin/orders" },
     { label: "Orders", value: data.orders, icon: ShoppingCart, to: "/admin/orders" },
     { label: "Pending", value: data.pending, icon: Clock, to: "/admin/orders" },
     { label: "Customers", value: data.customers, icon: Users, to: "/admin/users" },
@@ -117,7 +117,7 @@ export default function AdminDashboard() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">Overview</h1>
           <p className="text-sm text-muted-foreground">
-            {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            {new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
         <div className="flex gap-2">
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
               {s.label}
             </p>
             <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-              {typeof s.value === "number" ? s.value.toLocaleString("en-IN") : s.value}
+              {typeof s.value === "number" ? s.value.toLocaleString("en-US") : s.value}
             </p>
           </Link>
         ))}

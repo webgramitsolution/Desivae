@@ -36,7 +36,7 @@ export function OrderProgress({ status, placedAt }: { status: string; placedAt?:
         </span>
         {position < stages.length - 1 && <span className={cn("hidden h-px flex-1 bg-slate-200 sm:block", position < index && "bg-[#5a4fcf]")} />}
       </span>
-      <span>{stage}{position === 0 && placedAt && <time className="block text-[11px] text-muted-foreground" dateTime={placedAt}>{new Date(placedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</time>}</span>
+      <span>{stage}{position === 0 && placedAt && <time className="block text-[11px] text-muted-foreground" dateTime={placedAt}>{new Date(placedAt).toLocaleDateString("en-US", { day: "numeric", month: "short" })}</time>}</span>
     </li>)}
   </ol>;
 }
@@ -217,8 +217,8 @@ export function AccountReviews({ userId }: { userId: string }) {
           {productUrl && thumbnail ? <Link to={productUrl} aria-label={productName}><img className="h-20 w-20 rounded-lg object-cover sm:h-24 sm:w-24" src={thumbnail} alt="" loading="lazy" /></Link> :
           <span aria-hidden className="grid h-20 w-20 place-items-center rounded-lg bg-[#f5f3ff] text-[#5a4fcf]"><Star size={21} /></span>}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{productUrl ? <Link to={productUrl} className="hover:text-[#5a4fcf] hover:underline">{productName}</Link> : productName}</h2><span className={cn("rounded px-2 py-1 text-xs", review.is_approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900")}>{review.is_approved ? "Published" : "Pending"}</span></div>
-            <p className="mt-1 text-xs text-muted-foreground"><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</time></p>
+            <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{productUrl ? <Link to={productUrl} className="hover:text-[#5a4fcf]">{productName}</Link> : productName}</h2><span className={cn("rounded px-2 py-1 text-xs", review.is_approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900")}>{review.is_approved ? "Published" : "Pending"}</span></div>
+            <p className="mt-1 text-xs text-muted-foreground"><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}</time></p>
             <p aria-label={`${review.rating} out of 5 stars`} className="my-1 flex text-amber-500">{[1, 2, 3, 4, 5].map(star => <Star key={star} size={16} fill={star <= review.rating ? "currentColor" : "none"} />)}</p>
             {review.review_title && <p className="font-medium">{review.review_title}</p>}<p className="text-sm text-muted-foreground">{review.review_text}</p>
             <div className="mt-2 flex flex-wrap gap-1">{review.photos?.map((photo, index) => <img key={index} src={photo} alt="" className="h-12 w-12 rounded object-cover" loading="lazy" />)}</div>
@@ -285,7 +285,7 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
         <label className="space-y-1 text-sm"><span>Preferred language</span><select className={field} value={language} onChange={event => setLanguage(event.target.value)}><option value="en">English</option><option value="hi">Hindi</option></select></label>
         <label className="space-y-1 text-sm"><span>Date of birth (optional)</span><Input type="date" value={birthday} onChange={event => setBirthday(event.target.value)} /></label>
       </div>
-      <p className="text-sm text-muted-foreground">Set your default delivery address in My Addresses. Store prices are displayed in INR.</p>
+      <p className="text-sm text-muted-foreground">Set your default delivery address in My Addresses. Store prices are in US dollars, shown in your country's currency.</p>
       <div className="flex flex-wrap gap-2"><Button className={primary} disabled={saving}>Save Preferences</Button><Button type="button" variant="outline" onClick={openAddresses}>Manage Addresses</Button></div>
     </form>
   );

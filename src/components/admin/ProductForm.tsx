@@ -909,7 +909,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         </h1>
         {autoSavedAt && (
           <span className="text-xs text-muted-foreground">
-            Draft auto-saved {autoSavedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+            Draft auto-saved {autoSavedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
           </span>
         )}
       </div>
@@ -1029,7 +1029,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                               </div>
                               <div className="space-y-4">
                                 <div className="space-y-1.5">
-                                  <Label className="text-sm">Regular Price / MRP (₹) *</Label>
+                                  <Label className="text-sm">Regular Price / MRP ($) *</Label>
                                   <Input
                                     type="number"
                                     value={regularPrice}
@@ -1040,7 +1040,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                   <p className="text-xs text-muted-foreground">Shown as strikethrough MRP</p>
                                 </div>
                                 <div className="space-y-1.5">
-                                  <Label className="text-sm">Sale Price (₹) *</Label>
+                                  <Label className="text-sm">Sale Price ($) *</Label>
                                   <Input
                                     type="number"
                                     value={guestPrice}

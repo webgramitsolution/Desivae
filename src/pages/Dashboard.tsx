@@ -260,7 +260,7 @@ export default function Dashboard() {
       const doc = generateGSTInvoice({
         invoice_number: invoice.invoice_number || "INV-TEMP",
         order_number: order.order_number || "ORD-TEMP",
-        date: new Date(invoice.created_at).toLocaleDateString("en-IN"),
+        date: new Date(invoice.created_at).toLocaleDateString("en-US"),
         buyer_name: partyData.buyerName,
         bill_to_name: partyData.billToName,
         ship_to_name: partyData.shipToName,
@@ -385,7 +385,7 @@ export default function Dashboard() {
       const doc = generateGSTInvoice({
         invoice_number: `INV-${order.order_number || "TEMP"}`,
         order_number: order.order_number || "TEMP",
-        date: new Date(order.created_at).toLocaleDateString("en-IN"),
+        date: new Date(order.created_at).toLocaleDateString("en-US"),
         buyer_name: partyData.buyerName,
         bill_to_name: partyData.billToName,
         ship_to_name: partyData.shipToName,
@@ -440,9 +440,9 @@ export default function Dashboard() {
           <div>
             <h3 className="font-semibold">Order #{order.order_number || order.id}</h3>
             <p className="text-sm text-muted-foreground">
-              {new Date(order.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+              {new Date(order.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}
               {" · "}{items.reduce((sum, item) => sum + item.quantity, 0)} items
-              {" · ₹"}{Number(order.total).toLocaleString("en-IN")}
+              {" · $"}{Number(order.total).toLocaleString("en-US")}
             </p>
           </div>
           <Badge className={cn("capitalize", statusColors[status] || "bg-emerald-50 text-emerald-800")}>
@@ -559,23 +559,23 @@ export default function Dashboard() {
                       <div key={item.id} className="flex items-center justify-between py-3">
                         <div>
                           <p className="font-medium">{item.product_name}</p>
-                          <p className="text-sm text-muted-foreground">Qty: {item.quantity} × ₹{Number(item.unit_price).toLocaleString()}</p>
+                          <p className="text-sm text-muted-foreground">Qty: {item.quantity} × ${Number(item.unit_price).toLocaleString()}</p>
                         </div>
-                        <p className="font-semibold">₹{Number(item.total_price).toLocaleString()}</p>
+                        <p className="font-semibold">${Number(item.total_price).toLocaleString()}</p>
                       </div>
                     ))}
                   </div>
                   <div className="border-t pt-4 space-y-1 text-sm">
-                    <div className="flex justify-between"><span>Subtotal</span><span>₹{Number(selectedOrder.subtotal).toLocaleString()}</span></div>
-                    {selectedOrder.tax && <div className="flex justify-between"><span>Tax (GST)</span><span>₹{Number(selectedOrder.tax).toLocaleString()}</span></div>}
-                    {selectedOrder.shipping && <div className="flex justify-between"><span>Shipping</span><span>₹{Number(selectedOrder.shipping).toLocaleString()}</span></div>}
+                    <div className="flex justify-between"><span>Subtotal</span><span>${Number(selectedOrder.subtotal).toLocaleString()}</span></div>
+                    {selectedOrder.tax && <div className="flex justify-between"><span>Tax (GST)</span><span>${Number(selectedOrder.tax).toLocaleString()}</span></div>}
+                    {selectedOrder.shipping && <div className="flex justify-between"><span>Shipping</span><span>${Number(selectedOrder.shipping).toLocaleString()}</span></div>}
                     {selectedOrder.discount_amount && Number(selectedOrder.discount_amount) > 0 && (
                       <div className="flex justify-between text-success">
                         <span>Discount</span>
-                        <span>-₹{Number(selectedOrder.discount_amount).toLocaleString()}</span>
+                        <span>-${Number(selectedOrder.discount_amount).toLocaleString()}</span>
                       </div>
                     )}
-                    <div className="flex justify-between font-bold text-base pt-2 border-t text-accent"><span>Total</span><span>₹{Number(selectedOrder.total).toLocaleString()}</span></div>
+                    <div className="flex justify-between font-bold text-base pt-2 border-t text-accent"><span>Total</span><span>${Number(selectedOrder.total).toLocaleString()}</span></div>
                   </div>
                 </div>
               )}
@@ -670,7 +670,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <p className="font-bold text-foreground">₹{Number(invoice.total).toLocaleString("en-IN")}</p>
+                    <p className="font-bold text-foreground">${Number(invoice.total).toLocaleString("en-US")}</p>
                     <Badge
                       className={cn(
                         "text-xs",

@@ -45,7 +45,7 @@ export default function AdminSettings() {
     ekartCategory: "Temple Prasad",
     ekartWeight: "500",
     ekartGstin: "",
-    currency: "INR",
+    currency: "USD",
     taxRate: "18",
     gstEnabled: false,
     gstPricingMode: "exclusive",
@@ -55,10 +55,9 @@ export default function AdminSettings() {
     socialYoutube: "",
     socialLinkedin: "",
     socialWhatsapp: "",
-    rateUSD: String(DEFAULT_RATES.USD),
-    rateGBP: String(DEFAULT_RATES.GBP),
-    rateCAD: String(DEFAULT_RATES.CAD),
-    rateAUD: String(DEFAULT_RATES.AUD),
+    fxGBP: String(DEFAULT_RATES.GBP),
+    fxCAD: String(DEFAULT_RATES.CAD),
+    fxAUD: String(DEFAULT_RATES.AUD),
   });
 
   // Notification Settings
@@ -153,7 +152,7 @@ export default function AdminSettings() {
         ekartCategory: v.ekartCategory || "Temple Prasad",
         ekartWeight: v.ekartWeight || "500",
         ekartGstin: v.ekartGstin || "",
-        currency: v.currency || "INR",
+        currency: "USD", // USA store: prices are entered and charged in US dollars
         taxRate: v.taxRate || "18",
         gstEnabled: v.gstEnabled ?? false,
         gstPricingMode: v.gstPricingMode || "exclusive",
@@ -163,10 +162,9 @@ export default function AdminSettings() {
         socialYoutube: v.socialYoutube || "",
         socialLinkedin: v.socialLinkedin || "",
         socialWhatsapp: v.socialWhatsapp || "",
-        rateUSD: String(v.rateUSD || DEFAULT_RATES.USD),
-        rateGBP: String(v.rateGBP || DEFAULT_RATES.GBP),
-        rateCAD: String(v.rateCAD || DEFAULT_RATES.CAD),
-        rateAUD: String(v.rateAUD || DEFAULT_RATES.AUD),
+        fxGBP: String(v.fxGBP || DEFAULT_RATES.GBP),
+        fxCAD: String(v.fxCAD || DEFAULT_RATES.CAD),
+        fxAUD: String(v.fxAUD || DEFAULT_RATES.AUD),
       });
     }
 
@@ -246,7 +244,7 @@ export default function AdminSettings() {
   };
 
 
-  const currencySymbol = storeSettings.currency === "INR" ? "₹" : "$";
+  const currencySymbol = "$";
 
   return (
     <div className="space-y-6">
@@ -320,16 +318,6 @@ export default function AdminSettings() {
                 <div className="space-y-2">
                   <Label htmlFor="storePhone">Phone Number</Label>
                   <Input id="storePhone" value={storeSettings.storePhone} onChange={(e) => setStoreSettings(prev => ({ ...prev, storePhone: e.target.value }))} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="currency">Currency</Label>
-                  <Select value={storeSettings.currency} onValueChange={(v) => setStoreSettings(prev => ({ ...prev, currency: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="INR">INR (₹)</SelectItem>
-                      <SelectItem value="USD">USD ($)</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
               </div>
               <div className="space-y-2">
@@ -472,13 +460,13 @@ export default function AdminSettings() {
           <Card className="shadow-card mt-6">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> Country Pricing (USA / UK / Canada / Australia)</CardTitle>
-              <CardDescription>Product prices are entered in ₹. Visitors see them converted with these rates (₹ per 1 unit). Payment is still charged in ₹.</CardDescription>
+              <CardDescription>Product prices are entered in US dollars ($). UK, Canada and Australia visitors see them converted with these rates; payment is charged in USD.</CardDescription>
             </CardHeader>
-            <CardContent className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {([["rateUSD", "₹ per 1 US Dollar ($)"], ["rateGBP", "₹ per 1 British Pound (£)"], ["rateCAD", "₹ per 1 Canadian Dollar (C$)"], ["rateAUD", "₹ per 1 Australian Dollar (A$)"]] as const).map(([key, label]) => (
+            <CardContent className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {([["fxGBP", "1 US Dollar = ? British Pound (£)"], ["fxCAD", "1 US Dollar = ? Canadian Dollar"], ["fxAUD", "1 US Dollar = ? Australian Dollar"]] as const).map(([key, label]) => (
                 <div key={key} className="space-y-2">
                   <Label>{label}</Label>
-                  <Input type="number" min="1" step="0.01" value={storeSettings[key]} onChange={(e) => setStoreSettings(prev => ({ ...prev, [key]: e.target.value }))} />
+                  <Input type="number" min="0.01" step="0.01" value={storeSettings[key]} onChange={(e) => setStoreSettings(prev => ({ ...prev, [key]: e.target.value }))} />
                 </div>
               ))}
             </CardContent>

@@ -90,7 +90,7 @@ export function InstantSearch({ className, placeholder = "Search products...", o
     }
     try {
       const rec = new SR();
-      rec.lang = "en-IN";
+      rec.lang = "en-US";
       rec.continuous = false;
       rec.interimResults = true;
       rec.maxAlternatives = 1;

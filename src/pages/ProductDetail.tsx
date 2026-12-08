@@ -570,7 +570,7 @@ export default function ProductDetail() {
     <div className="min-h-screen bg-white">
       <SEOHead
         title={`${product.name}${product.category?.name ? ` — ${product.category.name}` : ""} | desivae`}
-        description={product.short_description?.slice(0, 160) || product.description?.replace(/<[^>]*>/g, "").substring(0, 160) || `Buy ${product.name} at desivae. Premium quality, ₹${currentPrice} only. Fast shipping across India.`}
+        description={product.short_description?.slice(0, 160) || product.description?.replace(/<[^>]*>/g, "").substring(0, 160) || `Buy ${product.name} at desivae. Premium quality, $${currentPrice} only. Fast shipping to the USA, UK, Canada and Australia.`}
         keywords={`${product.name}, buy ${product.name} online, ${product.category?.name || "desivae"}, ${product.brand?.name || ""}, India`}
         ogType="product"
         ogImage={productImages[0] !== "/placeholder.svg" ? (productImages[0] as string) : ""}

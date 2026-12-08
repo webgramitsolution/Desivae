@@ -127,17 +127,17 @@ export function LiveOrders() {
                 <div className="min-w-0">
                   <p className="font-medium text-sm text-foreground truncate">{customerName(o)}</p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {o.order_number} · {new Date(o.created_at).toLocaleString("en-IN")}
+                    {o.order_number} · {new Date(o.created_at).toLocaleString("en-US")}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-semibold text-sm text-foreground">
-                    ₹{Number(o.total ?? o.total_amount ?? 0).toLocaleString("en-IN")}
+                    ${Number(o.total ?? o.total_amount ?? 0).toLocaleString("en-US")}
                   </p>
                   <div className="flex items-center gap-1 justify-end mt-0.5">
                     {Number(o.discount_amount) > 0 && (
                       <span className="text-[10px] text-success">
-                        -₹{Number(o.discount_amount).toLocaleString("en-IN")}
+                        -${Number(o.discount_amount).toLocaleString("en-US")}
                       </span>
                     )}
                     <span className={statusClass(o.status)}>{o.status}</span>

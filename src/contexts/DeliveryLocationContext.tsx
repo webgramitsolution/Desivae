@@ -16,22 +16,22 @@ export const COUNTRIES: Record<CountryCode, { name: string; short: string; curre
 
 const isCountryCode = (v: unknown): v is CountryCode => typeof v === "string" && Object.prototype.hasOwnProperty.call(COUNTRIES, v);
 
-/** ₹ per 1 unit of foreign currency. Admin overrides these in Settings → Shipping (store row). */
+/** Store prices are in US dollars. Units of each currency per 1 USD; admin overrides them in Settings → Shipping (store row). */
 // ponytail: static fallback rates, used only until the admin saves real ones.
-export const DEFAULT_RATES: Record<Currency, number> = { USD: 88, GBP: 115, CAD: 63, AUD: 57 };
+export const DEFAULT_RATES: Record<Currency, number> = { USD: 1, GBP: 0.79, CAD: 1.38, AUD: 1.53 };
 
 /**
  * Price label like distacart.com: symbol + amount + currency code, e.g. "$8.98 USD", "£7.10 GBP",
  * "$12.30 CAD", "$13.60 AUD" (the code tells CAD/AUD dollars apart, so the symbol stays a plain "$").
  */
-export function formatMoney(inr: number, currency: Currency, inrPerUnit: number): string {
+export function formatMoney(usd: number, currency: Currency, perUsd: number): string {
   const amount = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format((inr || 0) / inrPerUnit);
+  }).format((usd || 0) * perUsd);
   return `${amount} ${currency}`;
 }
 
@@ -79,8 +79,8 @@ interface DeliveryLocationContextValue {
   /** Shopping country: drives currency on every storefront price. */
   country: CountryCode;
   setCountry: (country: CountryCode) => void;
-  /** Format an INR amount in the shopping country's currency. */
-  formatPrice: (inr: number) => string;
+  /** Format a store price (US dollars) in the shopping country's currency. */
+  formatPrice: (usd: number) => string;
 }
 
 const DeliveryLocationContext = createContext<DeliveryLocationContextValue | null>(null);
@@ -143,10 +143,10 @@ export function DeliveryLocationProvider({ children }: { children: ReactNode }) 
         };
         if (mounted) {
           setRates({
-            USD: pick("rateUSD", DEFAULT_RATES.USD),
-            GBP: pick("rateGBP", DEFAULT_RATES.GBP),
-            CAD: pick("rateCAD", DEFAULT_RATES.CAD),
-            AUD: pick("rateAUD", DEFAULT_RATES.AUD),
+            USD: 1,
+            GBP: pick("fxGBP", DEFAULT_RATES.GBP),
+            CAD: pick("fxCAD", DEFAULT_RATES.CAD),
+            AUD: pick("fxAUD", DEFAULT_RATES.AUD),
           });
         }
       });
@@ -161,9 +161,9 @@ export function DeliveryLocationProvider({ children }: { children: ReactNode }) 
   }, []);
 
   const formatPrice = useCallback(
-    (inr: number) => {
+    (usd: number) => {
       const { currency } = COUNTRIES[country];
-      return formatMoney(inr, currency, rates[currency]);
+      return formatMoney(usd, currency, rates[currency]);
     },
     [country, rates],
   );

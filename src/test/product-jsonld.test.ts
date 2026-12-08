@@ -75,7 +75,7 @@ describe("Product page JSON-LD", () => {
     expect(p["@context"]).toBe("https://schema.org");
     expect(p['name']).toBeTruthy();
     expect(p['offers']?.price).toBeTruthy();
-    expect(p['offers']?.priceCurrency).toBe("INR");
+    expect(p['offers']?.priceCurrency).toBe("USD");
     const rating = p['aggregateRating'].ratingValue;
     expect(rating).toBeGreaterThan(0);
     expect(rating).toBeLessThanOrEqual(5);

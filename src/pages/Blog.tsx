@@ -66,7 +66,7 @@ export default function Blog() {
                 </div>
                 <div className="p-4">
                   <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {new Date(post.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    {new Date(post.published_at).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
                     {post.author ? ` · ${post.author}` : ""}
                   </p>
                   <h2 className="mt-1 text-base font-semibold text-foreground line-clamp-2">{post.title}</h2>

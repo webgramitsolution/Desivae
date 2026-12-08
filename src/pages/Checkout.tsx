@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { usePrice } from "@/contexts/DeliveryLocationContext";
+import { COUNTRIES, usePrice, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
@@ -49,13 +49,18 @@ export default function Checkout() {
   const [editSelection, setEditSelection] = useState<{ address: AccountAddress } | null>(null);
   const [updatingCart, setUpdatingCart] = useState(false);
   const savedAddresses = getSavedAddresses(user);
+  // Pre-fill from what the shopper already chose: the header country they saw prices in, and the
+  // "Deliver to" postcode (with its city/state) when it is for that same country.
+  const { country: shopCountry, location: deliveryLocation } = useDeliveryLocation();
+  const shopCountryName = COUNTRIES[shopCountry].name;
+  const presetPlace = deliveryLocation?.countryCode === shopCountry ? deliveryLocation : null;
 
   function fillAddress(address: AccountAddress) {
     const fields = billingSameAsShipping
       ? { billingFullName: address.name, billingAddress: [address.street, address.landmark].filter(Boolean).join(", "),
-          billingCity: address.city, billingState: address.state, billingPostalCode: address.postalCode, billingCountry: "India" }
+          billingCity: address.city, billingState: address.state, billingPostalCode: address.postalCode, billingCountry: shopCountryName }
       : { fullName: address.name, phone: address.phone, address: [address.street, address.landmark].filter(Boolean).join(", "),
-          city: address.city, state: address.state, postalCode: address.postalCode, country: "India" };
+          city: address.city, state: address.state, postalCode: address.postalCode, country: shopCountryName };
 
     for (const [name, value] of Object.entries(fields)) {
       const input = formRef.current?.elements.namedItem(name);
@@ -291,6 +296,30 @@ export default function Checkout() {
     }
   };
 
+  // Fill empty address boxes once the form is on screen; a country box that still holds one of our
+  // shipping countries follows the header choice. Anything the shopper typed is left alone.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const countryNames = Object.values(COUNTRIES).map((c) => c.name);
+    const preset: Record<string, string> = {
+      billingCountry: shopCountryName,
+      country: shopCountryName,
+      billingPostalCode: presetPlace?.pincode ?? "",
+      postalCode: presetPlace?.pincode ?? "",
+      billingCity: presetPlace?.city ?? "",
+      city: presetPlace?.city ?? "",
+      billingState: presetPlace?.state ?? "",
+      state: presetPlace?.state ?? "",
+    };
+    for (const [name, value] of Object.entries(preset)) {
+      const input = form.elements.namedItem(name);
+      if (!(input instanceof HTMLInputElement) || !value) continue;
+      const isCountry = name === "country" || name === "billingCountry";
+      if (!input.value || (isCountry && countryNames.includes(input.value))) input.value = value;
+    }
+  }, [shopCountryName, presetPlace?.pincode, presetPlace?.city, presetPlace?.state, user?.id, items.length]);
+
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
@@ -385,14 +414,14 @@ export default function Checkout() {
       <SEOHead title="Checkout" description="Complete your order on desivae. Secure checkout with multiple payment options." noIndex />
       <Header />
       
-      <main className="bg-[#fcf7f0] pb-16">
+      <main className="bg-[#f8f8ff] pb-16">
         <div className="mx-auto max-w-4xl px-4 py-5 sm:py-7">
-          <h1 className="mb-4 text-center font-serif text-2xl font-bold text-[#800b12]">Secure Checkout</h1>
+          <h1 className="mb-4 text-center text-2xl font-semibold text-foreground">Secure Checkout</h1>
           <ol aria-label="Checkout progress" className="flex items-center justify-between gap-2">
             {[[ShoppingCart, "Cart"], [MapPin, "Address"], [CreditCard, "Payment"], [Check, "Order Placed"]].map(([StepIcon, label], index) => {
               const Icon = StepIcon as typeof ShoppingCart;
               return <li key={String(label)} aria-current={index === 1 ? "step" : undefined} className="flex flex-1 flex-col items-center gap-1 text-center text-xs font-semibold sm:text-sm">
-                <span className={cn("grid h-9 w-9 place-items-center rounded-full border bg-white", index <= 1 && "border-[#850d12] bg-[#850d12] text-white")}><Icon size={17} /></span>
+                <span className={cn("grid h-9 w-9 place-items-center rounded-full border bg-white", index <= 1 && "border-[#5a4fcf] bg-[#5a4fcf] text-white")}><Icon size={17} /></span>
                 {String(label)}
               </li>;
             })}
@@ -410,15 +439,15 @@ export default function Checkout() {
             <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(400px,0.82fr)] gap-4 md:gap-6 items-start min-w-0">
               {/* Shipping & Billing */}
               <div className="min-w-0 space-y-4">
-                {user && <section className="rounded-lg border border-[#eee4dd] bg-white p-4 sm:p-5">
+                {user && <section className="rounded-lg border border-border bg-white p-4 sm:p-5">
                   <AccountAddresses user={user} profile={undefined} onSelect={fillAddress} editSelection={editSelection} />
                   <p className="mt-1 text-sm text-muted-foreground">Choose a saved address or enter your details below.</p>
                   <div className="mt-3 space-y-2">{[...savedAddresses].sort((left, right) => Number(right.isDefault) - Number(left.isDefault)).map(address =>
                     <div key={address.id} className="relative"><button type="button" aria-pressed={selectedAddress === address.id} onClick={() => fillAddress(address)}
-                      className="block w-full rounded-lg border p-3 pr-16 text-left text-sm hover:border-[#850d12] aria-pressed:border-[#850d12] aria-pressed:bg-[#fcf0ee]">
-                      <span className="font-semibold">{address.name}</span><span className="ml-2 rounded bg-[#f9ead9] px-2 py-1 text-xs">{address.type}</span>
+                      className="block w-full rounded-lg border p-3 pr-16 text-left text-sm hover:border-[#5a4fcf] aria-pressed:border-[#5a4fcf] aria-pressed:bg-[#e6e8ff]">
+                      <span className="font-semibold">{address.name}</span><span className="ml-2 rounded bg-[#e6e8ff] px-2 py-1 text-xs text-[#5a4fcf]">{address.type}</span>
                       <span className="mt-1 block">{address.street}, {address.city} {address.postalCode}</span><span className="block text-muted-foreground">{address.phone}</span>
-                    </button><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-2 text-[#850d12]" onClick={() => setEditSelection({ address })}>Edit</Button></div>)}</div>
+                    </button><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-2 text-[#5a4fcf]" onClick={() => setEditSelection({ address })}>Edit</Button></div>)}</div>
                 </section>}
                 {/* Billing Address (Primary) */}
                 <Card className="overflow-hidden max-w-full">
@@ -489,7 +518,7 @@ export default function Checkout() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                       <div className="space-y-2">
                         <Label htmlFor="billingCountry">Country *</Label>
-                        <Input id="billingCountry" name="billingCountry" defaultValue="India" required />
+                        <Input id="billingCountry" name="billingCountry" required />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="billingCompany">Company Name (Optional)</Label>
@@ -575,7 +604,7 @@ export default function Checkout() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                           <div className="space-y-2">
                             <Label htmlFor="country">Country *</Label>
-                            <Input id="country" name="country" defaultValue="India" required />
+                            <Input id="country" name="country" required />
                           </div>
                           <div className="space-y-2">
                             <Label htmlFor="company">Company Name (Optional)</Label>
@@ -601,13 +630,17 @@ export default function Checkout() {
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="border-[#eee4dd]">
-                  <CardHeader><CardTitle className="flex items-center gap-2 font-serif text-xl text-[#800b12]"><Package size={20} />Review Your Items</CardTitle></CardHeader>
-                  <CardContent className="space-y-2">
+              </div>
+
+              {/* Review Your Items + Order Summary */}
+              <div className="min-w-0 space-y-4">
+                <Card className="max-w-full overflow-hidden">
+                  <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#5a4fcf]" />Review Your Items</CardTitle></CardHeader>
+                  <CardContent className="space-y-2 px-4 sm:px-6">
                     {items.map(item => (
                       <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                         {item.product?.images?.[0] && <img src={item.product.images[0]} alt="" className="h-14 w-14 rounded-md object-cover" loading="lazy" />}
-                        <div className="min-w-0 flex-1"><Link className="line-clamp-2 text-sm font-semibold hover:underline" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
+                        <div className="min-w-0 flex-1"><Link className="line-clamp-2 text-sm font-semibold hover:text-[#5a4fcf]" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
                           <span className="text-sm text-muted-foreground">{formatPrice(getItemPrice(item))} each</span></div>
                         <div className="flex items-center rounded-md border">
                           <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Decrease quantity" disabled={updatingCart || isSubmitting || item.quantity <= Math.max(1, getItemMoq(item))} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity - 1))}><Minus size={15} /></Button>
@@ -620,10 +653,6 @@ export default function Checkout() {
                     ))}
                   </CardContent>
                 </Card>
-              </div>
-
-              {/* Order Summary */}
-              <div className="min-w-0">
                 <Card className="max-w-full overflow-hidden lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
                   <CardHeader className="px-4 sm:px-6 py-4 sm:py-6">
                     <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
@@ -677,7 +706,7 @@ export default function Checkout() {
                         </div>
                       </div>
                       <p className="text-[11px] text-muted-foreground text-right">
-                        Charged in Indian Rupees: ₹{total.toLocaleString("en-IN")}
+                        Charged in US Dollars: ${total.toLocaleString("en-US")}
                       </p>
                       {couponDiscount > 0 && (
                         <p className="text-[11px] text-success text-right font-medium">
@@ -772,7 +801,7 @@ export default function Checkout() {
                             ? "PROCESSING PAYMENT..."
                             : "PLACING ORDER..."
                           : paymentMethod === "stripe"
-                            ? `PAY ₹${total.toLocaleString("en-IN")}`
+                            ? `PAY $${total.toLocaleString("en-US")}`
                             : "PLACE ORDER"}
                       </span>
                       <img

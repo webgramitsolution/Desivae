@@ -51,13 +51,9 @@ Deno.serve(async (req) => {
       .single();
     if (orderError || !order) return json({ success: false, error: "Order not found" }, 404);
 
-    const shippingAddress = order.shipping_address as Record<string, unknown> | null;
-    const country = String(shippingAddress?.country ?? "").toLowerCase();
-    const currency = country.includes("united kingdom") || country === "gb" || country === "uk"
-      ? "gbp"
-      : country.includes("canada") || country === "ca"
-        ? "cad"
-        : "usd";
+    // USA store: order totals are US dollars, so every order is charged in USD
+    // (UK/Canada/Australia cards pay in USD; their bank converts).
+    const currency = "usd";
     const amount = Math.max(1, Math.round(Number(order.total_amount) * 100));
     const params = new URLSearchParams({
       mode: "payment",

@@ -634,13 +634,13 @@ export default function AdminProducts() {
                             </TableCell>
                             <TableCell>
                               <div>
-                                <p className="font-medium text-shop">₹{Number(product.shop_price).toLocaleString()}</p>
+                                <p className="font-medium text-shop">${Number(product.shop_price).toLocaleString()}</p>
                                 <p className="text-xs text-muted-foreground">MOQ: {product.shop_moq}</p>
                               </div>
                             </TableCell>
                             <TableCell className="hidden lg:table-cell">
                               <div>
-                                <p className="font-medium text-retail">₹{Number(product.retail_price).toLocaleString()}</p>
+                                <p className="font-medium text-retail">${Number(product.retail_price).toLocaleString()}</p>
                                 <p className="text-xs text-muted-foreground">MOQ: {product.retail_moq}</p>
                               </div>
                             </TableCell>

@@ -70,7 +70,7 @@ export default function BambooVsCottonTowels() {
         logo: { "@type": "ImageObject", url: "https://desivae.com/icon-512.png" },
       },
       mainEntityOfPage: url,
-      inLanguage: "en-IN",
+      inLanguage: "en-US",
       datePublished: "2026-07-16",
     },
     SchemaGenerators.breadcrumb([

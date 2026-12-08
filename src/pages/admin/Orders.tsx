@@ -442,9 +442,9 @@ export default function AdminOrders() {
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="font-bold">₹{Number(item.total_price).toLocaleString("en-IN")}</p>
+                        <p className="font-bold">${Number(item.total_price).toLocaleString("en-US")}</p>
                         <p className="text-sm text-muted-foreground">
-                          {item.quantity} × ₹{Number(item.unit_price).toLocaleString("en-IN")}
+                          {item.quantity} × ${Number(item.unit_price).toLocaleString("en-US")}
                         </p>
                       </div>
                     </div>
@@ -460,25 +460,25 @@ export default function AdminOrders() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
-                    <span>₹{Number(selectedOrder.subtotal).toLocaleString("en-IN")}</span>
+                    <span>${Number(selectedOrder.subtotal).toLocaleString("en-US")}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Tax</span>
-                    <span>₹{Number(selectedOrder.tax || 0).toLocaleString("en-IN")}</span>
+                    <span>${Number(selectedOrder.tax || 0).toLocaleString("en-US")}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Shipping</span>
-                    <span>₹{Number(selectedOrder.shipping || 0).toLocaleString("en-IN")}</span>
+                    <span>${Number(selectedOrder.shipping || 0).toLocaleString("en-US")}</span>
                   </div>
                   {Number(selectedOrder.discount_amount || 0) > 0 && (
                     <div className="flex justify-between text-success">
                       <span>Discount{selectedOrder.coupon_id ? ` (${selectedOrder.coupon_id.slice(0, 8)})` : ""}</span>
-                      <span>-₹{Number(selectedOrder.discount_amount).toLocaleString("en-IN")}</span>
+                      <span>-${Number(selectedOrder.discount_amount).toLocaleString("en-US")}</span>
                     </div>
                   )}
                   <div className="flex justify-between pt-2 border-t font-bold text-base">
                     <span>Total</span>
-                    <span>₹{Number(selectedOrder.total).toLocaleString("en-IN")}</span>
+                    <span>${Number(selectedOrder.total).toLocaleString("en-US")}</span>
                   </div>
                 </div>
               </CardContent>
@@ -720,7 +720,7 @@ export default function AdminOrders() {
                           <p className="text-sm text-muted-foreground">{order.profile?.email}</p>
                         </div>
                       </TableCell>
-                      <TableCell className="font-bold">₹{Number(order.total).toLocaleString("en-IN")}</TableCell>
+                      <TableCell className="font-bold">${Number(order.total).toLocaleString("en-US")}</TableCell>
                       <TableCell>
                         <Badge variant="outline" className={paymentBadge[paymentKind(order)].className}>{paymentBadge[paymentKind(order)].label}</Badge>
                       </TableCell>

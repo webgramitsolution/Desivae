@@ -136,7 +136,7 @@ export function FrequentlyBoughtTogether({ currentProduct, currentPrice, categor
                 {i === 0 ? (
                   <span><span className="font-semibold">This item: </span>{item.name}</span>
                 ) : (
-                  <Link to={`/product/${item.slug}`} className="text-[#5a4fcf] hover:underline">{item.name}</Link>
+                  <Link to={`/product/${item.slug}`} className="text-[#5a4fcf]">{item.name}</Link>
                 )}
                 <span className="ml-2 whitespace-nowrap font-semibold">{formatPrice(item.price)}</span>
                 {item.regular_price > item.price && (

@@ -114,7 +114,7 @@ export function VariationTable({ variations, columns, hasColor, onChange, onRemo
                   {c.name}
                 </th>
               ))}
-              {["MRP (₹)", "Sale Price (₹)", "Stock", "Image", "Status", ""].map((h, i) => (
+              {["MRP ($)", "Sale Price ($)", "Stock", "Image", "Status", ""].map((h, i) => (
                 <th key={i} className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-muted px-2 py-2.5 text-left text-xs font-semibold text-foreground">
                   {h}
                 </th>

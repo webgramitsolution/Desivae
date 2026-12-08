@@ -1,3 +1,3 @@
 export function formatCurrency(amount: number): string {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  return `$${amount.toLocaleString("en-US")}`;
 }

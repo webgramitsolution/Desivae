@@ -44,7 +44,7 @@ export function AnnouncementBar() {
           c.description ||
           (c.discount_type === "percentage"
             ? `Flat ${c.discount_value}% OFF`
-            : `Flat ₹${c.discount_value} OFF`),
+            : `Flat $${c.discount_value} OFF`),
         code: c.code,
       }));
       setItems(mapped);

@@ -40,7 +40,7 @@ export function SEOHead({
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
       {!noIndex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
       <link rel="canonical" href={currentUrl} />
-      <link rel="alternate" hrefLang="en-IN" href={currentUrl} />
+      <link rel="alternate" hrefLang="en-US" href={currentUrl} />
       <link rel="alternate" hrefLang="x-default" href={currentUrl} />
 
       {/* Open Graph */}
@@ -121,7 +121,7 @@ export const SchemaGenerators = {
     offers: {
       "@type": "Offer",
       price: product.price,
-      priceCurrency: product.currency || "INR",
+      priceCurrency: product.currency || "USD",
       availability: product.inStock !== false
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",

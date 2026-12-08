@@ -19,7 +19,7 @@ const LOGO = "/cdn/desivae-logo-transparent.png";
 function estimatedDelivery() {
   const d = new Date();
   d.setDate(d.getDate() + 5);
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function useIsDesktop() {
@@ -178,7 +178,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
     <div className="rounded-xl bg-card shadow-[0_6px_24px_-10px_hsl(var(--osf-maroon)/0.35)] p-4 text-left">
       <div className="flex items-center justify-between font-semibold text-foreground">
         <span>Order #{orderNumber}</span>
-        <span>â‚¹{total.toLocaleString("en-IN")}</span>
+        <span>${total.toLocaleString("en-US")}</span>
       </div>
       <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
         <Truck className="h-5 w-5" style={{ color: "hsl(var(--osf-maroon))" }} />

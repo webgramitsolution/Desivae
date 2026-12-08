@@ -60,8 +60,8 @@ interface InvoiceData {
   store_logo_url?: string;
 }
 
-function formatINR(amount: number): string {
-  return `Rs. ${amount.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+function formatUSD(amount: number): string {
+  return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 async function loadImageAsBase64(url: string): Promise<string | null> {
@@ -208,7 +208,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.setFontSize(9);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(255, 255, 255);
-  doc.text(`Amount Due: ${formatINR(data.total)}`, boxX + boxW / 2, boxY + 5.5, { align: "center" });
+  doc.text(`Amount Due: ${formatUSD(data.total)}`, boxX + boxW / 2, boxY + 5.5, { align: "center" });
 
   // Invoice details below
   let ry = boxY + 12;
@@ -395,7 +395,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
 
     const values = [
       String(idx + 1), "", item.hsn || "-", String(item.quantity), "units",
-      formatINR(item.unit_price), formatINR(item.total_price), formatINR(itemDiscount), formatINR(taxableValue),
+      formatUSD(item.unit_price), formatUSD(item.total_price), formatUSD(itemDiscount), formatUSD(taxableValue),
     ];
 
     for (let i = 0; i < values.length; i++) {
@@ -440,9 +440,9 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const taxableSubtotal = Math.max(data.subtotal - discountTotal, 0);
   cx = tableX;
   for (let i = 0; i < scaledW.length; i++) {
-    if (i === scaledW.length - 3) doc.text(formatINR(data.subtotal), cx + (scaledW[i] || 0) / 2, y + 6, { align: "center" });
-    if (i === scaledW.length - 2) doc.text(formatINR(discountTotal), cx + (scaledW[i] || 0) / 2, y + 6, { align: "center" });
-    if (i === scaledW.length - 1) doc.text(formatINR(taxableSubtotal), cx + (scaledW[i] || 0) / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 3) doc.text(formatUSD(data.subtotal), cx + (scaledW[i] || 0) / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 2) doc.text(formatUSD(discountTotal), cx + (scaledW[i] || 0) / 2, y + 6, { align: "center" });
+    if (i === scaledW.length - 1) doc.text(formatUSD(taxableSubtotal), cx + (scaledW[i] || 0) / 2, y + 6, { align: "center" });
     cx += scaledW[i] || 0;
   }
   y += totalRowH;
@@ -455,7 +455,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   doc.text("Total invoice value (in figure)", m, y);
   doc.setFontSize(10);
   doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
-  doc.text(formatINR(data.total), pw / 2 + 10, y);
+  doc.text(formatUSD(data.total), pw / 2 + 10, y);
 
   y += 6;
   doc.setFont("helvetica", "bold");

@@ -51,7 +51,7 @@ export function UserDetailSheet({ userId, open, onOpenChange }: Props) {
     load();
   }, [userId, open]);
 
-  const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+  const fmt = (n: number) => `$${Number(n || 0).toLocaleString("en-US")}`;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
