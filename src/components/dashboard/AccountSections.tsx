@@ -31,7 +31,7 @@ export function AccountHero({ title, description, image, accentDescription = fal
       <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#efe8fe] to-transparent" />
     </div>
     <div className="max-w-[56%] sm:max-w-[48%]">
-      <h1 className="break-words font-serif text-2xl font-bold leading-tight text-[#5a4fcf] sm:text-[2.6rem]">{title}</h1>
+      <h1 className="break-words font-serif text-2xl font-bold leading-tight text-[#5a4fcf] sm:text-[2rem]">{title}</h1>
       <p className={cn("mt-2 text-sm sm:text-base", accentDescription ? "font-medium text-[#5a4fcf]" : "text-slate-600")}>{description}</p>
     </div>
   </section>;
