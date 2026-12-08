@@ -21,6 +21,22 @@ function SectionTitle({ title, description }: { title: string; description: stri
   return <div><h1 className={cn(heading, "text-3xl")}>{title}</h1><p className="mt-1 text-sm text-muted-foreground">{description}</p></div>;
 }
 
+/** Lavender page banner used by Dashboard, My Orders and My Reviews: title + line on the left, artwork on the right. */
+export function AccountHero({ title, description, image, accentDescription = false }: {
+  title: ReactNode; description: string; image: string; accentDescription?: boolean;
+}) {
+  return <section className="relative isolate flex min-h-[8.5rem] items-center overflow-hidden rounded-2xl border border-[#e7e5f4] bg-gradient-to-r from-[#f6f2ff] via-[#efe8fe] to-[#e9e0fd] px-5 py-6 sm:min-h-[11.5rem] sm:px-9">
+    <div aria-hidden className="absolute inset-y-0 right-0 -z-10 w-[52%] sm:w-[54%]">
+      <img src={image} alt="" fetchPriority="high" className="h-full w-full object-cover object-right" />
+      <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#efe8fe] to-transparent" />
+    </div>
+    <div className="max-w-[56%] sm:max-w-[48%]">
+      <h1 className="break-words font-serif text-2xl font-bold leading-tight text-[#5a4fcf] sm:text-[2.6rem]">{title}</h1>
+      <p className={cn("mt-2 text-sm sm:text-base", accentDescription ? "font-medium text-[#5a4fcf]" : "text-slate-600")}>{description}</p>
+    </div>
+  </section>;
+}
+
 export function OrderProgress({ status, placedAt }: { status: string; placedAt?: string }) {
   const cancelled = status === "cancelled";
   const stages = cancelled ? ["Order Placed", "Cancelled"] : status === "delivered"
@@ -200,8 +216,8 @@ export function AccountReviews({ userId }: { userId: string }) {
   const list = reviews ?? [];
   const visible = list.filter(review => filter === "All Reviews" || (review.is_approved ? filter === "Published" : filter === "Pending"));
   return <section className="space-y-4">
-    <SectionTitle title="My Reviews" description="Read and manage the reviews you’ve shared." />
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_13rem]">
+    <AccountHero title="My Reviews" description="Read and manage the reviews you’ve shared." image="/cdn/account-reviews-hero.webp" />
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="space-y-3">
         <div className="flex overflow-x-auto rounded-lg border bg-white p-1">
           {["All Reviews", "Published", "Pending"].map(tab => <Button key={tab} variant="ghost" aria-pressed={tab === filter}

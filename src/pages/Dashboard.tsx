@@ -19,7 +19,7 @@ import {
   Loader2,
   Menu,
   Home, LayoutGrid, Search, ChevronRight, CircleHelp, RefreshCcw, Settings,
-  Camera,
+  Camera, ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,7 +31,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { AccountAddresses, AccountReviews, AccountSettings, OrderProgress } from "@/components/dashboard/AccountSections";
+import { AccountAddresses, AccountHero, AccountReviews, AccountSettings, OrderProgress } from "@/components/dashboard/AccountSections";
 import { BuyerSidebar } from "@/components/dashboard/BuyerSidebar";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { SupportCenter } from "@/components/support/SupportCenter";
@@ -472,37 +472,33 @@ export default function Dashboard() {
     { label: "My Addresses", detail: "Manage delivery addresses", icon: MapPin, action: () => selectTab("addresses") },
     { label: "My Reviews", detail: "Share your experience", icon: CheckCircle, action: () => selectTab("reviews") },
   ];
-  const accountLinks = [...shortcuts.slice(2), { label: "Account Settings", detail: "Profile and preferences", icon: Settings, action: () => selectTab("profile") }];
+  const accountLinks = shortcuts.slice(2);
   const OverviewContent = () => (
     <div className="space-y-4">
-      <section className="relative isolate overflow-hidden rounded-xl border border-[#e7e5f4] bg-[#ebe7ff] p-5 sm:min-h-40 sm:p-7">
-        <img src="/cdn/account-mithai-hero.webp" alt="" fetchPriority="high" className="absolute inset-y-0 right-0 -z-20 h-full w-[66%] object-cover object-right sm:w-[65%]" />
-        <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[58%] bg-gradient-to-r from-[#f5f3ff] from-65% to-transparent sm:w-[53%]" />
-        <h1 className="max-w-[58%] break-words font-serif text-3xl font-bold leading-tight text-[#5a4fcf] sm:text-4xl">Welcome back,<br />{profile?.full_name || "Buyer"}!</h1>
-        <p className="mt-2 text-sm font-medium text-[#5a4fcf]">Good food, good blessings.</p>
-      </section>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <AccountHero title={<>Welcome back,<br />{profile?.full_name || "Buyer"}!</>} description="Good food, good blessings." image="/cdn/account-hero-bags.webp" accentDescription />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {shortcuts.map(({ label, detail, icon: Icon, action }) => (
-          <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-16 items-center gap-2 rounded-lg border border-[#e7e5f4] bg-white p-3 text-left text-sm hover:border-[#7c72e0] disabled:opacity-60">
-            <span className="shrink-0 rounded-full bg-[#f5f3ff] p-2 text-[#5a4fcf]"><Icon size={18} /></span>
-            <span><strong className="block font-semibold">{label}</strong><span className="hidden text-xs text-muted-foreground xl:block">{detail}</span></span>
+          <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-[#e7e5f4] bg-white p-3 text-left shadow-[0_1px_2px_rgba(90,79,207,0.06)] transition-colors hover:border-[#a59ef0] disabled:opacity-60 sm:p-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f1edff] text-[#5a4fcf]"><Icon size={20} /></span>
+            <span className="min-w-0"><strong className="block text-sm font-semibold text-foreground sm:text-base">{label}</strong><span className="hidden text-sm text-muted-foreground sm:block">{detail}</span></span>
           </button>
         ))}
       </div>
-      <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_15rem]">
-        <section className="min-w-0 rounded-xl border border-[#e7e5f4] bg-white p-3">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-1"><h2 className="flex items-center gap-2 font-serif text-xl font-bold text-[#5a4fcf]"><Package size={20} />Recent Orders</h2>
-            <Button variant="link" className="text-[#5a4fcf]" onClick={() => selectTab("orders")}>View All Orders</Button></div>
+      <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <section className="relative isolate min-w-0 overflow-hidden rounded-xl border border-[#e7e5f4] bg-gradient-to-br from-white via-white to-[#f1ecff] p-4 sm:p-5">
+          <div aria-hidden className="absolute -bottom-16 -right-10 -z-10 h-48 w-80 rounded-[50%] bg-[#e9e2ff]/70 blur-2xl" />
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-serif text-2xl font-bold text-[#5a4fcf]"><Package size={22} />Recent Orders</h2>
+            <button type="button" className="flex items-center gap-1.5 text-sm font-medium text-[#5a4fcf] hover:text-[#4a40b8]" onClick={() => selectTab("orders")}>View All Orders <ArrowRight size={16} /></button></div>
           {isLoading ? <Loader2 className="animate-spin" aria-label="Loading orders" /> : orders.length ?
             <div className="space-y-2">{orders.slice(0, 2).map(order => renderOrderCard(order, true))}</div> :
-            <div className="space-y-3 p-3"><p>You haven’t placed an order yet.</p><Button asChild><Link to="/products">Start Shopping</Link></Button></div>}
+            <div className="space-y-4 py-3"><p className="text-base text-foreground">You haven’t placed an order yet.</p><Button asChild className="h-11 rounded-lg bg-[#5a4fcf] px-6 text-white hover:bg-[#4a40b8]"><Link to="/products">Start Shopping</Link></Button></div>}
         </section>
         <aside className="space-y-3">
-          <section className="rounded-xl border border-[#e7e5f4] bg-white p-3">
-            <h2 className="font-serif text-xl font-bold text-[#5a4fcf]">Quick Links</h2>
+          <section className="rounded-xl border border-[#e7e5f4] bg-white p-4 sm:p-5">
+            <h2 className="font-serif text-2xl font-bold text-[#5a4fcf]">Quick Links</h2>
             <div className="mt-2 divide-y">{accountLinks.map(({ label, detail, icon: Icon, action }) =>
-              <button type="button" key={label} onClick={action} className="flex w-full items-center gap-2 py-3 text-left hover:text-[#5a4fcf]">
-                <Icon size={17} className="shrink-0 text-[#5a4fcf]" /><span className="flex-1 text-sm">{label}<span className="block text-xs text-muted-foreground">{detail}</span></span><ChevronRight size={15} />
+              <button type="button" key={label} onClick={action} className="flex w-full items-center gap-3 py-3.5 text-left hover:text-[#5a4fcf]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f1edff] text-[#5a4fcf]"><Icon size={18} /></span><span className="flex-1 text-[15px]">{label}<span className="block text-sm text-muted-foreground">{detail}</span></span><ChevronRight size={18} />
               </button>)}</div>
           </section>
           <section className="rounded-xl border border-[#e7e5f4] bg-[#f5f3ff] p-4">
@@ -604,14 +600,13 @@ export default function Dashboard() {
 
     return (
       <div className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h1 className="font-serif text-3xl font-bold text-[#5a4fcf]">My Orders</h1>
-          <p className="text-sm text-muted-foreground">View, track and manage your orders.</p></div>
+        <AccountHero title="My Orders" description="View, track and manage your orders." image="/cdn/account-orders-hero.webp" />
+        <div className="flex justify-end">
           <div className="flex w-full gap-2 sm:w-auto">
             <label className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input aria-label="Search orders" value={query} onChange={event => { setQuery(event.target.value); setOrderPage(1); }} placeholder="Order ID or product" className="bg-white pl-9" />
+              <Input aria-label="Search orders" value={query} onChange={event => { setQuery(event.target.value); setOrderPage(1); }} placeholder="Order ID or product" className="h-11 bg-white pl-9 sm:w-72" />
             </label>
-            <select aria-label="Order date range" value={period} onChange={event => { setPeriod(event.target.value); setOrderPage(1); }} className="rounded-md border bg-white px-2 text-sm">
+            <select aria-label="Order date range" value={period} onChange={event => { setPeriod(event.target.value); setOrderPage(1); }} className="h-11 rounded-md border bg-white px-3 text-sm">
               <option value="all">All dates</option><option value="6">Last 6 months</option><option value="12">Last year</option>
             </select>
           </div>
