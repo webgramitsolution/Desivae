@@ -320,6 +320,24 @@ export default function Checkout() {
     }
   }, [shopCountryName, presetPlace?.pincode, presetPlace?.city, presetPlace?.state, user?.id, items.length]);
 
+  // Sticky right column that is always shown in full: if it fits on screen it sticks 16px below the
+  // 153px header; if it is taller, it scrolls until its bottom (Place Order) is in view and sticks there.
+  const summaryColumnRef = useRef<HTMLDivElement>(null);
+  const [summaryTop, setSummaryTop] = useState(169);
+  useEffect(() => {
+    const el = summaryColumnRef.current;
+    if (!el) return;
+    const update = () => setSummaryTop(Math.min(169, window.innerHeight - el.offsetHeight - 16));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [user?.id, items.length]);
+
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
@@ -632,9 +650,8 @@ export default function Checkout() {
                 </Card>
               </div>
 
-              {/* Review Your Items + Order Summary: the whole column stays in view below the 153px header
-                  while the longer address column scrolls; if it is taller than the screen it scrolls itself */}
-              <div className="min-w-0 space-y-4 md:sticky md:top-[169px] md:max-h-[calc(100dvh-185px)] md:self-start md:overflow-y-auto md:pb-1">
+              {/* Review Your Items + Order Summary: sticky, never cut off (top is set by summaryTop above) */}
+              <div ref={summaryColumnRef} style={{ top: summaryTop }} className="min-w-0 space-y-4 md:sticky md:self-start">
 
                 <Card className="max-w-full overflow-hidden">
                   <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#5a4fcf]" />Review Your Items</CardTitle></CardHeader>
