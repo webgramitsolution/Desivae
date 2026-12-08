@@ -54,7 +54,7 @@ export function AdminLayout() {
         )}
       >
         <AdminHeader onMobileMenuToggle={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 min-h-0 overflow-y-auto bg-card p-3 lg:p-4">
+        <main className="flex-1 min-h-0 overflow-y-auto bg-[#f8f8ff] p-3 lg:p-4">
           <Suspense fallback={<div role="status" aria-label="Loading page" className="h-full space-y-4"><div className="h-8 w-48 animate-pulse rounded bg-muted" /><div className="h-48 animate-pulse rounded bg-muted" /></div>}>
             <Outlet />
           </Suspense>

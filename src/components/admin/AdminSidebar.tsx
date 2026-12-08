@@ -22,11 +22,9 @@ import {
   MapPin,
   ChevronDown,
   SlidersHorizontal,
-  Activity,
   Bot,
   Inbox,
   Newspaper,
-  HeartHandshake,
   Receipt,
   UserCog,
   Store,
@@ -53,14 +51,12 @@ const menuItems = [
   { icon: MapPin, label: "Delivery Pincodes", href: "/admin/pincodes" },
   { icon: Star, label: "Reviews", href: "/admin/reviews" },
   { icon: Newspaper, label: "Blog", href: "/admin/blog" },
-  { icon: HeartHandshake, label: "Trusted by Families", href: "/admin/family-testimonials" },
   { icon: PanelTop, label: "Custom Tabs", href: "/admin/custom-tabs" },
   { icon: MessageSquare, label: "Chat", href: "/admin/chat" },
   { icon: Inbox, label: "Contact Inquiries", href: "/admin/contact-inquiries" },
     
    { icon: Bell, label: "Notifications", href: "/admin/notifications" },
   { icon: UserCog, label: "Roles", href: "/admin/roles" },
-  { icon: Activity, label: "Ekart Logs", href: "/admin/ekart-logs" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 
 ];

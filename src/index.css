@@ -132,12 +132,12 @@
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 240 10% 20%;
-    --sidebar-primary: 245 57% 56%;
+    --sidebar-primary: 246 49% 51%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 100% 96%;
-    --sidebar-accent-foreground: 245 57% 50%;
+    --sidebar-accent: 236 100% 95%;
+    --sidebar-accent-foreground: 246 49% 51%;
     --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 245 57% 56%;
+    --sidebar-ring: 246 49% 51%;
   }
 
   .dark {

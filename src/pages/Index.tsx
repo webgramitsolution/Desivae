@@ -12,7 +12,6 @@ import { AboutUsSection } from "@/components/home/AboutUsSection";
 import { WhyChoosedesivae } from "@/components/home/WhyChooseDesivae";
 
 import { BlogSection } from "@/components/home/BlogSection";
-import { TrustedFamilies } from "@/components/home/TrustedFamilies";
 
 import { TrustSection } from "@/components/home/TrustSection";
 import { AvailableOnBanner } from "@/components/home/AvailableOnBanner";
@@ -68,7 +67,6 @@ const Index = () => {
 
         
         <BlogSection />
-        <TrustedFamilies />
         {/* '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             

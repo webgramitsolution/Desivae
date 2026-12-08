@@ -65,9 +65,7 @@ const AdminPincodes = lazy(() => import("./pages/admin/Pincodes"));
 const AdminRoles = lazy(() => import("./pages/admin/Roles"));
 const AdminDiagnostics = lazy(() => import("./pages/admin/Diagnostics"));
 const AdminContactInquiries = lazy(() => import("./pages/admin/ContactInquiries"));
-const AdminEkartLogs = lazy(() => import("./pages/admin/EkartLogs"));
 const AdminBlog = lazy(() => import("./pages/admin/Blog"));
-const AdminFamilyTestimonials = lazy(() => import("./pages/admin/FamilyTestimonials"));
 const InvoicePreview = lazy(() => import("./pages/dev/InvoicePreview"));
 const AdminHomeMerchandising = lazy(() => import("./pages/admin/HomeMerchandising"));
 
@@ -155,9 +153,7 @@ const App = () => (
                 <Route path="roles" element={<AdminRoles />} />
                 <Route path="diagnostics" element={<AdminDiagnostics />} />
                 <Route path="contact-inquiries" element={<AdminContactInquiries />} />
-                <Route path="ekart-logs" element={<AdminEkartLogs />} />
                 <Route path="blog" element={<AdminBlog />} />
-                <Route path="family-testimonials" element={<AdminFamilyTestimonials />} />
                  <Route path="dev/invoice-preview" element={<InvoicePreview />} />
                  
               </Route>

@@ -606,15 +606,6 @@ export default function AdminOrders() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="gap-2">
-            <Download className="h-4 w-4" />
-            Export
-          </Button>
-        </div>
-      </div>
-
       {/* Stats */}
       <div className="grid sm:grid-cols-4 gap-4">
         {[
@@ -642,20 +633,26 @@ export default function AdminOrders() {
       {/* Filters */}
       <Card className="shadow-card">
         <CardContent className="pt-6 space-y-4">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by payment">
-            {([["all", "All orders"], ["paid", "Paid"], ["cod", "Cash on delivery"], ["pending", "Pending payment"]] as const).map(([key, label]) => (
-              <Button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={paymentFilter === key}
-                size="sm"
-                variant={paymentFilter === key ? "default" : "outline"}
-                onClick={() => setPaymentFilter(key)}
-              >
-                {label} <span className="ml-1.5 rounded-full bg-background/20 px-1.5 text-xs">{paymentCounts[key]}</span>
-              </Button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by payment">
+              {([["all", "All orders"], ["paid", "Paid"], ["cod", "Cash on delivery"], ["pending", "Pending payment"]] as const).map(([key, label]) => (
+                <Button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={paymentFilter === key}
+                  size="sm"
+                  variant={paymentFilter === key ? "default" : "outline"}
+                  onClick={() => setPaymentFilter(key)}
+                >
+                  {label} <span className="ml-1.5 rounded-full bg-background/20 px-1.5 text-xs">{paymentCounts[key]}</span>
+                </Button>
+              ))}
+            </div>
+            <Button variant="outline" size="sm" className="ml-auto gap-2">
+              <Download className="h-4 w-4" />
+              Export
+            </Button>
           </div>
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">

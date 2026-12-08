@@ -1,170 +1,221 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  IndianRupee, ShoppingCart, Users, Package, Loader2, Ticket, Clock,
+import { Link } from "react-router-dom";
+import {
+  IndianRupee, ShoppingCart, Users, Package, Ticket, Clock, Loader2,
+  Plus, ExternalLink, CheckCircle2, Circle, ArrowRight,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveOrders } from "@/components/admin/LiveOrders";
 
-interface DashboardStats {
-  totalRevenue: number;
-  totalOrders: number;
-  activeUsers: number;
-  totalProducts: number;
-  activeCoupons: number;
-  pendingOrders: number;
+interface DashboardData {
+  revenue: number;
+  orders: number;
+  customers: number;
+  products: number;
+  coupons: number;
+  pending: number;
+  statusCounts: Record<string, number>;
+  setup: { categories: boolean; products: boolean; banners: boolean; store: boolean };
 }
 
+const STATUSES = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"] as const;
+const STATUS_BAR: Record<string, string> = {
+  pending: "bg-muted-foreground/40",
+  confirmed: "bg-primary",
+  processing: "bg-warning",
+  shipped: "bg-accent",
+  delivered: "bg-success",
+  cancelled: "bg-destructive",
+};
 
-interface RecentOrder {
-  id: string;
-  order_number: string;
-  total: number;
-  status: string;
-  user_id: string | null;
-  profile?: { full_name: string | null; company_name: string | null } | null;
+async function loadDashboard(): Promise<DashboardData> {
+  const [ordersRes, productsRes, usersRes, couponsRes, categoriesRes, bannersRes, storeRes] = await Promise.all([
+    supabase.from("orders").select("total, total_amount, status, payment_status"),
+    supabase.from("products").select("id", { count: "exact", head: true }),
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase.rpc("list_all_coupons"),
+    supabase.from("categories").select("id", { count: "exact", head: true }),
+    supabase.from("hero_slides").select("id", { count: "exact", head: true }),
+    supabase.from("site_settings").select("value").eq("key", "store").maybeSingle(),
+  ]);
+
+  const orders = ordersRes.data || [];
+  const revenue = orders
+    .filter((o) => o.payment_status === "paid" || o.status === "delivered")
+    .reduce((sum, o) => sum + Number(o.total ?? o.total_amount ?? 0), 0);
+  const statusCounts: Record<string, number> = {};
+  for (const o of orders) {
+    const s = o.status || "pending";
+    statusCounts[s] = (statusCounts[s] || 0) + 1;
+  }
+
+  const now = Date.now();
+  const coupons = ((couponsRes.data as any[]) || []).filter((c) =>
+    c.is_active &&
+    (!c.expires_at || new Date(c.expires_at).getTime() >= now) &&
+    (!c.starts_at || new Date(c.starts_at).getTime() <= now) &&
+    (!c.usage_limit || Number(c.usage_count ?? c.used_count ?? 0) < Number(c.usage_limit))
+  ).length;
+
+  const store = storeRes.data?.value as { storeName?: string; storePhone?: string } | null;
+
+  return {
+    revenue,
+    orders: orders.length,
+    customers: usersRes.count || 0,
+    products: productsRes.count || 0,
+    coupons,
+    pending: orders.filter((o) => !o.status || ["pending", "processing", "confirmed"].includes(o.status)).length,
+    statusCounts,
+    setup: {
+      categories: (categoriesRes.count || 0) > 0,
+      products: (productsRes.count || 0) > 0,
+      banners: (bannersRes.count || 0) > 0,
+      store: Boolean(store?.storeName || store?.storePhone),
+    },
+  };
 }
-
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<DashboardData | null>(null);
 
-  useEffect(() => { fetchDashboardData(); }, []);
+  useEffect(() => {
+    loadDashboard().then(setData);
+  }, []);
 
-  const fetchDashboardData = async () => {
-    const [ordersRes, productsRes, usersRes, recentRes, couponsRes] = await Promise.all([
-      supabase.from("orders").select("total, total_amount, status, payment_status"),
-      supabase.from("products").select("id", { count: "exact", head: true }),
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("orders").select("id, order_number, total, status, user_id").order("created_at", { ascending: false }).limit(5),
-      supabase.rpc("list_all_coupons"),
-    ]);
-
-    const orders = ordersRes.data || [];
-    const earned = orders.filter(o => o.payment_status === "paid" || o.status === "delivered");
-    const totalRevenue = earned.reduce((sum, o) => sum + Number(o.total ?? o.total_amount ?? 0), 0);
-    const pendingOrders = orders.filter(o => !o.status || ["pending", "processing", "confirmed"].includes(o.status)).length;
-
-    const now = Date.now();
-    const activeCoupons = ((couponsRes.data as any[]) || []).filter(c =>
-      c.is_active &&
-      (!c.expires_at || new Date(c.expires_at).getTime() >= now) &&
-      (!c.starts_at || new Date(c.starts_at).getTime() <= now) &&
-      (!c.usage_limit || Number(c.usage_count ?? c.used_count ?? 0) < Number(c.usage_limit))
-    ).length;
-
-    setStats({
-      totalRevenue,
-      totalOrders: orders.length,
-      activeUsers: usersRes.count || 0,
-      totalProducts: productsRes.count || 0,
-      activeCoupons,
-      pendingOrders,
-    });
-
-
-    const recent = recentRes.data || [];
-    if (recent.length > 0) {
-      const userIds = [...new Set(recent.map(o => o.user_id).filter(Boolean))];
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase.from("profiles").select("user_id, full_name, company_name").in("user_id", userIds as string[]);
-        const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
-        setRecentOrders((recent as any[]).map(o => ({ ...o, profile: o.user_id ? profileMap.get(o.user_id) : null })));
-      } else {
-        setRecentOrders(recent as any[]);
-      }
-    }
-    setLoading(false);
-  };
-
-  if (loading) {
+  if (!data) {
     return (
       <div className="flex justify-center items-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
-  const statCards = [
-    { title: "Total Revenue", value: `₹${(stats?.totalRevenue || 0).toLocaleString("en-IN")}`, icon: IndianRupee, color: "text-success", bgColor: "bg-success/10" },
-    { title: "Total Orders", value: (stats?.totalOrders || 0).toLocaleString(), icon: ShoppingCart, color: "text-accent", bgColor: "bg-accent/10" },
-    { title: "Customers", value: (stats?.activeUsers || 0).toLocaleString(), icon: Users, color: "text-primary", bgColor: "bg-primary/10" },
-    { title: "Products", value: (stats?.totalProducts || 0).toLocaleString(), icon: Package, color: "text-warning", bgColor: "bg-warning/10" },
-    { title: "Active Coupons", value: (stats?.activeCoupons || 0).toLocaleString(), icon: Ticket, color: "text-accent", bgColor: "bg-accent/10" },
-    { title: "Pending Orders", value: (stats?.pendingOrders || 0).toLocaleString(), icon: Clock, color: "text-warning", bgColor: "bg-warning/10" },
+  const stats = [
+    { label: "Revenue", value: `₹${data.revenue.toLocaleString("en-IN")}`, icon: IndianRupee, to: "/admin/orders" },
+    { label: "Orders", value: data.orders, icon: ShoppingCart, to: "/admin/orders" },
+    { label: "Pending", value: data.pending, icon: Clock, to: "/admin/orders" },
+    { label: "Customers", value: data.customers, icon: Users, to: "/admin/users" },
+    { label: "Products", value: data.products, icon: Package, to: "/admin/products" },
+    { label: "Active coupons", value: data.coupons, icon: Ticket, to: "/admin/coupons" },
   ];
 
-  return (
-    <div className="space-y-6">
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+  const steps = [
+    { done: data.setup.store, label: "Add store details", hint: "Name, phone, email and logo", to: "/admin/settings" },
+    { done: data.setup.categories, label: "Create categories", hint: "Shown in the header, menu and footer", to: "/admin/categories" },
+    { done: data.setup.products, label: "Add your first product", hint: "Price, images and stock", to: "/admin/products" },
+    { done: data.setup.banners, label: "Add a homepage banner", hint: "Hero slider artwork", to: "/admin/hero-slides" },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
 
-        {statCards.map((stat, index) => (
-          <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.1 }}>
-            <Card className="shadow-card hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                    <p className="text-2xl font-bold text-foreground mt-1">{stat.value}</p>
-                  </div>
-                  <div className={cn("p-3 rounded-xl", stat.bgColor)}>
-                    <stat.icon className={cn("h-6 w-6", stat.color)} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* Title */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Overview</h1>
+          <p className="text-sm text-muted-foreground">
+            {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button asChild variant="outline" size="sm">
+            <a href="/" target="_blank" rel="noreferrer">
+              <ExternalLink className="h-4 w-4" /> View store
+            </a>
+          </Button>
+          <Button asChild size="sm">
+            <Link to="/admin/products">
+              <Plus className="h-4 w-4" /> Add product
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats: one strip, hairline dividers */}
+      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 xl:grid-cols-6">
+        {stats.map((s) => (
+          <Link
+            key={s.label}
+            to={s.to}
+            className="group -mb-px -mr-px border-b border-r border-border p-5 transition-colors hover:bg-primary/5"
+          >
+            <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
+                <s.icon className="h-3.5 w-3.5" />
+              </span>
+              {s.label}
+            </p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+              {typeof s.value === "number" ? s.value.toLocaleString("en-IN") : s.value}
+            </p>
+          </Link>
         ))}
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.35 }}>
-        <LiveOrders />
-      </motion.div>
+      {/* Getting started: hidden once everything is set up */}
+      {doneCount < steps.length && (
+        <section className="rounded-xl border border-border bg-card">
+          <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Set up your store</h2>
+              <p className="text-xs text-muted-foreground">{doneCount} of {steps.length} done</p>
+            </div>
+            <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+            </div>
+          </div>
+          <ul className="grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0">
+            {steps.map((step) => (
+              <li key={step.label} className="sm:[&:nth-child(n+3)]:border-t sm:[&:nth-child(even)]:border-l border-border">
+                <Link to={step.to} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-primary/5">
+                  {step.done ? (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
+                  ) : (
+                    <Circle className="h-5 w-5 shrink-0 text-muted-foreground/50" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block text-sm font-medium", step.done ? "text-muted-foreground line-through" : "text-foreground")}>
+                      {step.label}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">{step.hint}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <div className="grid lg:grid-cols-2 gap-6">
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.4 }}>
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ShoppingCart className="h-5 w-5" /> Recent Orders
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {recentOrders.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-4">No orders yet</p>
-              ) : (
-                <div className="space-y-4">
-                  {recentOrders.map((order) => (
-                    <div key={order.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                      <div>
-                        <p className="font-medium text-sm text-foreground">{order.profile?.full_name || order.profile?.company_name || "Guest"}</p>
-                        <p className="text-xs text-muted-foreground">{order.order_number}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-foreground">₹{Number(order.total).toLocaleString("en-IN")}</p>
-                        <span className={cn(
-                          "text-xs px-2 py-0.5 rounded-full",
-                          order.status === "delivered" && "bg-success/10 text-success",
-                          order.status === "processing" && "bg-warning/10 text-warning",
-                          order.status === "pending" && "bg-muted text-muted-foreground",
-                          order.status === "confirmed" && "bg-primary/10 text-primary",
-                          order.status === "shipped" && "bg-accent/10 text-accent",
-                        )}>
-                          {order.status}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
+      {/* Orders + status */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <LiveOrders />
+        </div>
+        <section className="rounded-xl border border-border bg-card p-5">
+          <h2 className="text-sm font-semibold text-foreground">Order status</h2>
+          <p className="text-xs text-muted-foreground">All time</p>
+          <ul className="mt-5 space-y-4">
+            {STATUSES.map((status) => {
+              const count = data.statusCounts[status] || 0;
+              const pct = data.orders ? (count / data.orders) * 100 : 0;
+              return (
+                <li key={status}>
+                  <div className="flex justify-between text-xs">
+                    <span className="capitalize text-muted-foreground">{status}</span>
+                    <span className="font-medium tabular-nums text-foreground">{count}</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className={cn("h-full rounded-full", STATUS_BAR[status])} style={{ width: `${pct}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </div>
   );

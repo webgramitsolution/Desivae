@@ -107,7 +107,7 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
   };
 
   return (
-    <header className="h-12 bg-white border-b border-border flex items-center justify-between px-2 lg:px-4 sticky top-0 z-40">
+    <header className="h-12 bg-[#e6e8ff] border-b border-[#d6d8f5] flex items-center justify-between px-2 lg:px-4 sticky top-0 z-40">
       <Button variant="ghost" size="icon" className="lg:hidden h-8 w-8" onClick={onMobileMenuToggle}>
         <Menu className="h-4 w-4" />
       </Button>
@@ -115,7 +115,7 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
       <div className="flex-1 max-w-sm ml-2">
         <div className="relative w-full">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input placeholder="Search..." className="pl-8 h-8 text-xs bg-secondary border-0" />
+          <Input placeholder="Search..." className="pl-8 h-8 text-xs bg-white border-0" />
         </div>
       </div>
 

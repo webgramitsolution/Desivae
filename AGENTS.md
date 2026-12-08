@@ -4,6 +4,7 @@
 - Delivery postcode (header "Deliver to" + product page) uses the shopping country's own format (US ZIP, UK postcode, CA postal code, AU postcode); the city comes from api.zippopotam.us (only the postcode is sent, allowed in both CSP lists) and is saved through DeliveryLocationContext.saveLocation.
 - Wishlist is stored per browser in localStorage (useWishlist); it is not tied to the account.
 - Bulk Order / RFQ and Product Reels were removed completely (code and database).
+- "Trusted by Families" (family_testimonials) was removed completely; the admin Ekart Logs page was removed (Ekart sync on Orders and its settings stay).
 - Keep the shopping assistant deterministic and catalog-backed in the browser; it must not depend on paid or external AI APIs.
 - Store product description media as backward-compatible JSON blocks with image-only full-width and two-column layouts.
 

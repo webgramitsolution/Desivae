@@ -662,7 +662,7 @@ export default function AdminSettings() {
                 <div className="rounded-lg bg-info/10 p-4 border border-info/20 text-sm text-info-foreground">
                   <p className="font-semibold mb-1">Integration Info:</p>
                   <ul className="list-disc list-inside space-y-1 opacity-90">
-                    <li>COD orders are synced immediately upon checkout; failures show under Ekart Logs.</li>
+                    <li>COD orders are synced immediately upon checkout; failures show on the order in Orders.</li>
                     <li>Tracking IDs are automatically updated in the order details.</li>
                   </ul>
                 </div>

@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Radio, Loader2 } from "lucide-react";
+import { Loader2, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -59,6 +57,8 @@ export function LiveOrders() {
       }
     };
     load();
+    // Realtime isn't running on the VPS yet, so also refresh every 30s.
+    const poll = setInterval(load, 30_000);
 
     const channel = supabase
       .channel("admin-live-orders")
@@ -83,27 +83,36 @@ export function LiveOrders() {
 
     return () => {
       active = false;
+      clearInterval(poll);
       supabase.removeChannel(channel);
     };
   }, []);
 
   return (
-    <Card className="shadow-card">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2">
-          <Radio className={cn("h-5 w-5", live && "text-success animate-pulse")} /> Live Orders
-        </CardTitle>
-        <Badge variant={live ? "default" : "outline"} className="text-[10px]">
-          {live ? "Live" : "Connecting"}
-        </Badge>
-      </CardHeader>
-      <CardContent>
+    <section className="h-full rounded-xl border border-border bg-card">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Latest orders</h2>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className={cn("h-1.5 w-1.5 rounded-full", live ? "bg-success animate-pulse" : "bg-muted-foreground/50")} />
+            {live ? "Live" : "Refreshes every 30s"}
+          </p>
+        </div>
+        <Link to="/admin/orders" className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+          View all →
+        </Link>
+      </div>
+      <div className="px-5 py-2">
         {loading ? (
-          <div className="flex justify-center py-8">
+          <div className="flex justify-center py-10">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : orders.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">No orders yet</p>
+          <div className="flex flex-col items-center py-12 text-center">
+            <ShoppingBag className="h-8 w-8 text-muted-foreground/40" strokeWidth={1.5} />
+            <p className="mt-3 text-sm font-medium text-foreground">No orders yet</p>
+            <p className="text-xs text-muted-foreground">New orders will show up here.</p>
+          </div>
         ) : (
           <div className="divide-y divide-border">
             {orders.map((o) => (
@@ -111,7 +120,7 @@ export function LiveOrders() {
                 key={o.id}
                 to="/admin/orders"
                 className={cn(
-                  "flex items-center justify-between py-2.5 gap-3 hover:bg-muted/40 rounded-md px-1 transition-colors",
+                  "flex items-center justify-between py-2.5 gap-3 hover:bg-primary/5 rounded-md px-1 transition-colors",
                   flashRef.current.has(o.id) && "bg-success/5"
                 )}
               >
@@ -138,7 +147,7 @@ export function LiveOrders() {
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
