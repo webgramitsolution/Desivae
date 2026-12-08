@@ -150,25 +150,26 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
   if (categories.length === 0) return null;
 
   return (
-    <section className="w-full overflow-hidden bg-promo-category sm:py-[8px] sm:pb-[10px]">
-      <div className="w-full sm:py-2">
+    <section className="w-full overflow-hidden bg-promo-category sm:py-[8px] sm:pb-[10px] lg:py-0">
+      <div className="w-full sm:py-2 lg:py-0">
         <div
           ref={railRef}
           aria-label="Shop by category"
+          style={{ "--n": Math.min(categories.length, 12) } as React.CSSProperties}
           onPointerDown={() => { isInteractingRef.current = true; }}
           onPointerUp={() => { isInteractingRef.current = false; }}
           onPointerCancel={() => { isInteractingRef.current = false; }}
           onPointerLeave={() => { isInteractingRef.current = false; }}
           onFocusCapture={() => { isInteractingRef.current = true; }}
           onBlurCapture={() => { isInteractingRef.current = false; }}
-          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-3 lg:overflow-visible lg:px-6 xl:gap-5 ${hasOverflow ? "justify-start" : "justify-center"}`}
+          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:container lg:gap-5 lg:overflow-visible lg:px-4 lg:py-3 ${hasOverflow ? "justify-start" : "justify-center"}`}
         >
           {categories.map((category, i) => (
             <CardLink
               key={category.id}
               to={category.slug ? `/products?category=${encodeURIComponent(category.slug)}` : "/products"}
               ariaLabel={category.name}
-              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%-8.25rem)/12)] xl:w-[calc((100%-13.75rem)/12)]`}
+              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[140px]`}
             >
               <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
                 <div className="h-full w-full overflow-hidden rounded-full border-2 border-accent/30 bg-muted shadow-sm">
