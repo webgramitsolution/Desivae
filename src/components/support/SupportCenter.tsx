@@ -304,7 +304,8 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
           <button className={classes} key={name} type="button" onClick={() => chooseTopic(shortcut ?? "")}>{content}</button>;
       })}
     </div>}
-    {openChat && hero}
+    {/* the phone-only search above is hidden on desktop, so the banner should not keep its 16px gap there */}
+    {openChat && <div className="lg:!mt-0">{hero}</div>}
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,27%)]">
       <div className="min-w-0 space-y-3">
         <section className={card}><h2 className={`${title} text-xl`}>Popular Help Topics</h2>
