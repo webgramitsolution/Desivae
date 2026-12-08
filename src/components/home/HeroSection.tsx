@@ -126,6 +126,8 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const activeSlide = heroSlides[currentSlide] || heroSlides[0];
   const slideName = activeSlide?.title?.trim() ?? "";
   const heroImageAlt = slideName && !/^untitled slide/i.test(slideName) ? slideName : "desivae offers";
+  // Tall phone box only when every slide has phone artwork; otherwise phones show the full wide banner uncropped.
+  const usePhoneArt = heroSlides.length > 0 && heroSlides.every((s) => s.mobile_image_url);
 
 
   return (
@@ -133,7 +135,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       {!loaded && (
         <div className="container mx-auto px-3 py-4 sm:px-4" aria-hidden="true">
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
-            <div className="w-full animate-pulse rounded-2xl bg-muted aspect-[2/3] md:[aspect-ratio:2172/724]" />
+            <div className="w-full animate-pulse rounded-2xl bg-muted [aspect-ratio:2172/724]" />
             <div className="hidden animate-pulse rounded-2xl bg-muted lg:block" />
           </div>
         </div>
@@ -173,7 +175,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       <div className="container mx-auto px-3 py-4 sm:px-4">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
       <div
-        className="relative w-full overflow-hidden rounded-2xl aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]"
+        className={`relative w-full overflow-hidden rounded-2xl ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "[aspect-ratio:2172/724]"}`}
       >
         <AnimatePresence initial={false}>
           <motion.div
@@ -185,7 +187,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
             className="absolute inset-0"
           >
             <SmartLink to={activeSlide?.cta_link ?? null} ariaLabel={heroImageAlt} className="absolute inset-0 block">
-              {activeSlide?.mobile_image_url && (
+              {usePhoneArt && activeSlide?.mobile_image_url && (
                 <SignedImage src={activeSlide.mobile_image_url} alt={heroImageAlt} className="absolute inset-0 h-full w-full bg-muted object-cover md:hidden" />
               )}
               <SignedImage
@@ -193,7 +195,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
                 alt={heroImageAlt}
                 loading={currentSlide === 0 ? "eager" : "lazy"}
                 {...(currentSlide === 0 ? { fetchPriority: "high" as const } : {})}
-                className={`${activeSlide?.mobile_image_url ? "hidden md:block" : "block"} absolute inset-0 h-full w-full bg-muted object-cover`}
+                className={`${usePhoneArt ? "hidden md:block" : "block"} absolute inset-0 h-full w-full bg-muted object-cover`}
               />
             </SmartLink>
           </motion.div>
@@ -201,11 +203,11 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
 
         {heroSlides.length > 1 && (
           <>
-            <button type="button" onClick={prevSlide} aria-label="Previous slide" className="absolute left-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
-              <ChevronLeft className="h-5 w-5" />
+            <button type="button" onClick={prevSlide} aria-label="Previous slide" className="absolute left-1 top-1/2 z-10 grid h-7 w-7 md:left-2 md:h-9 md:w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
+              <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
             </button>
-            <button type="button" onClick={nextSlide} aria-label="Next slide" className="absolute right-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
-              <ChevronRight className="h-5 w-5" />
+            <button type="button" onClick={nextSlide} aria-label="Next slide" className="absolute right-1 top-1/2 z-10 grid h-7 w-7 md:right-2 md:h-9 md:w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
+              <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />
             </button>
             <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
               {heroSlides.map((_, idx) => (

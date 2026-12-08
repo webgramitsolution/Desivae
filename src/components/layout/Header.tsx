@@ -83,7 +83,7 @@ export function Header() {
               }}
             >
               <SheetTrigger asChild className="md:hidden">
-                <Button variant="ghost" size="icon" className="flex-shrink-0 h-9 w-9" aria-label="Open menu">
+                <Button variant="ghost" size="icon" className="-ml-1.5 flex-shrink-0 h-9 w-9" aria-label="Open menu">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
