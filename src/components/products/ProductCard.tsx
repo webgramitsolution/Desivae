@@ -9,6 +9,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { WishlistButton } from "@/components/products/WishlistButton";
 
 
+// Solid black ▼ on the variant dropdown (same look as distacart.com product cards)
+const SELECT_ARROW = {
+  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%2710%27 viewBox=%270 0 10 10%27%3E%3Cpolygon points=%270,0 10,0 5,5%27 fill=%27%23131313%27/%3E%3C/svg%3E")`,
+  backgroundRepeat: "no-repeat",
+  backgroundSize: "10px 10px",
+  backgroundPosition: "calc(100% - 10px) 50%",
+} as const;
+
 interface ProductCardProps {
   product: {
     id: string;
@@ -188,9 +196,9 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
             </h3>
           </Link>
 
-          <div className="min-h-[2.8em] text-[13px] sm:text-[15px]">
+          <div className="min-h-[2.8em] text-[13px] sm:text-base">
             {discount > 0 && (
-              <span className="block text-xs text-muted-foreground line-through sm:text-[13px]">
+              <span className="block text-xs text-[#585858] line-through sm:text-sm">
                 {formatPrice(mrp)}
               </span>
             )}
@@ -200,14 +208,15 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
             </span>
           </div>
 
-          <div className="mt-auto space-y-2 pt-2">
+          <div className="mt-auto space-y-3 pt-2">
             {sizes.length > 0 && (
               // plain browser dropdown, like distacart.com; it lists only active variations (admin Status switch)
               <select
                 value={selectedSizeId ?? ""}
                 onChange={(e) => setSelectedSizeId(e.target.value)}
                 aria-label={`Size for ${product.name}`}
-                className="h-[30px] w-full rounded-[7px] border border-border bg-white px-2 text-[13px] text-foreground focus:border-foreground focus:outline-none sm:text-sm"
+                style={SELECT_ARROW}
+                className="h-[30px] w-full appearance-none rounded-lg border border-[#ccc] bg-white py-0 pl-[5px] pr-7 text-[13px] text-[#020202] focus:border-foreground focus:outline-none sm:text-sm"
               >
                 {sizes.map((v) => (
                   <option key={v.id} value={v.id}>{v.size}</option>
@@ -218,7 +227,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
               type="button"
               onClick={handleAddToCart}
               disabled={isAdding}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] border border-black bg-white text-[11px] font-semibold uppercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+              className="inline-flex h-[33px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-black bg-white text-[11px] font-semibold uppercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
             >
               {isAdding && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {inCart > 0 ? `Add to cart (${inCart})` : "Add to cart"}
