@@ -50,7 +50,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
     ? (selectedSize.regular_price > 0 ? selectedSize.regular_price : price)
     : (product.regular_price > 0 ? product.regular_price : price);
 
-  const discount = mrp > 0 && price < mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  const discount = price > 0 && mrp > 0 && price < mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -106,8 +106,11 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
             }
             return 0;
           });
-        setSizes(rows);
-        if (rows.length > 0) setSelectedSizeId(rows[0]?.id || null);
+        // only priced variations can be bought; if none is priced yet, list them all
+        const priced = rows.filter((v) => (v.guest_price || v.retail_price) > 0);
+        const list = priced.length > 0 ? priced : rows;
+        setSizes(list);
+        if (list.length > 0) setSelectedSizeId(list[0]?.id || null);
       });
     return () => { cancelled = true; };
   }, [product.id, product.has_variations]);

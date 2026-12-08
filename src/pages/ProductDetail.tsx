@@ -35,6 +35,21 @@ interface Attribute {
   existingAttributeId?: string;
 }
 
+// Natural, unit-aware order for option values: 200gm < 375gm < 1kg, "Pack of 2" < "Pack of 10".
+const unitRank = (raw: string) => {
+  const m = (raw || "").toLowerCase().trim().match(/([\d.]+)\s*(kg|g|gm|gram|l|ltr|litre|ml|pcs|piece|pc)?/);
+  const n = m ? parseFloat(m[1] ?? "") : NaN;
+  if (!m || isNaN(n)) return Number.MAX_SAFE_INTEGER;
+  return n * (["kg", "l", "ltr", "litre"].includes(m[2] || "") ? 1000 : 1);
+};
+const naturalCompare = (a: string, b: string) =>
+  unitRank(a) - unitRank(b) || a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+// A variation's option values in order, e.g. "Jar / 200gm / Pack of 1" + colour -> ["Jar", "200gm", "Pack of 1", "Red"]
+const optionPath = (v: { size: string | null; color: string | null; sku: string | null }) => {
+  const parts = [...(v.size ? v.size.split(" / ") : []), ...(v.color ? [v.color] : [])];
+  return parts.length > 0 ? parts : [v.sku || "Variant"];
+};
+
 interface ProductVariation {
   id: string;
   product_id: string;
@@ -305,34 +320,34 @@ export default function ProductDetail() {
     return { uniqueSizes: sizes, uniqueColors: colors, colorImageMap: imageMap, otherAttributes: others };
   }, [variations, variationAttributes]);
 
-  // Unified, always natural-ordered variation list used by the card selector
+  // Customer-facing variations: natural order compared option by option, and only priced ones
+  // (an unpriced combination can't be bought; if nothing is priced yet, show everything).
   const sortedVariations = useMemo(() => {
-    const rank = (raw: string) => {
-      const s = (raw || "").toLowerCase().trim();
-      const m = s.match(/([\d.]+)\s*(kg|g|gm|gram|l|ltr|litre|ml|pcs|piece|pc)?/);
-      if (!m) return Number.MAX_SAFE_INTEGER;
-      const n = parseFloat(m[1] ?? "");
-      if (isNaN(n)) return Number.MAX_SAFE_INTEGER;
-      const unit = m[2] || "";
-      const mult = unit === "kg" || unit === "l" || unit === "ltr" || unit === "litre" ? 1000 : 1;
-      return n * mult;
-    };
-    const label = (v: any) => [v.size, v.color].filter(Boolean).join(" ") || v.sku || "";
-    return [...variations].sort((a, b) => {
-      const la = label(a);
-      const lb = label(b);
-      const d = rank(la) - rank(lb);
-      if (d) return d;
-      return la.localeCompare(lb, undefined, { numeric: true, sensitivity: "base" });
+    const sorted = [...variations].sort((a, b) => {
+      const pa = optionPath(a), pb = optionPath(b);
+      for (let k = 0; k < Math.max(pa.length, pb.length); k++) {
+        const d = naturalCompare(pa[k] ?? "", pb[k] ?? "");
+        if (d) return d;
+      }
+      return 0;
     });
+    const priced = sorted.filter((v) => Number(v.guest_price || v.retail_price || 0) > 0);
+    return priced.length > 0 ? priced : sorted;
   }, [variations]);
 
-  const variationAttributeLabel = useMemo(() => {
-    const names = variationAttributes.map((attribute) => attribute.name.trim()).filter(Boolean);
-    if (names.length === 0) return "Option";
-    if (names.length === 1) return names[0] as string;
-    return names.join(" / ");
-  }, [variationAttributes]);
+  // One row of buttons per option (Type, Size, Pack …) like a typical store, instead of one button per combination.
+  const optionLevels = useMemo(() => {
+    const paths = sortedVariations.map(optionPath);
+    const depth = Math.max(0, ...paths.map((p) => p.length));
+    const hasColor = sortedVariations.some((v) => v.color);
+    return Array.from({ length: depth }, (_, k) => {
+      const values = [...new Set(paths.map((p) => p[k]).filter((x): x is string => Boolean(x)))].sort(naturalCompare);
+      const attribute = variationAttributes.find((a) => values.every((x) => a.values.includes(x)));
+      const name = attribute?.name ?? (hasColor && k === depth - 1 ? "Colour" : depth === 1 ? "Option" : `Option ${k + 1}`);
+      return { name, values };
+    });
+  }, [sortedVariations, variationAttributes]);
+
 
   const selectedVariation = useMemo(() => {
     if (!product?.has_variations || variations.length === 0) return null;
@@ -458,6 +473,26 @@ export default function ProductDetail() {
     }
   };
 
+  const selectedPath = selectedVariation ? optionPath(selectedVariation) : [];
+  // A value is "available" if some variation has it together with the options already chosen above it.
+  const isOptionAvailable = (level: number, value: string) =>
+    sortedVariations.some((v) => {
+      const p = optionPath(v);
+      return p[level] === value && p.slice(0, level).every((x, k) => x === selectedPath[k]);
+    });
+  // Pick the variation with this value that keeps as many of the current choices as possible (earlier options weigh more).
+  const handleOptionSelect = (level: number, value: string) => {
+    let best: ProductVariation | undefined;
+    let bestScore = -1;
+    for (const v of sortedVariations) {
+      const p = optionPath(v);
+      if (p[level] !== value) continue;
+      const score = p.reduce((s, x, k) => s + (k !== level && x === selectedPath[k] ? 2 ** (p.length - k) : 0), 0);
+      if (score > bestScore) { best = v; bestScore = score; }
+    }
+    if (best) handleVariantSelect(best.id);
+  };
+
   const handleVariantSelect = (variantId: string) => {
     setSelectedVariationId(variantId);
     const variant = variations.find(v => v.id === variantId);
@@ -526,7 +561,7 @@ export default function ProductDetail() {
   const imgIndex = Math.max(0, productImages.indexOf((selectedImage || productImages[0]) as string));
   const stepImage = (delta: number) =>
     setSelectedImage(productImages[(imgIndex + delta + productImages.length) % productImages.length] as string);
-  const discountPct = currentMrp > currentPrice ? Math.round(((currentMrp - currentPrice) / currentMrp) * 100) : 0;
+  const discountPct = currentPrice > 0 && currentMrp > currentPrice ? Math.round(((currentMrp - currentPrice) / currentMrp) * 100) : 0;
   const isBestSeller = (product.tags || []).some((t) => /best[\s_-]*seller/i.test(t));
   const buyDisabled = isAddingToCart || isBuyingNow || !moqValid;
   const aboutText = product.short_description || product.description;
@@ -693,28 +728,34 @@ export default function ProductDetail() {
               </div>
 
               {sortedVariations.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="mr-1 text-sm font-semibold text-foreground">{variationAttributeLabel}:</span>
-                  {sortedVariations.map((v) => {
-                    const label = [v.size, v.color].filter(Boolean).join(" ") || v.sku || "Variant";
-                    const isSelected = selectedVariation?.id === v.id;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => handleVariantSelect(v.id)}
-                        className={cn(
-                          "min-w-[56px] rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
-                          isSelected
-                            ? "border-[#5a4fcf] bg-[#5a4fcf] text-white"
-                            : "border-border bg-white text-foreground hover:border-[#5a4fcf]"
-                        )}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                <div className="space-y-3">
+                  {optionLevels.map((level, k) => (
+                    <div key={`${level.name}-${k}`} className="flex flex-wrap items-center gap-2" role="group" aria-label={level.name}>
+                      <span className="mr-1 min-w-[3.5rem] text-sm font-semibold text-foreground">{level.name}:</span>
+                      {level.values.map((value) => {
+                        const isSelected = selectedPath[k] === value;
+                        const available = isOptionAvailable(k, value);
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => handleOptionSelect(k, value)}
+                            className={cn(
+                              "min-w-[56px] rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                              isSelected
+                                ? "border-[#5a4fcf] bg-[#5a4fcf] text-white"
+                                : available
+                                  ? "border-border bg-white text-foreground hover:border-[#5a4fcf]"
+                                  : "border-dashed border-border bg-white text-muted-foreground/70 hover:border-[#5a4fcf]"
+                            )}
+                          >
+                            {value}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               )}
 
