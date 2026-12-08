@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Star } from "lucide-react";
+import { Star, StarHalf } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export function ReviewsSummary({ productId }: { productId: string }) {
@@ -17,29 +17,34 @@ export function ReviewsSummary({ productId }: { productId: string }) {
 
   if (count === 0) return null;
 
+  // Same rounding as the reference: .3–.7 shows a half star, above .7 a full one.
+  const full = Math.floor(avg) + (avg % 1 > 0.7 ? 1 : 0);
+  const half = avg % 1 >= 0.3 && avg % 1 <= 0.7;
+
   return (
     <div
-      className="inline-flex items-center gap-2.5 rounded-lg border border-[#e2e8e1] bg-[#f3f9f2] px-2.5 py-1.5"
+      className="flex h-7 items-center overflow-hidden rounded border border-[#e2e8e1] bg-[#f3f9f2] px-2 py-0.5 font-[Inter,system-ui,sans-serif]"
       aria-label={`Rated ${avg} out of 5 from ${count} reviews`}
     >
-      <div className="flex items-center gap-0.5" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => {
-          const fill = Math.min(1, Math.max(0, avg - i)) * 100;
-          return (
-            <span key={i} className="relative h-4 w-4 sm:h-5 sm:w-5">
-              <Star className="absolute inset-0 h-full w-full fill-[#e5e7eb] text-[#e5e7eb]" />
-              <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill}%` }}>
-                <Star className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c] sm:h-5 sm:w-5" />
-              </span>
-            </span>
-          );
-        })}
+      <div className="flex h-full items-center gap-0.5 border-r border-[#d1d7d0] pr-1">
+        <div className="mr-1 flex items-center gap-0.5" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((star) =>
+            star <= full ? (
+              <Star key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />
+            ) : star === full + 1 && half ? (
+              <StarHalf key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />
+            ) : (
+              <Star key={star} className="h-4 w-4 text-muted-foreground" />
+            ),
+          )}
+        </div>
+        <span className="text-base font-bold leading-none text-foreground">{avg}/5</span>
       </div>
-      <span className="text-base font-bold leading-none text-foreground sm:text-lg">{avg}/5</span>
-      <span className="h-5 w-px bg-[#d1d7d0]" aria-hidden="true" />
-      <span className="whitespace-nowrap text-sm font-medium leading-none text-foreground sm:text-base">
-        {count} {count === 1 ? "review" : "reviews"}
-      </span>
+      <div className="hidden sm:block">
+        <span className="whitespace-nowrap pl-2 text-sm font-medium leading-none text-foreground">
+          {count} {count === 1 ? "review" : "reviews"}
+        </span>
+      </div>
     </div>
   );
 }
