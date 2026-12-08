@@ -7,8 +7,6 @@ import { PromoBanners } from "@/components/home/PromoBanners";
 import { OffersDeals } from "@/components/home/OffersDeals";
 import { HomeProductTabs } from "@/components/home/HomeProductTabs";
 import { TaggedProductSection } from "@/components/home/TaggedProductSection";
-import { AboutUsSection } from "@/components/home/AboutUsSection";
-import { WhyChoosedesivae } from "@/components/home/WhyChooseDesivae";
 
 import { BlogSection } from "@/components/home/BlogSection";
 
@@ -60,8 +58,6 @@ const Index = () => {
           panelLabelBottom="Sellers"
         />
 
-        <AboutUsSection />
-        <WhyChoosedesivae />
 
         
         <BlogSection />
