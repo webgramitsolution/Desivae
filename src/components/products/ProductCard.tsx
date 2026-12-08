@@ -7,6 +7,7 @@ import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
 import { supabase } from "@/integrations/supabase/client";
 import { WishlistButton } from "@/components/products/WishlistButton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 interface ProductCardProps {
@@ -97,8 +98,14 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
               const unit = match[2] ?? "";
               return value * (["kg", "l", "ltr", "litre"].includes(unit) ? 1000 : 1);
             };
-            const difference = toBaseUnit(a.size) - toBaseUnit(b.size);
-            return difference || a.size.localeCompare(b.size, undefined, { numeric: true, sensitivity: "base" });
+            // compare option by option ("Jar / 200gm / Pack of 1"), so each option keeps its own order
+            const pa = a.size.split(" / "), pb = b.size.split(" / ");
+            for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+              const x = pa[i] ?? "", y = pb[i] ?? "";
+              const difference = toBaseUnit(x) - toBaseUnit(y) || x.localeCompare(y, undefined, { numeric: true, sensitivity: "base" });
+              if (difference) return difference;
+            }
+            return 0;
           });
         setSizes(rows);
         if (rows.length > 0) setSelectedSizeId(rows[0]?.id || null);
@@ -193,16 +200,22 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
 
           <div className="mt-auto space-y-2 pt-2">
             {sizes.length > 0 && (
-              <select
-                value={selectedSizeId ?? ""}
-                onChange={(e) => setSelectedSizeId(e.target.value)}
-                aria-label={`Size for ${product.name}`}
-                className="h-9 w-full rounded-[7px] border border-border bg-white px-2 text-xs text-foreground focus:border-foreground focus:outline-none sm:text-[13px]"
-              >
-                {sizes.map((v) => (
-                  <option key={v.id} value={v.id}>{v.size}</option>
-                ))}
-              </select>
+              // compact list (about 8 rows, then scrolls) instead of the browser's full-height native list
+              <Select value={selectedSizeId ?? undefined} onValueChange={setSelectedSizeId}>
+                <SelectTrigger
+                  aria-label={`Size for ${product.name}`}
+                  className="h-9 w-full rounded-[7px] border-border bg-white px-2 text-left text-xs text-foreground focus:ring-0 focus:ring-offset-0 data-[state=open]:border-foreground sm:text-[13px] [&>span]:truncate"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-64">
+                  {sizes.map((v) => (
+                    <SelectItem key={v.id} value={v.id} className="py-1.5 text-xs sm:text-[13px]">
+                      {v.size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
             <button
               type="button"
