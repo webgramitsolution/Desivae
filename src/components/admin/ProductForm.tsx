@@ -53,6 +53,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { ImageUpload, GalleryUpload } from "@/components/admin/ImageUpload";
+import { VariationTable, type VariationField } from "@/components/admin/VariationTable";
 
 type Product = Tables<"products">;
 type Category = Tables<"categories">;
@@ -224,7 +225,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   // Variations
   const [variations, setVariations] = useState<VariationData[]>([]);
   const [existingVariations, setExistingVariations] = useState<ProductVariation[]>([]);
-  const [expandedColorGroup, setExpandedColorGroup] = useState<string | null>(null);
+  const [productDataLoaded, setProductDataLoaded] = useState(!product);
 
   // Shipping
   const [weight, setWeight] = useState(product?.weight?.toString() || "0");
@@ -349,6 +350,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         sale_end_date: (v as any).sale_end_date || "",
       })));
     }
+    setProductDataLoaded(true);
   };
 
   const generateSlug = (text: string) => {
@@ -414,11 +416,11 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     ));
   };
 
-  const generateVariations = () => {
+  const generateVariations = (silent = false) => {
     const variationAttrs = attributes.filter(a => a.usedForVariations && a.values.length > 0);
-    
+
     if (variationAttrs.length === 0) {
-      toast({ title: "No attributes", description: "Add attribute values marked for variations first", variant: "destructive" });
+      if (!silent) toast({ title: "No attributes", description: "Add attribute values marked for variations first", variant: "destructive" });
       return;
     }
 
@@ -449,12 +451,28 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     const colors = colorAttr?.values.length ? colorAttr.values : [null];
     
     const newVariations: VariationData[] = [];
-    
+    // values of a variation as a set, to carry prices over when an attribute is added
+    const partsOf = (size: string | null, color: string | null) => [...(size ? size.split(" / ") : []), ...(color ? [color] : [])];
+
     sizeValues.forEach(size => {
       colors.forEach(color => {
         const existing = variations.find(v => v.size === size && v.color === color);
+        // closest earlier combination contained in this one (e.g. "Jar / 200mg" for "Jar / 200mg / Pack of 2")
+        const parts = partsOf(size, color);
+        const ancestor = existing ? undefined : variations
+          .map(v => ({ v, p: partsOf(v.size, v.color) }))
+          .filter(({ p }) => p.length > 0 && p.length < parts.length && p.every(x => parts.includes(x)))
+          .sort((a, b) => b.p.length - a.p.length)[0]?.v;
         if (existing) {
           newVariations.push(existing);
+        } else if (ancestor) {
+          const { id: _id, ...carried } = ancestor;
+          newVariations.push({
+            ...carried,
+            size,
+            color,
+            sku: `${sku || "SKU"}-${size || ""}${color ? `-${color}` : ""}`.toUpperCase().replace(/[^A-Z0-9-]/g, "-").replace(/--+/g, "-"),
+          });
         } else {
           newVariations.push({
             sku: `${sku || "SKU"}-${size || ""}${color ? `-${color}` : ""}`.toUpperCase().replace(/[^A-Z0-9-]/g, "-").replace(/--+/g, "-"),
@@ -481,7 +499,42 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     });
     
     setVariations(newVariations);
-    toast({ title: "Variations Generated", description: `${newVariations.length} variations created` });
+    if (!silent) toast({ title: "Variations Generated", description: `${newVariations.length} variations created` });
+  };
+
+  // Columns of the variation table: non-colour attributes in order, then colour (matches the stored size/color format)
+  const isColorName = (n: string) => ["color", "colour"].includes(n.toLowerCase().trim());
+  const variationAttrsInUse = attributes.filter(a => a.usedForVariations && a.values.length > 0);
+  const variationHasColor = variationAttrsInUse.some(a => isColorName(a.name));
+  const variationColumns = [
+    ...variationAttrsInUse.filter(a => !isColorName(a.name)),
+    ...variationAttrsInUse.filter(a => isColorName(a.name)).slice(0, 1),
+  ].map(a => ({ name: a.name, values: a.values }));
+
+  // Keep the table in sync with the attributes: adding/removing an attribute or value regenerates the
+  // combinations (entered prices are kept). A saved product's rows are left as stored until the admin edits attributes.
+  const variationAttrKey = JSON.stringify(variationAttrsInUse.map(a => [a.name, a.values]));
+  const attrKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (productType !== "variable" || !productDataLoaded) return;
+    const prev = attrKeyRef.current;
+    attrKeyRef.current = variationAttrKey;
+    if (prev === null || prev === variationAttrKey) {
+      if (prev === null && variations.length === 0 && variationAttrKey !== "[]") generateVariations(true);
+      return;
+    }
+    if (variationAttrKey === "[]") setVariations([]);
+    else generateVariations(true);
+  }, [variationAttrKey, productType, productDataLoaded]);
+
+  const changeVariationField = (index: number, field: VariationField, value: number | string | boolean) => {
+    const patch: Partial<VariationData> =
+      field === "mrp" ? { regular_price: value as number, shop_regular_price: value as number, retail_regular_price: value as number }
+      : field === "sale" ? { guest_price: value as number, shop_price: value as number, retail_price: value as number }
+      : field === "stock" ? { stock_quantity: value as number }
+      : field === "image" ? { color_image: value as string }
+      : { is_active: value as boolean };
+    setVariations(prev => prev.map((v, i) => (i === index ? { ...v, ...patch } : v)));
   };
 
   const updateVariation = (index: number, field: keyof VariationData, value: string | number | boolean | string[]) => {
@@ -532,6 +585,9 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
       variations.length
     );
   };
+
+  // "Save Variations": save without leaving the form; a live product stays live, a new or draft product stays a draft.
+  const saveVariations = () => handleSave(!product?.is_active, false, true);
 
   const handleCloseWithAutoDraft = async () => {
     if (isSaving) return;
@@ -589,7 +645,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     };
   }, []);
 
-  const handleSave = async (asDraft = false, silent = false) => {
+  const handleSave = async (asDraft = false, silent = false, stayOpen = false) => {
     if (inflightRef.current) await inflightRef.current; // never race an auto-save into a duplicate insert
     const productName = name.trim() || (silent ? "Untitled product" : "");
     if (!productName) {
@@ -808,6 +864,11 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
 
       if (silent) {
         setAutoSavedAt(new Date());
+        return;
+      }
+      if (stayOpen) {
+        toast({ title: "Variations saved", description: `${variations.length} variation(s) saved${asDraft ? " (draft)" : ""}.` });
+        setIsSaving(false);
         return;
       }
       savedExplicitlyRef.current = true; // stop auto-draft so it can't flip a published product back to Draft
@@ -1309,331 +1370,23 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                 <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
                                 <p>No variations yet.</p>
                                 <p className="text-sm mb-4">Add attributes in the Attributes tab first, then generate variations.</p>
-                                <Button type="button" onClick={generateVariations} variant="default">
+                                <Button type="button" onClick={() => generateVariations()} variant="default">
                                   <RefreshCw className="h-4 w-4 mr-2" />
                                   Generate Variations from Attributes
                                 </Button>
                               </div>
-                            ) : (() => {
-                              const isColorAttrCheck = (n: string) => {
-                                const lower = n.toLowerCase().trim();
-                                return lower === "color" || lower === "colour";
-                              };
-                              const hasColorAttr = attributes.some(a => isColorAttrCheck(a.name) && a.usedForVariations);
-                              const hasSizeAttr = attributes.some(a => !isColorAttrCheck(a.name) && a.usedForVariations);
-                              const hasBoth = hasColorAttr && hasSizeAttr;
-
-                              // Group variations by color when both color+size exist
-                              if (hasBoth) {
-                                const colorGroups: Record<string, { indices: number[]; variations: VariationData[] }> = {};
-                                variations.forEach((v, i) => {
-                                  const color = v.color || "Default";
-                                  if (!colorGroups[color]) colorGroups[color] = { indices: [], variations: [] };
-                                  colorGroups[color].indices.push(i);
-                                  colorGroups[color].variations.push(v);
-                                });
-
-                                return (
-                                  <div className="space-y-4">
-                                    <div className="flex items-center justify-between">
-                                      <p className="text-sm text-muted-foreground">
-                                        {Object.keys(colorGroups).length} color(s), {variations.length} total variation(s)
-                                      </p>
-                                      <Button type="button" onClick={generateVariations} variant="outline" size="sm">
-                                        <RefreshCw className="h-3 w-3 mr-1" /> Regenerate
-                                      </Button>
-                                    </div>
-
-                                    {Object.entries(colorGroups).map(([color, group]) => {
-                                      const firstIdx = group.indices[0];
-                                      const firstVar = group.variations[0];
-                                      return (
-                                        <Collapsible 
-                                          key={color} 
-                                          open={expandedColorGroup === color}
-                                          onOpenChange={() => setExpandedColorGroup(expandedColorGroup === color ? null : color)}
-                                        >
-                                          <div className="border rounded-lg overflow-hidden">
-                                            <CollapsibleTrigger className="w-full flex items-center justify-between p-3 bg-muted/20 hover:bg-muted/40">
-                                              <div className="flex items-center gap-3">
-                                                <Badge variant="default">{color}</Badge>
-                                                <span className="text-xs text-muted-foreground">
-                                                  {group.variations.length} size(s)
-                                                </span>
-                                              </div>
-                                              {expandedColorGroup === color ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-                                            </CollapsibleTrigger>
-                                            <CollapsibleContent>
-                                              <div className="p-4 border-t space-y-4">
-                                                {/* Image upload ONCE per color */}
-                                                <div className="grid grid-cols-2 gap-4">
-                                                  <div className="space-y-1.5">
-                                                    <Label className="text-xs font-semibold">Feature Image ({color})</Label>
-                                                    <div className="max-w-[100px]">
-                                                      <ImageUpload
-                                                        value={firstVar?.color_image || ""}
-                                                        onChange={(url) => {
-                                                          // Apply same image to all size variations of this color
-                                                          group.indices.forEach(idx => updateVariation(idx, "color_image", url));
-                                                        }}
-                                                        bucket="product-images"
-                                                        compact
-                                                      />
-                                                    </div>
-                                                  </div>
-                                                  <div className="space-y-1.5">
-                                                    <Label className="text-xs font-semibold">Gallery ({firstVar?.gallery_images?.length || 0})</Label>
-                                                    <div className="max-w-[200px]">
-                                                      <GalleryUpload
-                                                        value={firstVar?.gallery_images || []}
-                                                        onChange={(urls) => {
-                                                          // Apply same gallery to all size variations of this color
-                                                          group.indices.forEach(idx => updateVariation(idx, "gallery_images", urls));
-                                                        }}
-                                                        bucket="product-images"
-                                                        maxImages={6}
-                                                      />
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                {/* Size rows - compact table */}
-                                                <div className="border rounded-lg overflow-x-auto">
-                                                  <Table className="min-w-[600px]">
-                                                    <TableHeader>
-                                                      <TableRow className="bg-muted/30">
-                                                        <TableHead className="text-xs py-2 w-20">Size</TableHead>
-                                                        <TableHead className="text-xs py-2">MRP (₹)</TableHead>
-                                                        <TableHead className="text-xs py-2">Sale (₹)</TableHead>
-                                                        <TableHead className="text-xs py-2">MOQ</TableHead>
-                                                        <TableHead className="text-xs py-2">Stock</TableHead>
-                                                        <TableHead className="text-xs py-2">SKU</TableHead>
-                                                        <TableHead className="text-xs py-2 w-16">Active</TableHead>
-                                                        <TableHead className="text-xs py-2 w-10"></TableHead>
-                                                      </TableRow>
-                                                    </TableHeader>
-                                                    <TableBody>
-                                                      {group.indices.map((varIdx, si) => {
-                                                        const v = variations[varIdx];
-                                                        return (
-                                                          <TableRow key={varIdx}>
-                                                            <TableCell className="py-1.5">
-                                                              <Badge variant="outline" className="text-xs">{v?.size || "-"}</Badge>
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Input
-                                                                type="number"
-                                                                value={v?.regular_price || 0}
-                                                                onChange={(e) => {
-                                                                  const val = parseFloat(e.target.value) || 0;
-                                                                  updateVariation(varIdx, "regular_price", val);
-                                                                  updateVariation(varIdx, "shop_regular_price", val);
-                                                                  updateVariation(varIdx, "retail_regular_price", val);
-                                                                }}
-                                                                className="h-7 text-xs w-20"
-                                                                placeholder="0"
-                                                              />
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Input
-                                                                type="number"
-                                                                value={v?.guest_price || 0}
-                                                                onChange={(e) => {
-                                                                  const val = parseFloat(e.target.value) || 0;
-                                                                  updateVariation(varIdx, "guest_price", val);
-                                                                  updateVariation(varIdx, "shop_price", val);
-                                                                  updateVariation(varIdx, "retail_price", val);
-                                                                }}
-                                                                className="h-7 text-xs w-20"
-                                                                placeholder="0"
-                                                              />
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Input
-                                                                type="number"
-                                                                value={v?.retail_moq || ""}
-                                                                onChange={(e) => {
-                                                                  const val = parseInt(e.target.value) || 0;
-                                                                  updateVariation(varIdx, "retail_moq", val);
-                                                                  updateVariation(varIdx, "shop_moq", val);
-                                                                }}
-                                                                className="h-7 text-xs w-16"
-                                                                placeholder="Optional"
-                                                              />
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Input
-                                                                type="number"
-                                                                value={v?.stock_quantity || 0}
-                                                                onChange={(e) => updateVariation(varIdx, "stock_quantity", parseInt(e.target.value) || 0)}
-                                                                className="h-7 text-xs w-16"
-                                                                placeholder="0"
-                                                              />
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Input
-                                                                value={v?.sku || ""}
-                                                                onChange={(e) => updateVariation(varIdx, "sku", e.target.value)}
-                                                                className="h-7 text-xs w-24"
-                                                                placeholder="SKU"
-                                                              />
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Switch
-                                                                checked={v?.is_active ?? true}
-                                                                onCheckedChange={(checked) => updateVariation(varIdx, "is_active", checked)}
-                                                              />
-                                                            </TableCell>
-                                                            <TableCell className="py-1.5">
-                                                              <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => removeVariation(varIdx)}
-                                                                className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                                                              >
-                                                                <Trash2 className="h-3 w-3" />
-                                                              </Button>
-                                                            </TableCell>
-                                                          </TableRow>
-                                                        );
-                                                      })}
-                                                    </TableBody>
-                                                  </Table>
-                                                </div>
-                                              </div>
-                                            </CollapsibleContent>
-                                          </div>
-                                        </Collapsible>
-                                      );
-                                    })}
-                                  </div>
-                                );
-                              }
-
-                              // Non-grouped: one simple table, a column per attribute (Type | Weight | Pack …) and a row per variation
-                              const optionNames = attributes.filter(a => a.usedForVariations && !isColorAttrCheck(a.name)).map(a => a.name);
-                              const colorName = attributes.find(a => a.usedForVariations && isColorAttrCheck(a.name))?.name;
-                              const optionCols = optionNames.length > 0 ? optionNames : (variations.some(v => v.size) ? ["Variation"] : []);
-                              const optionValues = (v: VariationData) => {
-                                const parts = (v.size || "").split(" / ");
-                                // values are stored joined with " / "; fall back to the whole text if they don't split evenly
-                                return parts.length === optionCols.length ? parts : [v.size || "—", ...optionCols.slice(1).map(() => "")];
-                              };
-                              return (
-                                <div className="space-y-3">
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="text-sm text-muted-foreground">
-                                      {variations.length} variation(s) — add MRP, sale price, stock and an optional image for each
-                                    </p>
-                                    <Button type="button" onClick={generateVariations} variant="outline" size="sm">
-                                      <RefreshCw className="h-3 w-3 mr-1" /> Regenerate
-                                    </Button>
-                                  </div>
-
-                                  <div className="border rounded-lg overflow-x-auto">
-                                    <Table>
-                                      <TableHeader>
-                                        <TableRow className="bg-muted/30">
-                                          <TableHead className="px-2 text-xs py-2 w-10">#</TableHead>
-                                          {optionCols.map(n => <TableHead key={n} className="text-xs py-2 whitespace-nowrap">{n}</TableHead>)}
-                                          {colorName && <TableHead className="px-2 text-xs py-2 whitespace-nowrap">{colorName}</TableHead>}
-                                          <TableHead className="px-2 text-xs py-2 w-24 whitespace-nowrap">MRP (₹)</TableHead>
-                                          <TableHead className="px-2 text-xs py-2 w-24 whitespace-nowrap">Sale price (₹) *</TableHead>
-                                          <TableHead className="px-2 text-xs py-2 w-24">Stock</TableHead>
-                                          <TableHead className="px-2 text-xs py-2 w-[120px]">Image</TableHead>
-                                          <TableHead className="px-2 text-xs py-2 w-14">Active</TableHead>
-                                          <TableHead className="px-2 text-xs py-2 w-10"></TableHead>
-                                        </TableRow>
-                                      </TableHeader>
-                                      <TableBody>
-                                        {variations.map((variation, index) => (
-                                          <TableRow key={variation.id || index} className={variation.is_active ? "" : "opacity-60"}>
-                                            <TableCell className="px-2 py-2 text-xs text-muted-foreground">{index + 1}</TableCell>
-                                            {optionValues(variation).map((value, i) => (
-                                              <TableCell key={i} className="px-2 py-2 text-sm font-medium whitespace-nowrap">{value}</TableCell>
-                                            ))}
-                                            {colorName && <TableCell className="px-2 py-2 text-sm font-medium whitespace-nowrap">{variation.color || "—"}</TableCell>}
-                                            <TableCell className="px-2 py-2">
-                                              <Input
-                                                type="number"
-                                                min={0}
-                                                value={variation.regular_price || ""}
-                                                onChange={(e) => {
-                                                  const val = parseFloat(e.target.value) || 0;
-                                                  updateVariation(index, "regular_price", val);
-                                                  updateVariation(index, "shop_regular_price", val);
-                                                  updateVariation(index, "retail_regular_price", val);
-                                                }}
-                                                className="h-9 w-20"
-                                                placeholder="0"
-                                                aria-label={`MRP for variation ${index + 1}`}
-                                              />
-                                            </TableCell>
-                                            <TableCell className="px-2 py-2">
-                                              <Input
-                                                type="number"
-                                                min={0}
-                                                value={variation.guest_price || ""}
-                                                onChange={(e) => {
-                                                  const val = parseFloat(e.target.value) || 0;
-                                                  updateVariation(index, "guest_price", val);
-                                                  updateVariation(index, "shop_price", val);
-                                                  updateVariation(index, "retail_price", val);
-                                                }}
-                                                className="h-9 w-20"
-                                                placeholder="0"
-                                                aria-label={`Sale price for variation ${index + 1}`}
-                                              />
-                                            </TableCell>
-                                            <TableCell className="px-2 py-2">
-                                              <Input
-                                                type="number"
-                                                min={0}
-                                                value={variation.stock_quantity || ""}
-                                                onChange={(e) => updateVariation(index, "stock_quantity", parseInt(e.target.value) || 0)}
-                                                className="h-9 w-16"
-                                                placeholder="0"
-                                                aria-label={`Stock for variation ${index + 1}`}
-                                              />
-                                            </TableCell>
-                                            <TableCell className="px-2 py-2">
-                                              {/* optional image: icon buttons when empty, small thumbnail when set */}
-                                              <div className="w-[104px] [&_button]:px-2 [&_img]:h-10 [&_img]:w-10">
-                                                <ImageUpload
-                                                  value={variation.color_image}
-                                                  onChange={(url) => updateVariation(index, "color_image", url)}
-                                                  bucket="product-images"
-                                                  compact
-                                                />
-                                              </div>
-                                            </TableCell>
-                                            <TableCell className="px-2 py-2">
-                                              <Switch
-                                                checked={variation.is_active}
-                                                onCheckedChange={(checked) => updateVariation(index, "is_active", checked)}
-                                                aria-label={`Variation ${index + 1} active`}
-                                              />
-                                            </TableCell>
-                                            <TableCell className="px-2 py-2">
-                                              <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => removeVariation(index)}
-                                                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                                                aria-label={`Remove variation ${index + 1}`}
-                                              >
-                                                <Trash2 className="h-4 w-4" />
-                                              </Button>
-                                            </TableCell>
-                                          </TableRow>
-                                        ))}
-                                      </TableBody>
-                                    </Table>
-                                  </div>
-                                </div>
-                              );
-                            })()}
+                            ) : (
+                              <VariationTable
+                                variations={variations}
+                                columns={variationColumns}
+                                hasColor={variationHasColor}
+                                onChange={changeVariationField}
+                                onRemove={removeVariation}
+                                onRegenerate={() => generateVariations()}
+                                onSave={saveVariations}
+                                saving={isSaving}
+                              />
+                            )}
                           </TabsContent>
                         )}
                       </div>
