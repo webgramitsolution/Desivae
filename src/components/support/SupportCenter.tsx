@@ -290,13 +290,11 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
   );
 
   return <section className="space-y-4" aria-labelledby={openChat ? "support-heading" : "support-hero-heading"}>
-    {openChat && <div>
-      <h1 id="support-heading" className={`${title} text-3xl`}>Support</h1>
-      <p className="mt-1 text-muted-foreground">Find answers, contact us or raise a support request.</p>
-    </div>}
+    {/* In the user dashboard the visible title and shortcut cards are hidden; the title stays for screen readers. */}
+    {openChat && <h1 id="support-heading" className="sr-only">Support</h1>}
     {searchForm(true)}
     {!openChat && hero}
-    <div className="grid grid-cols-4 gap-2 lg:gap-3">
+    {!openChat && <div className="grid grid-cols-4 gap-2 lg:gap-3">
       {shortcuts.map(({ icon: Icon, title: name, label, body, to, topic: shortcut, tone }) => {
         const content = <><span className={`mb-2 inline-flex rounded-full p-2 ${tone}`}><Icon size={21} /></span>
           <span className={`block text-xs leading-tight lg:text-base ${title}`}>{name}</span><span className="mt-1 hidden text-sm text-slate-600 lg:block">{body}</span>
@@ -305,10 +303,10 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
         return to ? <Link className={classes} key={name} to={to}>{content}</Link> :
           <button className={classes} key={name} type="button" onClick={() => chooseTopic(shortcut ?? "")}>{content}</button>;
       })}
-    </div>
+    </div>}
     {openChat && hero}
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,27%)]">
-      <div className={`min-w-0 space-y-3 ${openChat ? "lg:max-h-[min(65dvh,40rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2" : ""}`}>
+      <div className="min-w-0 space-y-3">
         <section className={card}><h2 className={`${title} text-xl`}>Popular Help Topics</h2>
           <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             {popularTopics.map(({ icon: Icon, name, topic: key, detail, tone }) => <button type="button" key={name}
@@ -329,7 +327,7 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
           </Accordion></div> : <p className="mt-3 text-sm text-muted-foreground">No matching answers. Try another search or contact support.</p>}
         </section>
       </div>
-      <aside className={`${card} lg:sticky ${openChat ? "lg:top-0" : "lg:top-40"}`}><h2 className={`${title} text-xl`}>Contact Us</h2>
+      <aside className={`${card} lg:sticky lg:self-start ${openChat ? "lg:top-4" : "lg:top-40"}`}><h2 className={`${title} text-xl`}>Contact Us</h2>
         <p className="mt-1 text-sm text-muted-foreground">Get in touch with our support team.</p>
         <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
           {contactOptions.map(({ icon: Icon, title: name, label, mobile, description, action, tone }) =>
