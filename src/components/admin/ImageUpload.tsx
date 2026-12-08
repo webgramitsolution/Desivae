@@ -299,7 +299,7 @@ export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function
         </div>
       )}
       
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant="outline"
@@ -499,7 +499,7 @@ export function GalleryUpload({ value, onChange, bucket = "product-images", maxI
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant="outline"
