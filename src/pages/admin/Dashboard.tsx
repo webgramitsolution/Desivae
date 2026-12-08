@@ -195,6 +195,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2">
           <LiveOrders />
         </div>
+        <div className="admin-sticky-aside">
         <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold text-foreground">Order status</h2>
           <p className="text-xs text-muted-foreground">All time</p>
@@ -216,6 +217,7 @@ export default function AdminDashboard() {
             })}
           </ul>
         </section>
+        </div>
       </div>
     </div>
   );

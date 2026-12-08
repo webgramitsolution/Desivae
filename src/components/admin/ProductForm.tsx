@@ -1771,7 +1771,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         </div>
 
         {/* ==================== RIGHT COLUMN - Sidebar ==================== */}
-        <div className="space-y-4">
+        <div className="admin-sticky-aside space-y-4">
           
           {/* Publish Box */}
           <CollapsibleSection id="publish" title="Publish" openSections={openSections} toggleSection={toggleSection}>

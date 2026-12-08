@@ -334,7 +334,7 @@ export default function AdminCategories() {
               </div>
 
               {/* Sidebar */}
-              <div className="space-y-6">
+              <div className="admin-sticky-aside space-y-6">
                 <Card className="shadow-card">
                   <CardHeader>
                     <CardTitle>Organization</CardTitle>

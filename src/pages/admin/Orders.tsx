@@ -486,7 +486,7 @@ export default function AdminOrders() {
           </div>
 
           {/* Right column - Customer Info */}
-          <div className="space-y-6">
+          <div className="admin-sticky-aside space-y-6">
             {/* Ekart Sync Timeline */}
             <Card className="shadow-card overflow-hidden">
               <CardContent className="pt-6">
