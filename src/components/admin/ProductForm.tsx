@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -549,8 +549,50 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     await handleSave(true);
   };
 
-  const handleSave = async (asDraft = false) => {
-    if (!name.trim()) {
+  // Auto-draft: a new product (or an existing draft) saves itself as Draft every 15s and whenever the
+  // admin leaves (sidebar link, tab switch, refresh, close), so unsaved work is never lost.
+  // Live products are never auto-saved; their changes still need "Update".
+  const canAutoDraft = !product || product.is_active === false;
+  const draftIdRef = useRef<string | null>(null);
+  const draftSlugRef = useRef(`draft-${Date.now().toString(36)}`);
+  const inflightRef = useRef<Promise<void> | null>(null);
+  const lastSnapshotRef = useRef("");
+  const savedExplicitlyRef = useRef(false);
+  const [autoSavedAt, setAutoSavedAt] = useState<Date | null>(null);
+
+  const autoSaveDraft = () => {
+    if (!canAutoDraft || savedExplicitlyRef.current || isSaving || inflightRef.current || !hasDraftableContent()) return;
+    const snapshot = JSON.stringify([
+      name, slug, description, shortDescription, descriptionBlocks, sku, hsnCode, categoryId, brandId,
+      featureImage, galleryImages, bannerImage, selectedLabels, tags, guestPrice, regularPrice, retailMoq,
+      stockQuantity, weight, length, width, height, shippingClass, gstEnabled, gstPercentage, gstPricingMode,
+      taxClass, productType, attributes, variations.map(({ id: _id, ...rest }) => rest),
+    ]);
+    if (snapshot === lastSnapshotRef.current) return;
+    lastSnapshotRef.current = snapshot;
+    inflightRef.current = handleSave(true, true).finally(() => { inflightRef.current = null; });
+  };
+  const autoSaveRef = useRef(autoSaveDraft);
+  autoSaveRef.current = autoSaveDraft;
+
+  useEffect(() => {
+    const tick = () => autoSaveRef.current();
+    const timer = setInterval(tick, 15000);
+    const onHidden = () => { if (document.visibilityState === "hidden") tick(); };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", tick);
+      tick(); // leaving the form (e.g. a sidebar link) saves what's there
+    };
+  }, []);
+
+  const handleSave = async (asDraft = false, silent = false) => {
+    if (inflightRef.current) await inflightRef.current; // never race an auto-save into a duplicate insert
+    const productName = name.trim() || (silent ? "Untitled product" : "");
+    if (!productName) {
       toast({ title: "Error", description: "Product name is required", variant: "destructive" });
       return;
     }
@@ -567,7 +609,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
     //   return;
     // }
 
-    setIsSaving(true);
+    if (!silent) setIsSaving(true);
     try {
       const allImages = featureImage ? [featureImage, ...galleryImages] : galleryImages;
       const isVariable = productType === "variable";
@@ -597,8 +639,8 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         : 0;
 
       const productData = {
-        name,
-        slug: slug || generateSlug(name),
+        name: productName,
+        slug: slug || generateSlug(name) || draftSlugRef.current,
         description: description || null,
         short_description: shortDescription || null,
         description_blocks:
@@ -642,13 +684,14 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         tax_class: taxClass,
       };
 
-      let productId = product?.id;
+      // An auto-saved draft already has a row: update it instead of inserting a duplicate.
+      let productId = product?.id ?? draftIdRef.current ?? undefined;
 
-      if (product) {
+      if (productId) {
         const { error } = await supabase
           .from("products")
           .update(productData)
-          .eq("id", product.id);
+          .eq("id", productId);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
@@ -658,16 +701,19 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
           .single();
         if (error) throw error;
         productId = data.id;
+        draftIdRef.current = data.id;
       }
 
       // Handle variations
       if (isVariable && productId) {
-        const existingIds = existingVariations.map(v => v.id);
-        const currentIds = variations.filter(v => v.id).map(v => v.id);
-        const toDelete = existingIds.filter(id => !currentIds.includes(id));
-        
-        if (toDelete.length > 0) {
-          await supabase.from("product_variations").delete().in("id", toDelete);
+        // Removed variations are deleted only on an explicit save, never by a background auto-save.
+        if (!silent) {
+          const { data: savedRows } = await supabase.from("product_variations").select("id").eq("product_id", productId);
+          const currentIds = variations.filter(v => v.id).map(v => v.id);
+          const toDelete = (savedRows || []).map(r => r.id).filter(id => !currentIds.includes(id));
+          if (toDelete.length > 0) {
+            await supabase.from("product_variations").delete().in("id", toDelete);
+          }
         }
 
         for (const variation of variations) {
@@ -699,12 +745,20 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
               .update(variationData)
               .eq("id", variation.id);
           } else {
-            await supabase
+            const { data: inserted } = await supabase
               .from("product_variations")
-              .insert(variationData);
+              .insert(variationData)
+              .select("id")
+              .single();
+            // remember the new row id so the next save updates it instead of inserting again
+            if (inserted?.id) {
+              setVariations(prev => prev.map(v =>
+                !v.id && v.size === variation.size && v.color === variation.color ? { ...v, id: inserted.id } : v
+              ));
+            }
           }
         }
-      } else if (!isVariable && productId && existingVariations.length > 0) {
+      } else if (!isVariable && productId && !silent) {
         await supabase
           .from("product_variations")
           .delete()
@@ -752,20 +806,29 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         }
       }
 
-      toast({ 
+      if (silent) {
+        setAutoSavedAt(new Date());
+        return;
+      }
+      savedExplicitlyRef.current = true; // stop auto-draft so it can't flip a published product back to Draft
+      toast({
         title: asDraft ? "Draft Saved" : (product ? "Product Updated" : "Product Created"),
-        description: asDraft ? "Product saved as draft" : "Product has been saved successfully." 
+        description: asDraft ? "Product saved as draft" : "Product has been saved successfully."
       });
       onSave();
     } catch (error: any) {
       console.error("Error saving product:", error);
-      toast({ 
-        title: "Error", 
-        description: error.message || "Failed to save product", 
-        variant: "destructive" 
-      });
+      if (silent) {
+        lastSnapshotRef.current = ""; // retry on the next tick
+      } else {
+        toast({
+          title: "Error",
+          description: error.message || "Failed to save product",
+          variant: "destructive"
+        });
+      }
     }
-    setIsSaving(false);
+    if (!silent) setIsSaving(false);
   };
 
   return (
@@ -783,6 +846,11 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
         <h1 className="text-xl font-semibold">
           {product ? "Edit Product" : "Add New Product"}
         </h1>
+        {autoSavedAt && (
+          <span className="text-xs text-muted-foreground">
+            Draft auto-saved {autoSavedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+          </span>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-4 gap-4">
