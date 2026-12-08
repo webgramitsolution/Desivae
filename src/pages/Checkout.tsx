@@ -414,7 +414,7 @@ export default function Checkout() {
       <SEOHead title="Checkout" description="Complete your order on desivae. Secure checkout with multiple payment options." noIndex />
       <Header />
       
-      <main className="bg-[#f8f8ff] pb-16">
+      <main className="bg-[#f0f1ff] pb-16">
         <div className="mx-auto max-w-4xl px-4 py-5 sm:py-7">
           <h1 className="mb-4 text-center text-2xl font-semibold text-foreground">Secure Checkout</h1>
           <ol aria-label="Checkout progress" className="flex items-center justify-between gap-2">
@@ -632,8 +632,10 @@ export default function Checkout() {
                 </Card>
               </div>
 
-              {/* Review Your Items + Order Summary */}
-              <div className="min-w-0 space-y-4">
+              {/* Review Your Items + Order Summary: the whole column stays in view below the 153px header
+                  while the longer address column scrolls; if it is taller than the screen it scrolls itself */}
+              <div className="min-w-0 space-y-4 md:sticky md:top-[169px] md:max-h-[calc(100dvh-185px)] md:self-start md:overflow-y-auto md:pb-1">
+
                 <Card className="max-w-full overflow-hidden">
                   <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#5a4fcf]" />Review Your Items</CardTitle></CardHeader>
                   <CardContent className="space-y-2 px-4 sm:px-6">
@@ -653,7 +655,7 @@ export default function Checkout() {
                     ))}
                   </CardContent>
                 </Card>
-                <Card className="max-w-full overflow-hidden lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
+                <Card className="max-w-full overflow-hidden">
                   <CardHeader className="px-4 sm:px-6 py-4 sm:py-6">
                     <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
                       <CreditCard className="h-5 w-5" />
