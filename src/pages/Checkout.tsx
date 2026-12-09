@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { COUNTRIES, usePrice, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -48,6 +48,9 @@ export default function Checkout() {
   const [selectedAddress, setSelectedAddress] = useState("");
   const [editSelection, setEditSelection] = useState<{ address: AccountAddress } | null>(null);
   const [updatingCart, setUpdatingCart] = useState(false);
+  const [addressReady, setAddressReady] = useState(false);
+  const addressRef = useRef<HTMLDivElement>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const savedAddresses = getSavedAddresses(user);
   // Pre-fill from what the shopper already chose: the header country they saw prices in, and the
   // "Deliver to" postcode (with its city/state) when it is for that same country.
@@ -265,7 +268,9 @@ export default function Checkout() {
           setFlowStage("idle");
           return;
         }
+        // The browser is leaving for Stripe; the cart is cleared only when Stripe sends the shopper back paid.
         setFlowStage("processing");
+        return;
       }
 
       setPlacedTotal(total);
@@ -279,7 +284,7 @@ export default function Checkout() {
       await clearCart();
       
       toast({
-        title: paymentMethod === "stripe" ? "Redirecting to payment..." : "Order Placed!",
+        title: "Order Placed!",
         description: `Your order ${order.order_number} has been placed successfully.`,
       });
     } catch (error) {
@@ -338,6 +343,56 @@ export default function Checkout() {
     };
   }, [user?.id, items.length]);
 
+  // Address step is done once every required delivery box is valid. Runs after each render (saved
+  // address picked, preset filled, shipping card toggled) and on every keystroke via the form's onInput.
+  const refreshAddress = () => setAddressReady(!!addressRef.current && !addressRef.current.querySelector("input:invalid"));
+  useEffect(refreshAddress);
+
+  // Back from Stripe: paid → show Order Placed and empty the cart; cancelled → stay on the payment step.
+  useEffect(() => {
+    const payment = searchParams.get("payment");
+    if (!payment || !user) return;
+    if (payment === "success") {
+      setOrderNumber(searchParams.get("order") || "");
+      setOrderPlaced(true);
+      clearCart();
+    } else {
+      toast({ title: "Payment cancelled", description: "Your cart is saved. Choose a payment method and try again.", variant: "destructive" });
+    }
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, user?.id]);
+
+  const steps = [[ShoppingCart, "Cart", "checkout-cart"], [MapPin, "Address", "checkout-address"], [CreditCard, "Payment", "checkout-payment"], [Check, "Order Placed", "checkout-place"]] as const;
+  const currentStep = orderPlaced ? 3 : addressReady ? 2 : 1;
+
+  function goToStep(index: number, id: string) {
+    // Payment and Place Order need a complete address first: point at the first missing box.
+    const missing = index >= 1 ? addressRef.current?.querySelector<HTMLInputElement>("input:invalid") : null;
+    if (missing) return void missing.reportValidity();
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.focus({ preventScroll: true });
+  }
+
+  const renderSteps = (interactive: boolean) => (
+    <ol aria-label="Checkout progress" className="mt-3 flex w-full max-w-xl items-start">
+      {steps.map(([Icon, label, id], index) => {
+        const done = index < currentStep;
+        const active = index === currentStep;
+        const circle = cn("grid h-10 w-10 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#1b1740] shadow-sm transition-colors sm:h-11 sm:w-11",
+          done && "border-[#5a4fcf] bg-[#e6e3fb] text-[#5a4fcf]",
+          active && "border-[#5a4fcf] bg-[#5a4fcf] text-white ring-4 ring-[#5a4fcf]/15");
+        const content = <><span className={circle}><Icon size={18} /></span><span className={cn((done || active) && "text-[#5a4fcf]")}>{label}</span></>;
+        return <li key={label} aria-current={active ? "step" : undefined} className={cn("relative flex flex-1 flex-col items-center text-xs font-semibold text-[#1b1740] before:absolute before:right-1/2 before:top-5 before:-z-10 before:h-0.5 before:w-full before:bg-[#d9d0f7] first:before:hidden sm:text-sm sm:before:top-[1.375rem]", (done || active) && "before:bg-[#5a4fcf]")}>
+          {interactive
+            ? <button type="button" onClick={() => goToStep(index, id)} className="flex flex-col items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#5a4fcf]">{content}</button>
+            : <span className="flex flex-col items-center gap-1">{content}</span>}
+        </li>;
+      })}
+    </ol>
+  );
+
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
@@ -374,6 +429,7 @@ export default function Checkout() {
               animate={{ opacity: 1, scale: 1 }}
               className="max-w-md mx-auto text-center"
             >
+              <div className="mb-8 flex justify-center">{renderSteps(false)}</div>
               <div className="w-20 h-20 mx-auto rounded-full bg-success/10 flex items-center justify-center mb-6">
                 <CheckCircle className="h-10 w-10 text-success" />
               </div>
@@ -449,16 +505,7 @@ export default function Checkout() {
             </div>
             <h1 className="mt-1 text-2xl font-bold leading-tight text-[#1b1740] sm:text-4xl">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
             <p className="mt-1 text-xs text-[#2b2650] sm:text-sm">Your information is safe and secure with us</p>
-            <ol aria-label="Checkout progress" className="mt-3 flex w-full max-w-xl items-start">
-              {[[ShoppingCart, "Cart"], [MapPin, "Address"], [CreditCard, "Payment"], [Check, "Order Placed"]].map(([StepIcon, label], index) => {
-                const Icon = StepIcon as typeof ShoppingCart;
-                const active = index === 0;
-                return <li key={String(label)} aria-current={active ? "step" : undefined} className="relative flex flex-1 flex-col items-center gap-1 text-xs font-semibold text-[#1b1740] before:absolute before:right-1/2 before:top-5 before:-z-10 before:h-0.5 before:w-full before:bg-[#d9d0f7] first:before:hidden sm:text-sm sm:before:top-[1.375rem]">
-                  <span className={cn("grid h-10 w-10 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#1b1740] shadow-sm sm:h-11 sm:w-11", active && "border-[#5a4fcf] bg-[#5a4fcf] text-white ring-4 ring-[#5a4fcf]/15")}><Icon size={18} /></span>
-                  <span className={cn(active && "text-[#5a4fcf]")}>{String(label)}</span>
-                </li>;
-              })}
-            </ol>
+            {renderSteps(true)}
           </div>
         </section>
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 overflow-x-clip">
@@ -469,7 +516,7 @@ export default function Checkout() {
             </div>
           )}
 
-          <form ref={formRef} onSubmit={handleSubmit} className="max-w-full overflow-x-clip">
+          <form ref={formRef} onSubmit={handleSubmit} onInput={refreshAddress} className="max-w-full overflow-x-clip">
             <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(400px,0.82fr)] gap-4 md:gap-6 items-start min-w-0">
               {/* Shipping & Billing */}
               <div className="min-w-0 space-y-4">
@@ -484,6 +531,7 @@ export default function Checkout() {
                     </button><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-2 text-[#5a4fcf]" onClick={() => setEditSelection({ address })}>Edit</Button></div>)}</div>
                 </section>}
                 {/* Billing Address (Primary) */}
+                <div ref={addressRef} id="checkout-address" tabIndex={-1} className="space-y-4 outline-none">
                 <Card className="overflow-hidden max-w-full">
                   <CardHeader className="px-4 sm:px-6 py-4 sm:py-6">
                     <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
@@ -650,6 +698,7 @@ export default function Checkout() {
                     </Card>
                   </motion.div>
                 )}
+                </div>
 
                 <Card className="overflow-hidden max-w-full">
                   <CardContent className="pt-6 px-4 sm:px-6">
@@ -669,7 +718,7 @@ export default function Checkout() {
               {/* Review Your Items + Order Summary: sticky, never cut off (top is set by summaryTop above) */}
               <div ref={summaryColumnRef} style={{ top: summaryTop }} className="min-w-0 space-y-4 md:sticky md:self-start">
 
-                <Card className="max-w-full overflow-hidden">
+                <Card id="checkout-cart" tabIndex={-1} className="max-w-full overflow-hidden outline-none">
                   <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#5a4fcf]" />Review Your Items</CardTitle></CardHeader>
                   <CardContent className="space-y-2 px-4 sm:px-6">
                     {items.map(item => (
@@ -754,7 +803,7 @@ export default function Checkout() {
                     <CouponInput subtotal={subtotal} onApply={handleCouponApply} />
 
                     {/* Payment Method */}
-                    <div className="space-y-3 pt-2">
+                    <div id="checkout-payment" tabIndex={-1} className="space-y-3 pt-2 outline-none">
                       <Label className="text-sm font-semibold">Payment Method</Label>
                       <div className="hkcp" role="radiogroup" aria-label="Payment method">
                         <button
@@ -825,6 +874,7 @@ export default function Checkout() {
 
 
                     <button
+                      id="checkout-place"
                       type="submit"
                       disabled={isSubmitting || !allMoqValid}
                       className="osf-place-btn w-full h-14 rounded-md bg-accent text-accent-foreground font-bold tracking-wide inline-flex items-center justify-center gap-2 px-3 hover:opacity-90 transition-opacity disabled:opacity-60 mt-4"
