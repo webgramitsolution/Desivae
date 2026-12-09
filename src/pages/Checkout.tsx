@@ -433,40 +433,34 @@ export default function Checkout() {
       <Header />
       
       <main className="bg-[#f0f1ff] pb-16">
-        <div className="mx-auto max-w-4xl px-4 py-5 sm:py-7">
-          {/* Secure checkout hero: copy and promises on the left, bag/shield/card art on the right */}
-          <section className="relative isolate mb-5 overflow-hidden rounded-2xl border border-[#e7e3fa] bg-gradient-to-r from-[#f7f4fe] to-[#efeafd] px-4 pb-4 pt-5 sm:px-8 sm:py-8">
-            <div aria-hidden="true" className="absolute right-0 top-0 -z-10 h-36 sm:inset-y-0 sm:h-full">
-              <img src="/cdn/checkout-hero.webp" alt="" fetchPriority="high" className="h-full w-auto object-contain" />
-              <div className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-[#f4f0fe] to-transparent" />
+        {/* Secure checkout hero: full-width lavender band, centred title and steps, flowers left and bag right */}
+        <section className="relative isolate mb-5 overflow-hidden bg-gradient-to-b from-[#ece2fd] via-[#f1e9fe] to-[#f3eefe] px-4 pb-6 pt-5 sm:pb-8 sm:pt-6">
+          <img src="/cdn/checkout-hero-flower.webp" alt="" aria-hidden="true" fetchPriority="high" className="absolute left-0 top-0 -z-10 h-24 w-auto opacity-70 [mask-image:linear-gradient(to_right,#000_65%,transparent)] xl:h-full xl:opacity-100" />
+          <img src="/cdn/checkout-hero-bag.webp" alt="" aria-hidden="true" className="absolute bottom-0 right-0 -z-10 hidden h-full w-auto [mask-image:linear-gradient(to_left,#000_70%,transparent)] xl:block" />
+          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px w-10 bg-[#cfc4f5] sm:w-16" />
+              <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-12 sm:w-12">
+                <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" />
+                <rect x="9" y="11" width="6" height="5" rx="1" fill="#fff" />
+                <path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" stroke="#fff" strokeWidth="1.4" fill="none" />
+              </svg>
+              <span className="h-px w-10 bg-[#cfc4f5] sm:w-16" />
             </div>
-            <div className="max-w-[58%] sm:max-w-[56%]">
-              <h1 className="text-2xl font-bold leading-tight text-[#1b1740] sm:text-[2.6rem]">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
-              <p className="mt-2 text-sm text-[#2b2650] sm:text-lg">Your security is our priority. Shop with confidence!</p>
-            </div>
-            <ul className="mt-4 grid grid-cols-3 divide-x divide-[#e7e3fa] rounded-xl bg-white/80 py-2.5 text-[11px] font-medium leading-tight text-[#1b1740] shadow-sm sm:mt-6 sm:max-w-[56%] sm:py-3 sm:text-sm">
-              {([
-                [<><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" /><rect x="9" y="11" width="6" height="5" rx="1" fill="#fff" /><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" stroke="#fff" strokeWidth="1.4" fill="none" /></>, "100% Secure Payments"],
-                [<><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" /><path d="m8.5 12 2.4 2.4 4.6-4.9" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></>, "Your Data is Safe"],
-                [<><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" stroke="#5a4fcf" strokeWidth="2.2" fill="none" /><rect x="4.5" y="10" width="15" height="12" rx="2.5" fill="#5a4fcf" /><circle cx="12" cy="15.3" r="1.6" fill="#fff" /><path d="M12 16.5v2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" /></>, "Trusted by Millions"],
-              ] as const).map(([icon, text]) => (
-                <li key={text} className="flex items-center justify-center gap-1.5 px-2 sm:gap-2.5 sm:px-3">
-                  <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" aria-hidden="true">{icon}</svg>
-                  <span className="max-w-[6.5rem]">{text}</span>
-                </li>
-              ))}
-            </ul>
-          <ol aria-label="Checkout progress" className="mt-4 flex items-center justify-between gap-2 sm:mt-6 sm:max-w-[56%]">
-            {[[ShoppingCart, "Cart"], [MapPin, "Address"], [CreditCard, "Payment"], [Check, "Order Placed"]].map(([StepIcon, label], index) => {
-              const Icon = StepIcon as typeof ShoppingCart;
-              return <li key={String(label)} aria-current={index === 1 ? "step" : undefined} className="flex flex-1 flex-col items-center gap-1 text-center text-xs font-semibold sm:text-sm">
-                <span className={cn("grid h-9 w-9 place-items-center rounded-full border bg-white", index <= 1 && "border-[#5a4fcf] bg-[#5a4fcf] text-white")}><Icon size={17} /></span>
-                {String(label)}
-              </li>;
-            })}
-          </ol>
-          </section>
-        </div>
+            <h1 className="mt-2 text-3xl font-bold leading-tight text-[#1b1740] sm:text-5xl">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
+            <p className="mt-2 text-sm text-[#2b2650] sm:text-base">Your information is safe and secure with us</p>
+            <ol aria-label="Checkout progress" className="mt-5 flex w-full max-w-xl items-start">
+              {[[ShoppingCart, "Cart"], [MapPin, "Address"], [CreditCard, "Payment"], [Check, "Order Placed"]].map(([StepIcon, label], index) => {
+                const Icon = StepIcon as typeof ShoppingCart;
+                const active = index === 0;
+                return <li key={String(label)} aria-current={active ? "step" : undefined} className="relative flex flex-1 flex-col items-center gap-2 text-xs font-semibold text-[#1b1740] before:absolute before:right-1/2 before:top-6 before:-z-10 before:h-0.5 before:w-full before:bg-[#d9d0f7] first:before:hidden sm:text-sm sm:before:top-7">
+                  <span className={cn("grid h-12 w-12 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#1b1740] shadow-sm sm:h-14 sm:w-14", active && "border-[#5a4fcf] bg-[#5a4fcf] text-white ring-[6px] ring-[#5a4fcf]/15")}><Icon size={22} /></span>
+                  <span className={cn(active && "text-[#5a4fcf]")}>{String(label)}</span>
+                </li>;
+              })}
+            </ol>
+          </div>
+        </section>
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 overflow-x-clip">
           {!allMoqValid && (
             <div className="mt-4 flex items-center gap-2 rounded-lg bg-destructive/10 p-4 text-destructive mb-6">
