@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import {
   FileText,
   ShoppingCart,
@@ -32,6 +32,8 @@ interface BuyerSidebarProps {
 export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
   const { user, profile, signOut } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
+  // Unique per copy: phones mount this sidebar twice (hidden desktop + menu), and a reused channel name throws.
+  const channelId = useId();
 
   useEffect(() => {
     if (!user) return;
@@ -48,7 +50,7 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
     fetchUnread();
 
     const channel = supabase
-      .channel("buyer-sidebar-chat")
+      .channel(`buyer-sidebar-chat-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_conversations", filter: `buyer_id=eq.${user.id}` }, () => {
         fetchUnread();
       })

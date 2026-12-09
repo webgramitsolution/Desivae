@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useState, useEffect, useId } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,8 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
   const location = useLocation();
   const { signOut } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
+  // Unique per copy: phones mount this sidebar twice (hidden desktop + menu), and a reused channel name throws.
+  const channelId = useId();
 
   useEffect(() => {
     const fetchUnread = async () => {
@@ -102,7 +104,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
     fetchUnread();
 
     const channel = supabase
-      .channel("admin-sidebar-chat")
+      .channel(`admin-sidebar-chat-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_conversations" }, () => {
         fetchUnread();
       });
