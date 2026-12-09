@@ -76,9 +76,9 @@ export const faqCategories = [
 ];
 
 const contactOptions = [
-  { icon: MessageSquare, title: "WhatsApp Support", label: "Chat Now", mobile: "Chat Now", description: "Chat with us on WhatsApp", action: "https://wa.me/917551120242", tone: "bg-emerald-50 text-[#008c49]" },
-  { icon: Phone, title: "Phone Support", label: "+91 75511 20242", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917551120242", tone: "bg-[#f5f3ff] text-[#5a4fcf]" },
-  { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:info@webgramitsolution", tone: "bg-blue-50 text-blue-700" },
+  { icon: MessageSquare, title: "WhatsApp Support", label: "Chat Now", mobile: "Chat Now", description: "Chat with us on WhatsApp", action: "https://wa.me/917082065684", tone: "bg-emerald-50 text-[#008c49]" },
+  { icon: Phone, title: "Phone Support", label: "+91 70820 65684", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917082065684", tone: "bg-[#f5f3ff] text-[#5a4fcf]" },
+  { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:nik.bector@gmail.com", tone: "bg-blue-50 text-blue-700" },
 ];
 
 /** Signed-in customers: creates a ticket the support team answers in the chat widget. */
