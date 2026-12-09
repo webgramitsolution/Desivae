@@ -166,7 +166,8 @@ export function Footer() {
 
         {/* Tablet and desktop */}
         <div className="hidden gap-x-8 gap-y-10 py-10 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-14 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
-          <div className="md:col-span-3 lg:col-span-1">{brand}</div>
+          {/* Tablets: logo, about line and social icons side by side in one row */}
+          <div className="md:col-span-3 md:max-lg:flex md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-8 md:max-lg:[&>*]:mt-0 md:max-lg:[&>img]:shrink-0 lg:col-span-1">{brand}</div>
           <nav aria-label="Categories" className="lg:border-l lg:border-[#a89cf0]/30 lg:pl-10">
             <h4 className={HEADING}>Categories</h4>
             <LinkList links={categoryLinks} columns />
