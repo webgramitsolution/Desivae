@@ -479,7 +479,7 @@ export default function Dashboard() {
   const accountLinks = shortcuts.slice(2);
   const OverviewContent = () => (
     <div className="space-y-4">
-      <AccountHero title={<>Welcome back,<br />{profile?.full_name || "Buyer"}!</>} description="Good food, good blessings." image="/cdn/account-hero-bags.webp" accentDescription />
+      <AccountHero title={<span className="block whitespace-nowrap text-lg sm:text-[1.75rem]">Welcome back, {profile?.full_name || "Buyer"}!</span>} description="Good food, good blessings." image="/cdn/account-hero-bags.webp" accentDescription />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {shortcuts.map(({ label, detail, icon: Icon, action }) => (
           <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-[#e7e5f4] bg-white p-3 text-left shadow-[0_1px_2px_rgba(90,79,207,0.06)] transition-colors hover:border-[#a59ef0] disabled:opacity-60 sm:p-4">
