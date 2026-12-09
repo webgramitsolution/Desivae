@@ -116,8 +116,8 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
 
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      {onSelect ? <h2 className={cn(heading, "text-xl")}>Delivery Address</h2> : <AccountHero title="My Addresses" description="Manage your saved delivery addresses." image="/cdn/account-addresses-hero.webp" />}
-      <Button className={cn(primary, "w-full sm:w-auto")} onClick={() => { setPinResult(""); setDraft({ ...emptyAddress, name: profile?.full_name ?? "" }); }}><Plus size={16} className="mr-2" />Add New Address</Button>
+      {onSelect ? <h2 className={cn(heading, "text-xl")}>Delivery Address</h2> : <div className="w-full"><AccountHero title="My Addresses" description="Manage your saved delivery addresses." image="/cdn/account-addresses-hero.webp" /></div>}
+      <Button className={cn(primary, "w-full sm:ml-auto sm:w-auto")} onClick={() => { setPinResult(""); setDraft({ ...emptyAddress, name: profile?.full_name ?? "" }); }}><Plus size={16} className="mr-2" />Add New Address</Button>
     </div>
     {!onSelect && !addresses.length && <p className={panel}>You haven’t saved a delivery address.</p>}
     {!onSelect && [...addresses].sort((a, b) => Number(b.isDefault) - Number(a.isDefault)).map(address => {
