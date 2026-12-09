@@ -329,8 +329,9 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
   const questions = results.flatMap(category => category.faqs);
   const featured = ["How do I track my order?", "What is your return policy?", "How long does delivery take?", "Can I cancel or modify my order?", "How do I apply a coupon?"];
   const visible = showAll || topic || search ? questions : featured.flatMap(question => questions.filter(faq => faq.question === question));
-  const searchForm = (mobile: boolean) => (
-    <form role="search" className={mobile ? "flex gap-1 lg:hidden" : "mt-3 hidden gap-2 lg:flex"} onSubmit={event => {
+  // Desktop only: phones get no help-article search.
+  const searchForm = (
+    <form role="search" className="mt-3 hidden max-w-xl gap-2 lg:flex" onSubmit={event => {
       event.preventDefault(); setTopic(""); setQuery(draftQuery); setShowAll(false); focusFaq();
     }}>
       <div className="relative min-w-0 flex-1"><Search aria-hidden className="absolute left-3 top-3 size-4 text-slate-500" />
@@ -348,7 +349,7 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
           <div>{openChat ? <h2 className={`${title} text-lg lg:text-2xl`}>How can we help you?</h2> : <h1 id="support-hero-heading" className={`${title} text-lg lg:text-2xl`}>How can we help you?</h1>}
             <p className="mt-1 text-xs text-slate-600 lg:text-sm">Search for answers or browse our help topics.</p></div>
         </div>
-        {searchForm(false)}
+        {searchForm}
       </div>
     </div>
   );
@@ -356,7 +357,6 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
   return <section className="space-y-4" aria-labelledby={openChat ? "support-heading" : "support-hero-heading"}>
     {/* In the user dashboard the visible title and shortcut cards are hidden; the title stays for screen readers. */}
     {openChat && <h1 id="support-heading" className="sr-only">Support</h1>}
-    {searchForm(true)}
     {!openChat && hero}
     {!openChat && <div className="grid grid-cols-3 gap-2 lg:gap-3">
       {shortcuts.map(({ icon: Icon, title: name, label, body, to, topic: shortcut, tone }) => {
@@ -368,8 +368,8 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
           <button className={classes} key={name} type="button" onClick={() => chooseTopic(shortcut ?? "")}>{content}</button>;
       })}
     </div>}
-    {/* the phone-only search above is hidden on desktop, so the banner should not keep its 16px gap there */}
-    {openChat && <div className="lg:!mt-0">{hero}</div>}
+    {/* only the screen-reader title is above it, so the banner should not keep a 16px gap */}
+    {openChat && <div className="!mt-0">{hero}</div>}
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,27%)]">
       <div className="min-w-0 space-y-3">
         <section className={card}><h2 className={`${title} text-base sm:text-xl`}>Popular Help Topics</h2>

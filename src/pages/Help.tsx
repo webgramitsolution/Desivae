@@ -9,7 +9,7 @@ export default function Help() {
       <SEOHead title="Help & FAQ" description="Find answers about desivae orders, delivery, payments and returns."
         jsonLd={SchemaGenerators.faqPage(faqCategories.flatMap(category => category.faqs))} />
       <Header />
-      <main className="mx-auto max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:py-9"><SupportCenter /></main>
+      <main className="mx-auto max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:pb-9"><SupportCenter /></main>
       <Footer />
     </div>
   );
