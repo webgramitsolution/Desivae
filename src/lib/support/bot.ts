@@ -38,7 +38,7 @@ const INTENTS: [string, RegExp][] = [
   ["askProduct", /^\s*(find|search)( for)?( a| any| some)? products?\s*$|\bproduct info(rmation)?\b/i],
 ];
 
-const STOP = new Set("the a an i me my you your is are do does have has want need please show find search for of to in on and or with some any looking buy price cost how much what which can get about info information product products item items mujhe chahiye dikhao ka ki ke hai kya".split(" "));
+const STOP = new Set("the a an i me my you your is are do does have has want need please show find search for of to in on and or with some any looking buy price cost how much what which can get about info information product products item items mujhe chahiye chahie chaiye chahta chahti dikhao ka ki ke hai kya".split(" "));
 
 let catalogue: Promise<BotProduct[]> | null = null;
 const loadCatalogue = () =>

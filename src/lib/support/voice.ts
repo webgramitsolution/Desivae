@@ -52,12 +52,22 @@ export function stopSpeaking() {
 export function speak(text: string, locale: string, onEnd?: () => void) {
   if (!canSpeak || !text.trim()) { onEnd?.(); return; }
   stopSpeaking();
+  window.speechSynthesis.resume(); // Chrome can be left paused, which silently queues everything
   const run = speakRun;
   const voice = pickVoice(locale);
   // Chrome cuts long utterances off, so speak sentence by sentence
   const parts = text.replace(/[•*_#]/g, " ").split(/(?<=[.!?।۔。])\s+|\n+/).map((p) => p.trim()).filter(Boolean);
   let left = parts.length;
-  const done = () => { if (run === speakRun && --left <= 0) onEnd?.(); };
+  let finished = false;
+  const finish = () => {
+    if (finished || run !== speakRun) return;
+    finished = true;
+    window.clearTimeout(guard);
+    onEnd?.();
+  };
+  const done = () => { if (--left <= 0) finish(); };
+  // Some voices never report that they finished; never leave the call stuck on "Speaking..."
+  const guard = window.setTimeout(() => { if (run === speakRun && !finished) { window.speechSynthesis.cancel(); finish(); } }, 3000 + text.length * 90);
   for (const part of parts) {
     const u = new SpeechSynthesisUtterance(part);
     u.lang = voice?.lang ?? locale;
@@ -78,7 +88,14 @@ export interface ListenHandlers {
   onEnd?: () => void;
 }
 
-/** Listens for one phrase. Returns a function that stops listening. */
+/** Pause after the customer stops talking before the phrase counts as finished. */
+export const PAUSE_MS = 900;
+
+/**
+ * Listens for one phrase. Returns a function that stops listening.
+ * The phrase ends as soon as the browser marks it final or the customer pauses: phone browsers often
+ * never mark it final, so waiting for that (or for the recogniser to stop) left the call on "Listening...".
+ */
 export function listen(locale: string, h: ListenHandlers): () => void {
   if (!SR) { h.onError?.("unsupported"); h.onEnd?.(); return () => {}; }
   const rec = new SR();
@@ -87,6 +104,22 @@ export function listen(locale: string, h: ListenHandlers): () => void {
   rec.continuous = false;
   rec.maxAlternatives = 1;
   let finalText = "";
+  let interimText = "";
+  let over = false;
+  let timer = 0;
+  const stop = () => {
+    over = true;
+    window.clearTimeout(timer);
+    rec.onend = null; rec.onresult = null; rec.onerror = null;
+    try { rec.abort(); } catch { /* already stopped */ }
+  };
+  const finish = () => {
+    if (over) return;
+    stop();
+    const text = `${finalText} ${interimText}`.trim();
+    if (text) h.onFinal(text);
+    h.onEnd?.();
+  };
   rec.onresult = (e) => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -94,13 +127,14 @@ export function listen(locale: string, h: ListenHandlers): () => void {
       if (r.isFinal) finalText += r[0]!.transcript;
       else interim += r[0]!.transcript;
     }
-    if (interim) h.onInterim?.(interim);
+    interimText = interim;
+    const heard = `${finalText} ${interim}`.trim();
+    if (heard) h.onInterim?.(heard);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(finish, interim ? PAUSE_MS : 150);
   };
   rec.onerror = (e) => h.onError?.(e.error);
-  rec.onend = () => {
-    if (finalText.trim()) h.onFinal(finalText.trim());
-    h.onEnd?.();
-  };
+  rec.onend = finish;
   try { rec.start(); } catch { h.onError?.("busy"); h.onEnd?.(); }
-  return () => { rec.onend = null; rec.onresult = null; rec.onerror = null; try { rec.abort(); } catch { /* already stopped */ } };
+  return () => { if (!over) stop(); };
 }

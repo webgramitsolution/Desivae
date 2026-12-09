@@ -181,12 +181,12 @@ export function SupportWidget() {
       if (l !== preferred) setLang(l);
       add({ from: "me", text });
       save(text, false);
-      if (c?.needs_agent && !/^talk to an agent$/i.test(text)) return onSpoken?.(); // a person answers from here on
       setTyping(true);
       setPhase("thinking");
       const res = await answer(text, l, uid, false);
       setTyping(false);
       if (res.handover) return handover(l, onSpoken);
+      if (c?.needs_agent && c.status !== "resolved" && res.text === reply(l, "fallback")) return say({ text: reply(l, "agentWait") }, l, onSpoken);
       const actions: Action[] = [...(res.offerAgent && !live.current.conv?.needs_agent ? (["agent"] as const) : []), ...(res.needLogin ? (["login"] as const) : [])];
       say({ text: res.text, ...(res.products ? { products: res.products } : {}), ...(actions.length ? { actions } : {}) }, l, onSpoken);
     },
@@ -399,12 +399,11 @@ export function SupportWidget() {
 
       {view === "voice" ? (
         <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-white px-5 py-5 text-center">
-          <div className="relative flex w-full items-center justify-center">
+          <div className="flex w-full justify-center">
             <span className="rounded-full bg-[#ebe7ff] px-5 py-1.5 text-base font-semibold tabular-nums text-[#1b1740]">{clock(seconds)}</span>
-            <button type="button" onClick={endVoice} aria-label="End voice chat" className="absolute right-0 grid h-10 w-10 place-items-center rounded-full bg-[#e5484d] text-white"><PhoneOff className="h-4 w-4" /></button>
           </div>
 
-          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className="relative mt-7 grid h-44 w-44 place-items-center rounded-full">
+          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className="relative mt-7 grid h-44 w-44 shrink-0 place-items-center rounded-full">
             <span className={cn("absolute inset-0 rounded-full bg-[#5a4fcf]/10", phase === "listening" && "animate-ping [animation-duration:1.8s]")} />
             <span className="absolute inset-0 rounded-full bg-[#5a4fcf]/[0.07]" />
             <span className="absolute inset-5 rounded-full bg-[#5a4fcf]/15" />

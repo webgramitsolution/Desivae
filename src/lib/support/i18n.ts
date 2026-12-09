@@ -34,7 +34,7 @@ const SCRIPTS: [RegExp, Lang][] = [
 ];
 
 // Hindi typed in English letters ("mera order kahan hai")
-const HINGLISH = /\b(hai|hain|kya|kaise|kahan|kaha|kab|mera|meri|mujhe|chahiye|nahi|nahin|karo|kardo|batao|bataiye|wapas|vapas|paisa|paise|aap|kripya|dikhao|bhai|namaste)\b/i;
+const HINGLISH = /\b(hai|hain|kya|kaise|kahan|kaha|kab|mera|meri|mujhe|chahiye|chahie|chaiye|chahta|chahti|nahi|nahin|karo|kardo|batao|bataiye|wapas|vapas|paisa|paise|aap|kripya|dikhao|bhai|namaste)\b/i;
 const SPANISH = /\b(hola|gracias|pedido|dónde|donde está|quiero|envío|devolución|reembolso|oferta|pago|ayuda|por favor)\b/i;
 const FRENCH = /\b(bonjour|merci|commande|où est|je veux|livraison|retour|remboursement|offre|paiement|aide|s'il vous plaît)\b/i;
 
