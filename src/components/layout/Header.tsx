@@ -16,7 +16,6 @@ import { Badge } from "@/components/ui/badge";
 import { InstantSearch } from "@/components/search/InstantSearch";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
-const mobileMenuBanner = { url: "https://ik.imagekit.io/desivae/Banner/ChatGPT%20Image%20Aug%2021,%202026,%2012_41_03%20AM.png?updatedAt=1787331579833", asset_id: "v3" };
 const DEFAULT_LOGO_URL = "/cdn/desivae-logo-transparent.png";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
@@ -89,25 +88,19 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side="left" className="w-[280px] bg-card p-0 text-foreground">
                 <div className="flex flex-col h-full">
-                  {/* Mobile Menu Banner (replaces greeting bar) */}
+                  {/* Menu banner: brand panel with the logo, links to all products */}
                   <Link
                     to="/products"
                     onClick={() => setIsOpen(false)}
-                    className="block w-full overflow-hidden border-b border-border"
+                    className="phone-auth-shell flex items-center gap-3 px-4 py-5 text-white"
                   >
-                    <img
-                      src={`${mobileMenuBanner.url}?v=${mobileMenuBanner.asset_id}`}
-                      alt="desivae — A Divine Taste"
-                      className="w-full h-auto object-cover bg-secondary"
-                      loading="eager"
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (img.getAttribute('data-fallback') !== "1") {
-                          img.setAttribute('data-fallback', '1');
-                          img.src = "/placeholder.svg";
-                        }
-                      }}
-                    />
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-md">
+                      <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-9 w-9 object-contain" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-base font-bold leading-tight">Shop desivae</span>
+                      <span className="block text-xs text-white/80">Authentic Indian products, delivered worldwide</span>
+                    </span>
                   </Link>
 
                 {/* Mobile Search */}

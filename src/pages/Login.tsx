@@ -137,14 +137,6 @@ export default function Login() {
             <Button type="submit" className="w-full h-12 bg-accent text-base font-semibold text-accent-foreground hover:bg-accent-hover shadow-md transition-all active:scale-[0.98]" disabled={isLoading}>
               {isLoading ? "Signing In..." : "Login"}
             </Button>
-            {/* Promo image is rendered once by AuthShell on mobile; show it here only on desktop. */}
-            <img
-              src="https://ik.imagekit.io/desivae/Status-scaled.jpg?updatedAt=1787405014112"
-              alt="desivae divine offerings"
-              loading="lazy"
-              decoding="async"
-              className="hidden md:block mt-6 w-full max-w-sm rounded-xl object-cover"
-            />
           </div>
         </form>
       </motion.div>

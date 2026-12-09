@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { CategoryHero } from "@/components/products/CategoryHero";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { SignedImage } from "@/components/common/SignedImage";
-const mobileMenuBanner = { url: "https://ik.imagekit.io/desivae/Banner/ChatGPT%20Image%20Aug%2021,%202026,%2012_41_03%20AM.png?updatedAt=1787331579833", asset_id: "v3" };
 
 interface Product {
   id: string;
@@ -165,7 +165,7 @@ export default function Products() {
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [isLoading, setIsLoading] = useState(true);
-  const [categoryBanner, setCategoryBanner] = useState<{ name: string; banner_image: string | null; image_url?: string | null; description?: string | null } | null>(null);
+  const [categoryBanner, setCategoryBanner] = useState<{ id: string; name: string; banner_image: string | null; description: string | null; artSlug: string } | null>(null);
   const [subCategories, setSubCategories] = useState<Category[]>([]);
 
   const buyerType: "guest" | "shop" | "retail" = !user ? "guest" : role === "shop" ? "shop" : role === "retail" ? "retail" : "guest";
@@ -241,10 +241,12 @@ export default function Products() {
       const match = allCategories.find(c => c.slug === selectedCategory || c.id === selectedCategory);
       if (match) {
         setCategoryBanner({
+          id: match.id,
           name: match.name,
           banner_image: match.banner_image,
-          image_url: match.image_url,
           description: match.description ?? null,
+          // A sub-category borrows its parent category artwork
+          artSlug: allCategories.find((c) => c.id === match.parent_id)?.slug || match.slug,
         });
 
         const { data: subCats } = await supabase
@@ -362,54 +364,22 @@ export default function Products() {
         <div className="container mx-auto px-3 sm:px-4 overflow-x-clip">
           {/* Category Banner */}
           {selectedCategory && categoryBanner ? (
-            // Category hero: text on the left, the category picture filling the right half
-            <div className="mb-6 grid overflow-hidden rounded-lg bg-accent/10 md:grid-cols-2">
-              <div className="order-2 flex flex-col justify-center p-5 sm:p-8 md:order-1 lg:p-12">
-                <p className="text-xs font-semibold uppercase tracking-wider text-accent">Shop by category</p>
-                <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl">{categoryBanner.name}</h1>
-                <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
-                  {categoryBanner.description?.trim() ||
-                    `Explore our ${categoryBanner.name} collection, shipped to the USA, UK, Canada and Australia.`}
-                </p>
-                {!isLoading && (
-                  <p className="mt-4 text-sm font-semibold text-foreground">
-                    {products.length} {products.length === 1 ? "product" : "products"}
-                  </p>
-                )}
-              </div>
-              {(categoryBanner.banner_image || categoryBanner.image_url) && (
-                <div className="order-1 h-[180px] sm:h-[240px] md:order-2 md:h-[320px]">
-                  <SignedImage
-                    src={categoryBanner.banner_image || categoryBanner.image_url}
-                    alt={categoryBanner.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              )}
-            </div>
+            <CategoryHero
+              title={categoryBanner.name}
+              description={
+                categoryBanner.description?.trim() ||
+                `Explore our ${categoryBanner.name} collection, shipped to the USA, UK, Canada and Australia.`
+              }
+              artSlug={categoryBanner.artSlug}
+              bannerImage={categoryBanner.banner_image}
+              categoryId={categoryBanner.id}
+            />
           ) : !selectedCategory ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-6"
-            >
-              <div className="relative rounded-lg overflow-hidden">
-                <img
-                  src={`${mobileMenuBanner.url}?v=${mobileMenuBanner.asset_id}`}
-                  alt="desivae Offerings"
-                  className="w-full h-auto object-cover bg-secondary"
-                  loading="eager"
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    if (img.getAttribute('data-fallback') !== "1") {
-                      img.setAttribute('data-fallback', "1");
-                      img.src = "/placeholder.svg";
-                    }
-                  }}
-                />
-              </div>
-            </motion.div>
+            <CategoryHero
+              as="p"
+              title="Shop everything"
+              description="Authentic Indian products, shipped to the USA, UK, Canada and Australia."
+            />
           ) : (
             <div className="mb-6">
               <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">{categoryBanner?.name || selectedCategory}</h1>

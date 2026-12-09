@@ -34,7 +34,19 @@ const SR: any =
     ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
     : null;
 
-const TYPED_WORDS = ["product, brand & more", "Modak", "Festive sweets", "Bhaji boxes", "Gift boxes", "Pooja samagri"];
+// One or two search ideas per store category
+const TYPED_WORDS = [
+  "product, brand & more",
+  "Sweets & snacks",
+  "Sarees & kurtas",
+  "Skincare & beauty",
+  "Home decor & cookware",
+  "Pooja items",
+  "Footwear",
+  "Bridal lehengas",
+  "Chyawanprash & wellness",
+  "Top brands",
+];
 
 /** Placeholder that types "Search for <word>", pauses, deletes, then moves to the next word. Static if the visitor prefers reduced motion. */
 function useTypingPlaceholder(fallback: string) {

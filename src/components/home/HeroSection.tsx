@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import promoOffice from "@/assets/promo-office.jpg";
 import promoTowels from "@/assets/promo-towels.jpg";
@@ -121,8 +120,6 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   }, [heroSlides.length, slider.autoplay, slider.interval, slider.loop]);
 
   const goToSlide = (idx: number) => setCurrentSlide(idx);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
   const activeSlide = heroSlides[currentSlide] || heroSlides[0];
   const slideName = activeSlide?.title?.trim() ?? "";
   const heroImageAlt = slideName && !/^untitled slide/i.test(slideName) ? slideName : "desivae offers";
@@ -203,12 +200,6 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
 
         {heroSlides.length > 1 && (
           <>
-            <button type="button" onClick={prevSlide} aria-label="Previous slide" className="absolute left-1 top-1/2 z-10 grid h-7 w-7 md:left-2 md:h-9 md:w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
-              <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
-            </button>
-            <button type="button" onClick={nextSlide} aria-label="Next slide" className="absolute right-1 top-1/2 z-10 grid h-7 w-7 md:right-2 md:h-9 md:w-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 shadow hover:bg-white">
-              <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />
-            </button>
             <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
               {heroSlides.map((_, idx) => (
                 <button

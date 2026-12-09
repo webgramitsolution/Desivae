@@ -825,34 +825,30 @@
 
 /* Phone auth artwork keeps its full width and natural temple proportions. */
 .phone-auth-shell {
-  --accent: 354 80.645% 24.314%; /* Phone auth only: #700c16. */
-  --accent-hover: 354 81% 21%;
-  background-size: auto calc(100vw * 1750 / 2653 + 47px);
-  background-position: center -15px;
-  background-repeat: no-repeat;
+  /* Site brand colour with a soft highlight; no photo behind the banner */
+  background:
+    radial-gradient(120% 90% at 100% 0%, hsl(0 0% 100% / .22), transparent 55%),
+    linear-gradient(155deg, hsl(var(--accent)), hsl(var(--accent-hover)));
 }
 .signup-phone-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   flex-shrink: 0;
   width: 100%;
-  aspect-ratio: 2653 / 1750;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 42px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 20px 30px;
 }
 .signup-phone-banner-logo {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
   overflow: hidden;
   background: hsl(var(--card));
-  border: 2px solid hsl(var(--accent-foreground) / .6);
+  box-shadow: 0 10px 28px -10px hsl(0 0% 0% / .45);
 }
 .signup-phone-banner-logo:focus-visible {
   outline: 3px solid hsl(var(--accent-foreground));

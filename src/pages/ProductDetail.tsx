@@ -765,9 +765,10 @@ export default function ProductDetail() {
                 </p>
               )}
 
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-semibold text-foreground">Qty:</span>
-                <div className="flex h-10 items-center rounded-lg border border-border">
+              <div className="space-y-2.5">
+                {/* Quantity stepper and Add to cart share one row */}
+                <div className="flex items-center gap-2">
+                <div role="group" aria-label="Quantity" className="flex h-12 shrink-0 items-center rounded-lg border border-border">
                   <button
                     type="button"
                     aria-label="Decrease quantity"
@@ -787,18 +788,16 @@ export default function ProductDetail() {
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
-
-              <div className="space-y-2.5">
                 <button
                   type="button"
                   onClick={handleAddToCartClick}
                   disabled={buyDisabled}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#3d5c16] text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#33500f] disabled:opacity-60"
+                  className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-[#3d5c16] text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#33500f] disabled:opacity-60"
                 >
                   {isAddingToCart ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                   {isAddingToCart ? "Adding..." : cartQtyForSelection > 0 ? `Add to cart (${cartQtyForSelection} in cart)` : "Add to cart"}
                 </button>
+                </div>
                 <button
                   type="button"
                   onClick={handleBuyNow}
@@ -867,10 +866,10 @@ export default function ProductDetail() {
                 </AccordionItem>
               </Accordion>
 
-              {/* Trust badges: one swipeable row on phones/tablets, five columns on desktop */}
+              {/* Trust badges: four per screen on phones (swipe for the fifth), five columns on desktop */}
               <ul
                 aria-label="Why shop with Desivae"
-                className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
+                className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto pb-1 sm:gap-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
               >
                 {([
                   [BadgeCheck, "100% Authentic", "Genuine brand products"],
@@ -881,13 +880,13 @@ export default function ProductDetail() {
                 ] as const).map(([Icon, title, sub]) => (
                   <li
                     key={title}
-                    className="flex w-[8.5rem] shrink-0 snap-start flex-col items-center rounded-xl border border-[#5a4fcf]/15 bg-gradient-to-b from-[#5a4fcf]/[0.06] to-transparent px-2 py-3 text-center transition-colors hover:border-[#5a4fcf]/40 lg:w-auto"
+                    className="flex w-[calc((100%-1.125rem)/4)] shrink-0 snap-start flex-col items-center rounded-xl border border-[#5a4fcf]/15 bg-gradient-to-b from-[#5a4fcf]/[0.06] to-transparent px-1 py-2.5 text-center sm:w-[8.5rem] sm:px-2 sm:py-3 transition-colors hover:border-[#5a4fcf]/40 lg:w-auto"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#5a4fcf] to-[#7b6ff0] text-white shadow-[0_6px_14px_-6px_#5a4fcf]">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#5a4fcf] to-[#7b6ff0] sm:h-10 sm:w-10 text-white shadow-[0_6px_14px_-6px_#5a4fcf]">
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                     </span>
-                    <p className="mt-2 text-xs font-semibold leading-tight text-foreground">{title}</p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{sub}</p>
+                    <p className="mt-1.5 text-[10px] font-semibold leading-tight text-foreground sm:mt-2 sm:text-xs">{title}</p>
+                    <p className="mt-0.5 hidden text-[11px] leading-snug text-muted-foreground sm:block">{sub}</p>
                   </li>
                 ))}
               </ul>
