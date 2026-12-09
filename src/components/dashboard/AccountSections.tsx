@@ -246,7 +246,7 @@ export function AccountReviews({ userId }: { userId: string }) {
         </article>;
         })}
       </div>
-      <aside className={panel}><h2 className={cn(heading, "text-xl")}>Overall Rating</h2><p className="mt-2 text-3xl font-bold">{list.length ? (list.reduce((sum, review) => sum + review.rating, 0) / list.length).toFixed(1) : "—"}<span className="text-sm font-normal"> / 5</span></p><p className="text-sm text-muted-foreground">{list.length} reviews</p>
+      <aside className={cn(panel, "lg:sticky lg:top-0")}><h2 className={cn(heading, "text-xl")}>Overall Rating</h2><p className="mt-2 text-3xl font-bold">{list.length ? (list.reduce((sum, review) => sum + review.rating, 0) / list.length).toFixed(1) : "—"}<span className="text-sm font-normal"> / 5</span></p><p className="text-sm text-muted-foreground">{list.length} reviews</p>
         <div className="mt-4 space-y-2">{[5, 4, 3, 2, 1].map(star => {
           const count = list.filter(review => review.rating === star).length;
           return <div key={star} className="grid grid-cols-[3rem_1fr_1rem] items-center gap-2 text-xs">
