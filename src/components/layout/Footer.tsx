@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-const FOOTER_LOGO_URL = "/cdn/desivae-logo-transparent.png";
+const FOOTER_LOGO_URL = "/cdn/desivae-logo.webp";
 const ABOUT = "Authentic Indian products — food, fashion, beauty, home and pooja essentials — shipped from India to your door.";
 
 const policyLinks = [

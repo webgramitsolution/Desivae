@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { InstantSearch } from "@/components/search/InstantSearch";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
-const DEFAULT_LOGO_URL = "/cdn/desivae-logo-transparent.png";
+const DEFAULT_LOGO_URL = "/cdn/desivae-logo.webp";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
@@ -95,7 +95,7 @@ export function Header() {
                     className="phone-auth-shell flex items-center gap-3 px-4 py-5 text-white"
                   >
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-md">
-                      <img src="/cdn/desivae-logo-transparent.png" alt="" className="h-9 w-9 object-contain" />
+                      <img src="/cdn/desivae-logo.webp" alt="" className="h-9 w-9 object-contain" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-base font-bold leading-tight">Shop desivae</span>

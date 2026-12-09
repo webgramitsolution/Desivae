@@ -115,7 +115,7 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
             aria-label="Go to desivae home"
             className="relative grid h-[100px] w-[100px] place-items-center rounded-[28px] bg-white shadow-[0_16px_32px_-12px_rgba(20,10,80,0.5)]"
           >
-            <img src="/cdn/desivae-logo-transparent.png" alt="desivae" width={80} height={80} loading="eager" decoding="sync" className="h-20 w-20 object-contain" />
+            <img src="/cdn/desivae-logo.webp" alt="desivae" width={80} height={80} loading="eager" decoding="sync" className="h-20 w-20 object-contain" />
           </Link>
           <h1 className="sr-only">{mode === "login" ? "Login" : "Create your account"}</h1>
         </div>
