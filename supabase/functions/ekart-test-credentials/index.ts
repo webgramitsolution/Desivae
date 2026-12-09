@@ -16,7 +16,7 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { action, order_id, order_data } = await req.json();
+    const { action } = await req.json();
 
     // Require an authenticated caller for every action.
     const authHeader = req.headers.get("Authorization") ?? "";
@@ -62,68 +62,6 @@ serve(async (req) => {
         JSON.stringify({ success: true, message: "Ekart credentials verified." }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
-    }
-
-    if (action === "sync_order") {
-      if (!order_id) throw new Error("Order ID is required");
-
-      // Only the order owner or an admin may sync an order.
-      const { data: orderRow } = await supabase
-        .from("orders")
-        .select("id, user_id")
-        .eq("id", order_id)
-        .maybeSingle();
-
-      if (!orderRow || (!isAdmin && orderRow.user_id !== caller.id)) {
-        return new Response(
-          JSON.stringify({ success: false, error: "Unauthorized" }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      // Log start
-      await supabase.from("ekart_integration_logs").insert({
-        order_id,
-        action: "sync_order",
-        endpoint: "ekart-api/shipment",
-        request_payload: { order_id, order_data },
-      });
-
-      console.log(`Syncing order ${order_id} to Ekart...`);
-
-      // MOCK EKART API CALL
-      // In a real scenario, you would perform a fetch to Ekart's logistics API here
-      const mockSuccess = true;
-      const mockTrackingId = `EK${Math.floor(10000000 + Math.random() * 90000000)}`;
-
-      if (mockSuccess) {
-        const { error: updateError } = await supabase.from("orders").update({
-          ekart_sync_status: "synced",
-          ekart_last_attempt_at: new Date().toISOString(),
-          tracking_number: mockTrackingId
-        }).eq("id", order_id);
-
-        if (updateError) {
-          console.error("Error updating order sync status:", updateError);
-        }
-
-        await supabase.from("ekart_integration_logs").insert({
-          order_id,
-          action: "sync_order_response",
-          success: true,
-          tracking_id: mockTrackingId,
-          response_payload: { status: "success", tracking_id: mockTrackingId }
-        });
-
-        console.log(`Successfully synced order ${order_id}. Tracking: ${mockTrackingId}`);
-
-        return new Response(
-          JSON.stringify({ success: true, tracking_id: mockTrackingId }),
-          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      } else {
-        throw new Error("Ekart API returned an error");
-      }
     }
 
     return new Response(

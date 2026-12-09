@@ -6,10 +6,14 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// After paying, Stripe sends the shopper to these URLs: only our own site, never a link an attacker chose.
+const ALLOWED_ORIGINS = ["https://desivae.com", "https://www.desivae.com", "http://localhost:8080"];
+const ownUrl = z.string().url().refine((value) => ALLOWED_ORIGINS.includes(new URL(value).origin));
+
 const BodySchema = z.object({
   order_id: z.string().uuid(),
-  success_url: z.string().url(),
-  cancel_url: z.string().url(),
+  success_url: ownUrl,
+  cancel_url: ownUrl,
 });
 
 Deno.serve(async (req) => {
@@ -45,11 +49,15 @@ Deno.serve(async (req) => {
 
     const { data: order, error: orderError } = await admin
       .from("orders")
-      .select("id, order_number, total_amount, user_id, shipping_address")
+      .select("id, order_number, total_amount, user_id, status, payment_status")
       .eq("id", parsed.data.order_id)
       .eq("user_id", authData.user.id)
       .single();
     if (orderError || !order) return json({ success: false, error: "Order not found" }, 404);
+    // Never reopen payment for an order that is paid, cash-on-delivery or cancelled.
+    if (order.status !== "pending" || !["pending", "pending_stripe"].includes(order.payment_status ?? "pending")) {
+      return json({ success: false, error: "This order cannot be paid online" }, 409);
+    }
 
     // USA store: order totals are US dollars, so every order is charged in USD
     // (UK/Canada/Australia cards pay in USD; their bank converts).
@@ -88,11 +96,8 @@ Deno.serve(async (req) => {
       .eq("id", order.id);
 
     return json({ success: true, url: session.url, session_id: session.id });
-  } catch (error) {
+  } catch {
     console.error("create_stripe_checkout_failed");
-    return json({
-      success: false,
-      error: error instanceof Error ? error.message : "Stripe checkout failed",
-    }, 500);
+    return json({ success: false, error: "Stripe checkout failed" }, 500);
   }
 });

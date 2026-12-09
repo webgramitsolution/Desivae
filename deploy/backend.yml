@@ -107,6 +107,10 @@ services:
       # ponytail: no SMTP yet, so accounts are confirmed on sign-up. Set GOTRUE_SMTP_* and turn this off later.
       GOTRUE_MAILER_AUTOCONFIRM: "true"
       GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      # Caddy sets X-Forwarded-For to the real visitor (client-sent values are dropped); without this
+      # GoTrue cannot tell visitors apart and its sign-up / login / token rate limits stay off.
+      GOTRUE_RATE_LIMIT_HEADER: X-Forwarded-For
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
       GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
@@ -161,7 +165,6 @@ services:
       SUPABASE_URL: https://api.desivae.com
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
-      SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
       VERIFY_JWT: "false"
     volumes:
       - desivae_src:/repo:ro

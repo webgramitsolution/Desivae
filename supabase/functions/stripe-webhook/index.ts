@@ -11,6 +11,8 @@ async function verifyStripeSignature(payload: string, signature: string, secret:
   const timestamp = parts.get("t");
   const signatures = signature.split(",").filter((item) => item.startsWith("v1=")).map((item) => item.slice(3));
   if (!timestamp || signatures.length === 0) return false;
+  // Old events are refused so a captured webhook cannot be replayed later.
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const expected = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${payload}`));
@@ -34,18 +36,31 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
   }
 
-  const orderId = event.data?.object?.metadata?.order_id;
+  const session = event.data?.object;
+  const orderId = session?.metadata?.order_id;
   if (!orderId) return new Response("Missing order metadata", { status: 400 });
+  // Delayed payment methods complete the session before the money arrives: wait for "paid".
+  if (session.payment_status !== "paid") {
+    return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
+  }
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: order } = await admin.from("orders").select("id, total_amount, status").eq("id", orderId).maybeSingle();
+  if (!order) return new Response("Order not found", { status: 400 });
+  // The amount Stripe collected must be the order total (US cents).
+  if (session.amount_total !== Math.max(1, Math.round(Number(order.total_amount) * 100))) {
+    console.error("stripe_amount_mismatch", orderId);
+    return new Response("Amount mismatch", { status: 400 });
+  }
+  // A paid order that was cancelled meanwhile stays cancelled (the admin refunds it) but is marked paid.
   const { error } = await admin
     .from("orders")
-    .update({
-      payment_status: "paid",
-      status: "confirmed",
-    })
+    .update({ payment_status: "paid", ...(order.status === "pending" ? { status: "confirmed" } : {}) })
     .eq("id", orderId);
-  if (error) return new Response(error.message, { status: 500 });
+  if (error) {
+    console.error("stripe_webhook_update_failed", error.message);
+    return new Response("Update failed", { status: 500 });
+  }
 
   return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
 });
