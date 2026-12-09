@@ -13,6 +13,7 @@ import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { PWAInstallPrompt } from "@/pwa/PWAInstallPrompt";
 
 import { lazy, Suspense } from "react";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { Loader2 } from "lucide-react";
 import { RouteCanonical } from "./components/RouteCanonical";
 
@@ -103,8 +104,10 @@ const App = () => (
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Index />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
+              <Route element={<AuthShell />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+              </Route>
               <Route path="/products" element={<Products />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/product/:id" element={<ProductDetail />} />

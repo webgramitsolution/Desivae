@@ -9,7 +9,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { SEOHead } from "@/components/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
-import { AuthShell } from "@/components/auth/AuthShell";
 
 // Validate `next` is a same-origin relative path so we can't be tricked into
 // redirecting to another site after login.
@@ -101,7 +100,7 @@ export default function Login() {
   };
 
   return (
-    <AuthShell mode="login">
+    <>
       <style dangerouslySetInnerHTML={{ __html: `
         .auth-grid-row { display: grid; gap: 1rem; width: 100%; }
         @media (min-width: 768px) {
@@ -109,7 +108,7 @@ export default function Login() {
         }
       `}} />
       <SEOHead title="Sign In" description="Sign in to your desivae account to track orders and check out faster with saved addresses." />
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Email Address</Label>
@@ -140,6 +139,6 @@ export default function Login() {
           </div>
         </form>
       </motion.div>
-    </AuthShell>
+    </>
   );
 }

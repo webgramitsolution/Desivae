@@ -8,7 +8,7 @@
 - Keep the shopping assistant deterministic and catalog-backed in the browser; it must not depend on paid or external AI APIs.
 - Store product description media as backward-compatible JSON blocks with image-only full-width and two-column layouts.
 
-- Render footer artwork as independent aspect-preserving decorative layers beneath live mobile accordions and desktop links so navigation stays accessible without stretching temple imagery.
+- The footer is photo-free: dark brand panel with a perks row, logo on a white chip, link columns (accordions on phones) and a copyright bar, all styled with Tailwind in Footer.tsx.
 - Phone login and signup share one photo-free banner (site accent gradient, logo and a welcome line) from AuthShell; they use the site theme colours, with no phone-only palette.
 - Site images are self-hosted under public/cdn and referenced as /cdn/... so the app works on any host (Hostinger) without an asset proxy.
 - Storefront wrappers containing the shared sticky Header must use overflow-x-clip rather than overflow-x-hidden so horizontal clipping does not create a non-scrolling ancestor that breaks viewport stickiness.

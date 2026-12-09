@@ -1,6 +1,6 @@
-﻿import { ReactNode, useEffect } from "react";
+﻿import { Suspense, useEffect, type ReactNode } from "react";
 import { Heart, ShieldCheck, Truck } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -13,11 +13,6 @@ const PERKS = [
 ] as const;
 
 const BRAND = "hsl(var(--accent))";
-
-interface Props {
-  mode: "login" | "signup";
-  children: ReactNode;
-}
 
 function Tabs({ mode }: { mode: "login" | "signup" }) {
   return (
@@ -39,7 +34,7 @@ function Tabs({ mode }: { mode: "login" | "signup" }) {
         Signup
       </Link>
       <div
-        className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full transition-all duration-500 ease-in-out shadow-lg"
+        className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full transition-all duration-300 ease-out shadow-lg"
         style={{
           left: mode === "login" ? "4px" : "calc(50%)",
           backgroundColor: BRAND,
@@ -49,7 +44,26 @@ function Tabs({ mode }: { mode: "login" | "signup" }) {
   );
 }
 
-export function AuthShell({ mode, children }: Props) {
+/**
+ * Layout route for /login and /signup. It stays mounted while switching between the two, so the
+ * tab pill slides and only the form changes (no full-screen reload flash).
+ */
+export function AuthShell({ mode: fixedMode, children: content }: { mode?: "login" | "signup"; children?: ReactNode }) {
+  const path = useLocation().pathname;
+  const mode = fixedMode ?? (path.startsWith("/signup") ? "signup" : "login");
+  // Pages that wrap themselves (onboarding) pass children; the /login and /signup routes render through the outlet
+  const children = content ?? (
+    <Suspense fallback={<div className="h-64" />}>
+      <Outlet />
+    </Suspense>
+  );
+
+  // Fetch both forms up front so the first tab switch is instant
+  useEffect(() => {
+    void import("@/pages/Login");
+    void import("@/pages/Signup");
+  }, []);
+
   const isMobile = useIsMobile();
 
   // Both auth pages stay app-like: the banner stays fixed, only the form sheet scrolls.
@@ -59,7 +73,7 @@ export function AuthShell({ mode, children }: Props) {
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [mode]);
+  }, []);
 
   if (isMobile) {
     return (

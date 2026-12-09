@@ -8,7 +8,6 @@ import { Mail, Lock, Eye, EyeOff, User, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { SEOHead } from "@/components/SEOHead";
-import { AuthShell } from "@/components/auth/AuthShell";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -58,9 +57,9 @@ export default function Signup() {
   };
 
   return (
-    <AuthShell mode="signup">
+    <>
       <SEOHead title="Create Account" description="Create your desivae account to start shopping." />
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -110,6 +109,6 @@ export default function Signup() {
           </p>
         </form>
       </motion.div>
-    </AuthShell>
+    </>
   );
 }

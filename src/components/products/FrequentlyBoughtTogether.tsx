@@ -132,7 +132,7 @@ export function FrequentlyBoughtTogether({ currentProduct, currentPrice, categor
                 onChange={() => toggle(item.id)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[#5a4fcf]"
               />
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 {i === 0 ? (
                   <span><span className="font-semibold">This item: </span>{item.name}</span>
                 ) : (

@@ -27,7 +27,7 @@ const EMPTY: Category[] = [];
 
 function CategoryTile({ category }: { category: Category }) {
   return (
-    <Link to={categoryHref(category.slug)} className="group rounded-lg bg-accent/10 p-2 text-center transition-shadow hover:shadow-md">
+    <Link to={categoryHref(category.slug)} className="group rounded-lg bg-accent/10 p-1.5 text-center transition-shadow hover:shadow-md sm:p-2">
       <div className="aspect-square overflow-hidden rounded-md bg-white">
         {category.image_url && (
           <SignedImage
@@ -38,8 +38,8 @@ function CategoryTile({ category }: { category: Category }) {
           />
         )}
       </div>
-      <p className="mt-2 truncate text-sm font-semibold text-foreground">{category.name}</p>
-      <p className="text-xs text-muted-foreground">Explore Now</p>
+      <p className="mt-1.5 truncate text-[11px] font-semibold text-foreground sm:mt-2 sm:text-sm">{category.name}</p>
+      <p className="hidden text-xs text-muted-foreground sm:block">Explore Now</p>
     </Link>
   );
 }
@@ -101,7 +101,7 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
               </div>
             )}
             {tiles.length > 0 && (
-              <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
+              <div className="grid flex-1 grid-cols-4 gap-2 sm:gap-4">
                 {tiles.map((s) => (
                   <CategoryTile key={s.id} category={s} />
                 ))}
