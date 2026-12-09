@@ -969,7 +969,7 @@ export default function Dashboard() {
       {/* Main Content */}
        <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Main Content Area */}
-         <main className={cn("flex-1 min-h-0", activeTab === "chat" ? "overflow-hidden px-0 lg:px-5" : "overflow-y-auto p-3 max-md:pb-24 lg:p-5", activeTab === "chat" && "flex flex-col")}>
+         <main className={cn("flex-1 min-h-0", activeTab === "chat" ? "overflow-hidden px-0 lg:px-5" : cn("overflow-y-auto p-3 lg:p-5", activeTab !== "support" && "max-md:pb-24"), activeTab === "chat" && "flex flex-col")}>
           
           <div className={cn("mx-auto w-full max-w-7xl text-[15px]", activeTab === "chat" && "min-h-0 flex-1")}>
             {renderContent()}
