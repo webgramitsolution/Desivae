@@ -17,11 +17,7 @@ const primary = "bg-[#5a4fcf] text-white hover:bg-[#4a40b8]";
 const heading = "font-serif font-bold text-[#5a4fcf]";
 const field = "h-10 w-full rounded-md border bg-white px-3 text-sm";
 
-function SectionTitle({ title, description }: { title: string; description: string }) {
-  return <div><h1 className={cn(heading, "text-3xl")}>{title}</h1><p className="mt-1 text-sm text-muted-foreground">{description}</p></div>;
-}
-
-/** Lavender page banner used by Dashboard, My Orders and My Reviews: title + line on the left, artwork on the right. */
+/** Lavender page banner used by every account page: title + line on the left, artwork on the right. */
 export function AccountHero({ title, description, image, accentDescription = false }: {
   title: ReactNode; description: string; image: string; accentDescription?: boolean;
 }) {
@@ -120,7 +116,7 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
 
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      {onSelect ? <h2 className={cn(heading, "text-xl")}>Delivery Address</h2> : <SectionTitle title="My Addresses" description="Manage your saved delivery addresses." />}
+      {onSelect ? <h2 className={cn(heading, "text-xl")}>Delivery Address</h2> : <AccountHero title="My Addresses" description="Manage your saved delivery addresses." image="/cdn/account-addresses-hero.webp" />}
       <Button className={cn(primary, "w-full sm:w-auto")} onClick={() => { setPinResult(""); setDraft({ ...emptyAddress, name: profile?.full_name ?? "" }); }}><Plus size={16} className="mr-2" />Add New Address</Button>
     </div>
     {!onSelect && !addresses.length && <p className={panel}>You haven’t saved a delivery address.</p>}
@@ -306,7 +302,7 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
     </form>
   );
   return <section className="space-y-4">
-    <SectionTitle title="Account Settings" description="Manage your profile, security and communication preferences." />
+    <AccountHero title="Account Settings" description="Manage your profile, security and preferences." image="/cdn/account-settings-hero.webp" />
     <div className="flex overflow-x-auto rounded-xl border bg-white">
       {settingsTabs.map(([name, Icon]) => <Button key={name} variant="ghost" aria-pressed={tab === name} onClick={() => setTab(name)}
         className={cn("h-auto flex-1 shrink-0 flex-col gap-1 rounded-none border-b-2 border-transparent p-3", tab === name && "border-[#5a4fcf] text-[#5a4fcf]")}><Icon size={19} />{name}</Button>)}

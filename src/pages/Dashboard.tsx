@@ -630,12 +630,10 @@ export default function Dashboard() {
 
   // Invoices Tab Content
   const InvoicesContent = () => (
+    <div className="space-y-4">
+    <AccountHero title="My Invoices" description="Download and manage your invoices." image="/cdn/account-invoices-hero.webp" />
     <Card className="shadow-card">
-      <CardHeader>
-        <CardTitle>Invoices</CardTitle>
-        <CardDescription>Download and manage your invoices</CardDescription>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin" />
@@ -692,6 +690,7 @@ export default function Dashboard() {
         )}
       </CardContent>
     </Card>
+    </div>
   );
 
   // Profile Tab Content
@@ -942,7 +941,7 @@ export default function Dashboard() {
       {/* Main Content */}
        <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Main Content Area */}
-         <main className={cn("flex-1 min-h-0", activeTab === "chat" ? "overflow-hidden px-0 lg:px-5" : "overflow-y-auto p-3 lg:p-5", (activeTab === "chat" || activeTab === "invoices") && "flex flex-col")}>
+         <main className={cn("flex-1 min-h-0", activeTab === "chat" ? "overflow-hidden px-0 lg:px-5" : "overflow-y-auto p-3 lg:p-5", activeTab === "chat" && "flex flex-col")}>
           {/* Mobile Sidebar Toggle */}
           <div className={cn("mb-2 shrink-0 md:hidden", activeTab === "chat" && "px-3 pt-2")}>
             <Button 
@@ -956,7 +955,7 @@ export default function Dashboard() {
             </Button>
           </div>
           
-          <div className={cn("mx-auto w-full max-w-7xl text-[15px]", activeTab === "chat" && "min-h-0 flex-1", activeTab === "invoices" && "my-auto shrink-0")}>
+          <div className={cn("mx-auto w-full max-w-7xl text-[15px]", activeTab === "chat" && "min-h-0 flex-1")}>
             {renderContent()}
           </div>
         </main>
