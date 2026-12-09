@@ -12,15 +12,16 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
-const menuItems = [
-  { icon: LayoutDashboard, label: "Dashboard", tab: "overview" },
-  { icon: ShoppingCart, label: "My Orders", tab: "orders" },
-  { icon: MapPin, label: "My Addresses", tab: "addresses" },
-  { icon: Star, label: "My Reviews", tab: "reviews" },
-  { icon: FileText, label: "My Invoices", tab: "invoices" },
-  { icon: Settings, label: "Account Settings", tab: "profile" },
-  { icon: CircleHelp, label: "Support", tab: "support" },
-  { icon: MessageSquare, label: "Support Chat", tab: "chat" },
+/** Account sections: the desktop sidebar, and the swipeable tabs on phones (`short`). */
+export const menuItems = [
+  { icon: LayoutDashboard, label: "Dashboard", short: "Overview", tab: "overview" },
+  { icon: ShoppingCart, label: "My Orders", short: "Orders", tab: "orders" },
+  { icon: MapPin, label: "My Addresses", short: "Addresses", tab: "addresses" },
+  { icon: Star, label: "My Reviews", short: "Reviews", tab: "reviews" },
+  { icon: FileText, label: "My Invoices", short: "Invoices", tab: "invoices" },
+  { icon: Settings, label: "Account Settings", short: "Settings", tab: "profile" },
+  { icon: CircleHelp, label: "Support", short: "Help", tab: "support" },
+  { icon: MessageSquare, label: "Support Chat", short: "Chat", tab: "chat" },
 ];
 
 interface BuyerSidebarProps {

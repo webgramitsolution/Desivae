@@ -6,7 +6,6 @@ import {
   Package, 
   FileText, 
   Download, 
-  ShoppingCart,
   Clock,
   CheckCircle,
   Truck,
@@ -17,9 +16,8 @@ import {
   Phone,
   MapPin,
   Loader2,
-  Menu,
-  Home, LayoutGrid, Search, ChevronRight, CircleHelp, RefreshCcw, Settings,
-  Camera, ArrowRight,
+  Search, ChevronRight, CircleHelp, RefreshCcw, Settings,
+  Camera, ArrowRight, ArrowLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,7 +30,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { AccountAddresses, AccountHero, AccountReviews, AccountSettings, OrderProgress } from "@/components/dashboard/AccountSections";
-import { BuyerSidebar } from "@/components/dashboard/BuyerSidebar";
+import { BuyerSidebar, menuItems } from "@/components/dashboard/BuyerSidebar";
 import { ChatInterface } from "@/components/chat/ChatInterface";
 import { SupportCenter } from "@/components/support/SupportCenter";
 import { useCart } from "@/contexts/CartContext";
@@ -97,6 +95,7 @@ export default function Dashboard() {
   const { addToCart } = useCart();
   const [reordering, setReordering] = useState(false);
   const orderDetailsRequest = useRef(0);
+  const phoneTabs = useRef<HTMLElement>(null);
 
   // Profile form state
   const [profileForm, setProfileForm] = useState({
@@ -294,6 +293,11 @@ export default function Dashboard() {
       });
     }
   };
+
+  // Keep the active section tab in view on phones
+  useEffect(() => {
+    phoneTabs.current?.querySelector('[data-tab="' + activeTab + '"]')?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [activeTab]);
 
   if (authLoading) {
     return (
@@ -528,7 +532,7 @@ export default function Dashboard() {
                     Placed on {new Date(selectedOrder.created_at).toLocaleDateString()}
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge className={cn("text-xs", statusColors[selectedOrder.status || "pending"])}>
                           {StatusIcon && <StatusIcon className="h-3 w-3 mr-1" />}
                     {selectedOrder.status}
@@ -552,20 +556,20 @@ export default function Dashboard() {
                   <h3 className="font-semibold">Order Items</h3>
                   <div className="divide-y">
                     {orderItems.map(item => (
-                      <div key={item.id} className="flex items-center justify-between py-3">
-                        <div>
+                      <div key={item.id} className="flex items-center justify-between gap-3 py-3">
+                        <div className="min-w-0">
                           <p className="font-medium">{item.product_name}</p>
                           <p className="text-sm text-muted-foreground">Qty: {item.quantity} × ${Number(item.unit_price).toLocaleString()}</p>
                         </div>
-                        <p className="font-semibold">${Number(item.total_price).toLocaleString()}</p>
+                        <p className="shrink-0 font-semibold">${Number(item.total_price).toLocaleString()}</p>
                       </div>
                     ))}
                   </div>
                   <div className="border-t pt-4 space-y-1 text-sm">
                     <div className="flex justify-between"><span>Subtotal</span><span>${Number(selectedOrder.subtotal).toLocaleString()}</span></div>
-                    {selectedOrder.tax && <div className="flex justify-between"><span>Tax (GST)</span><span>${Number(selectedOrder.tax).toLocaleString()}</span></div>}
-                    {selectedOrder.shipping && <div className="flex justify-between"><span>Shipping</span><span>${Number(selectedOrder.shipping).toLocaleString()}</span></div>}
-                    {selectedOrder.discount_amount && Number(selectedOrder.discount_amount) > 0 && (
+                    {Number(selectedOrder.tax) > 0 && <div className="flex justify-between"><span>Tax (GST/VAT)</span><span>${Number(selectedOrder.tax).toLocaleString()}</span></div>}
+                    {Number(selectedOrder.shipping) > 0 && <div className="flex justify-between"><span>Shipping</span><span>${Number(selectedOrder.shipping).toLocaleString()}</span></div>}
+                    {Number(selectedOrder.discount_amount) > 0 && (
                       <div className="flex justify-between text-success">
                         <span>Discount</span>
                         <span>-${Number(selectedOrder.discount_amount).toLocaleString()}</span>
@@ -911,9 +915,33 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="h-dvh flex flex-col bg-white overflow-x-clip">
-      <div className="shrink-0">
+    <div className="h-dvh flex flex-col bg-white overflow-x-clip max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+      <div className="shrink-0 max-md:hidden">
         <Header />
+      </div>
+      <div className="shrink-0 border-b border-[#eeecf8] bg-white pt-[env(safe-area-inset-top)] md:hidden">
+        <div className="flex h-14 items-center gap-2 px-3">
+          <Link to="/" aria-label="Back to shop" className="grid h-10 w-10 place-items-center rounded-full text-[#1b1740] active:bg-[#f5f3ff]"><ArrowLeft className="h-5 w-5" /></Link>
+          <p className="min-w-0 flex-1 truncate text-[17px] font-semibold text-[#1b1740]">{menuItems.find((item) => item.tab === activeTab)?.label ?? "My Account"}</p>
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open account menu" className="grid h-9 w-9 place-items-center rounded-full bg-[#5a4fcf] text-xs font-semibold text-white">
+            {(profile?.full_name || "Me").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}
+          </button>
+        </div>
+        <nav ref={phoneTabs} aria-label="Account sections" className="flex gap-2 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {menuItems.map((item) => (
+            <button
+              key={item.tab}
+              type="button"
+              data-tab={item.tab}
+              onClick={() => selectTab(item.tab)}
+              aria-current={activeTab === item.tab ? "page" : undefined}
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#f5f3ff] px-3.5 py-1.5 text-[13px] font-medium text-[#4b4470] transition-colors aria-[current=page]:bg-[#5a4fcf] aria-[current=page]:text-white"
+            >
+              <item.icon className="h-4 w-4" aria-hidden="true" />
+              {item.short}
+            </button>
+          ))}
+        </nav>
       </div>
       <div className="flex flex-1 min-h-0">
       {/* Desktop Sidebar */}
@@ -926,7 +954,7 @@ export default function Dashboard() {
 
       {/* Mobile Sidebar */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-64 p-0">
+        <SheetContent side="right" className="w-64 p-0">
           <SheetTitle className="sr-only">My Account</SheetTitle>
           <BuyerSidebar
             activeTab={activeTab}
@@ -941,30 +969,12 @@ export default function Dashboard() {
       {/* Main Content */}
        <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Main Content Area */}
-         <main className={cn("flex-1 min-h-0", activeTab === "chat" ? "overflow-hidden px-0 lg:px-5" : "overflow-y-auto p-3 lg:p-5", activeTab === "chat" && "flex flex-col")}>
-          {/* Mobile Sidebar Toggle */}
-          <div className={cn("mb-2 shrink-0 md:hidden", activeTab === "chat" && "px-3 pt-2")}>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="gap-2"
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu className="h-4 w-4" />
-               My Account
-            </Button>
-          </div>
+         <main className={cn("flex-1 min-h-0", activeTab === "chat" ? "overflow-hidden px-0 lg:px-5" : "overflow-y-auto p-3 max-md:pb-24 lg:p-5", activeTab === "chat" && "flex flex-col")}>
           
           <div className={cn("mx-auto w-full max-w-7xl text-[15px]", activeTab === "chat" && "min-h-0 flex-1")}>
             {renderContent()}
           </div>
         </main>
-        <nav aria-label="Store shortcuts" className="grid shrink-0 grid-cols-4 border-t bg-white pb-[env(safe-area-inset-bottom)] text-xs md:hidden">
-          <Link to="/" className="flex flex-col items-center gap-1 p-2"><Home size={19} />Home</Link>
-          <Link to="/products" className="flex flex-col items-center gap-1 p-2"><LayoutGrid size={19} />Categories</Link>
-          <button onClick={() => selectTab("orders")} aria-current={activeTab === "orders" ? "page" : undefined} className="flex flex-col items-center gap-1 p-2 aria-[current=page]:text-[#5a4fcf]"><ShoppingCart size={19} />Orders</button>
-          <button onClick={() => selectTab("overview")} aria-current={activeTab !== "orders" ? "page" : undefined} className="flex flex-col items-center gap-1 p-2 aria-[current=page]:text-[#5a4fcf]"><User size={19} />Account</button>
-        </nav>
       </div>
       </div>
     </div>
