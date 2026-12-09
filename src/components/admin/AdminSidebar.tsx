@@ -131,7 +131,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
         {!collapsed ? (
           <Link to="/" className="flex items-center">
             <img
-              src="/cdn/desivae-logo.webp"
+              src="/cdn/desivae-logo-clear.webp"
               alt="desivae"
               className="h-8 w-auto object-contain mix-blend-multiply"
             />

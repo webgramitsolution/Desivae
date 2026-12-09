@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void;
 }
 
-const LOGO = "/cdn/desivae-logo.webp";
+const LOGO = "/cdn/desivae-logo-clear.webp";
 
 function estimatedDelivery() {
   const d = new Date();
