@@ -406,7 +406,7 @@ export default function Products() {
                   key={sub.id}
                   to={`/products?category=${sub.slug}`}
                   aria-label={sub.name}
-                  className="group block w-[calc((100%-1rem)/3)] shrink-0 snap-start sm:w-[118px] lg:w-[150px]"
+                  className="group block w-[calc((100%-2rem)/5)] shrink-0 snap-start sm:w-[118px] lg:w-[150px]"
                 >
                   <CategoryCircle name={sub.name} imageUrl={(sub as { image_url?: string | null }).image_url ?? null} eager={i < 5} />
                 </Link>

@@ -124,22 +124,26 @@ export function Footer() {
 
       <div className="container mx-auto px-4">
         {/* Why shop with us */}
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-white/10 py-8 md:grid-cols-3 lg:grid-cols-5">
+        {/* Phones: one swipeable row of compact pills; tablet/desktop: grid with descriptions */}
+        <ul className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto border-b border-white/10 px-4 py-4 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-x-4 md:gap-y-5 md:overflow-visible md:px-0 md:py-8 lg:grid-cols-5">
           {perks.map(([Icon, title, sub]) => (
-            <li key={title} className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
-                <Icon className="h-5 w-5 text-[#a89cf0]" aria-hidden="true" />
+            <li
+              key={title}
+              className="flex shrink-0 snap-start items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1.5 ring-1 ring-white/10 md:items-start md:gap-3 md:rounded-none md:bg-transparent md:p-0 md:ring-0"
+            >
+              <span className="flex shrink-0 items-center justify-center md:h-11 md:w-11 md:rounded-xl md:bg-white/[0.06] md:ring-1 md:ring-white/10">
+                <Icon className="h-3.5 w-3.5 text-[#a89cf0] md:h-5 md:w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold">{title}</span>
-                <span className="block text-xs text-white/60">{sub}</span>
+                <span className="block whitespace-nowrap text-xs font-medium md:whitespace-normal md:text-sm md:font-semibold">{title}</span>
+                <span className="hidden text-xs text-white/60 md:block">{sub}</span>
               </span>
             </li>
           ))}
         </ul>
 
         {/* Phones: brand block, then collapsible link groups */}
-        <div className="py-8 md:hidden">
+        <div className="pb-2 pt-8 md:hidden">
           {brand}
           <Accordion type="single" collapsible className="mt-6 w-full">
             {(
@@ -149,7 +153,7 @@ export function Footer() {
                 ["Support", supportLinks],
               ] as const
             ).map(([title, links]) => (
-              <AccordionItem key={title} value={title} className="border-white/10">
+              <AccordionItem key={title} value={title} className="border-white/10 last:border-b-0">
                 <AccordionTrigger className="py-4 text-sm font-semibold hover:no-underline">{title}</AccordionTrigger>
                 <AccordionContent>
                   <LinkList links={[...links]} />
@@ -177,8 +181,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-white/55 sm:flex-row">
+      <div className="md:border-t md:border-white/10">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 pb-5 pt-2 text-xs text-white/55 sm:flex-row md:py-5">
           <p>© {new Date().getFullYear()} desivae International Private Limited. All rights reserved.</p>
           <p>Ships to USA · UK · Canada · Australia</p>
         </div>
