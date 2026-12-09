@@ -74,7 +74,7 @@ export function Footer() {
 
   const brand = (
     <>
-      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-14 w-auto object-contain" />
+      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-10 w-auto object-contain" />
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/65">{ABOUT}</p>
       {(contact.email || contact.phone) && (
         <ul className="mt-5 space-y-2.5 text-sm text-white/80">
@@ -184,7 +184,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-1.5 px-4 text-center md:max-lg:max-w-[90%] md:max-lg:px-0 pb-5 pt-3 text-xs text-white/55 sm:flex-row md:py-5">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-0.5 px-4 text-center md:max-lg:max-w-[90%] md:max-lg:px-0 py-2 text-xs text-white/55 sm:flex-row md:py-5">
           <p>© {new Date().getFullYear()} desivae. All rights reserved.</p>
           <p>Development by: <span className="font-medium text-white/80">Webgram IT Solution</span></p>
         </div>
