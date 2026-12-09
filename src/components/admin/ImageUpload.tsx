@@ -9,8 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { SignedImage } from "@/components/common/SignedImage";
 
 // SVG intentionally excluded — can carry inline scripts / XSS.
-const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"];
-const ALLOWED_EXT = ["png", "jpg", "jpeg", "webp", "gif"];
+const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif", "image/avif"];
+const ALLOWED_EXT = ["png", "jpg", "jpeg", "webp", "gif", "avif"];
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
 
 async function recordUploadEvent(payload: { ok: boolean; message: string; bucket: string; fileName?: string; correlationId?: string }) {
@@ -30,7 +30,7 @@ function validateFile(file: File): string | null {
   if (!file) return "No file selected";
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   if (!ALLOWED_TYPES.includes(file.type) || !ALLOWED_EXT.includes(ext)) {
-    return "Unsupported format. Use PNG, JPG, WEBP or GIF.";
+    return "Unsupported format. Use PNG, JPG, WEBP, AVIF or GIF.";
   }
   if (file.size > MAX_SIZE_BYTES) return "File is larger than 15 MB.";
   if (file.size === 0) return "File is empty.";
@@ -295,7 +295,7 @@ export const ImageUpload = forwardRef<HTMLDivElement, ImageUploadProps>(function
           <p className="text-sm text-muted-foreground">
             {isUploading ? "Uploading..." : "Click to upload image"}
           </p>
-          <p className="text-xs text-muted-foreground mt-1">PNG, JPG, WEBP up to 15MB</p>
+          <p className="text-xs text-muted-foreground mt-1">PNG, JPG, WEBP, AVIF up to 15MB</p>
         </div>
       )}
       
