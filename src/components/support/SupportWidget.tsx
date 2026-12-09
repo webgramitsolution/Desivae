@@ -199,8 +199,7 @@ export function SupportWidget() {
       const name = product.name.split(/[|(,–-]/)[0]!.trim().split(/\s+/).slice(0, 5).join(" ");
       // The call ends and the page opens once the confirmation has been said
       const go = (path: string) => () => { setOpen(false); navigate(path); };
-      const { count } = await supabase.from("product_variations").select("id", { count: "exact", head: true }).eq("product_id", product.id).eq("is_active", true);
-      if (count) return say({ text: reply(l, "orderOptions", { name }) }, l, go(`/product/${product.slug}`));
+      if (product.has_variations) return say({ text: reply(l, "orderOptions", { name }) }, l, go(`/product/${product.slug}`));
       if (!(await addToCart(product.id, 1))) return say({ text: reply(l, "orderFail") }, l, onSpoken);
       const signedIn = !!live.current.userId;
       say({ text: reply(l, signedIn ? "orderDone" : "orderLogin", { name }) }, l, go(signedIn ? "/checkout" : "/login?next=%2Fcheckout"));

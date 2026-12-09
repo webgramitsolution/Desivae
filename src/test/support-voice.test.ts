@@ -93,3 +93,16 @@ describe("voice ordering", () => {
     expect(pickProduct("order it", [list[0]!])?.id).toBe("1");
   });
 });
+
+describe("product search words", () => {
+  it("forgives small spelling slips and plurals, but not short guesses", async () => {
+    const { like } = await import("@/lib/support/bot");
+    expect(like("spritual", "spirituality")).toBe(true);
+    expect(like("spiritual", "spirituality")).toBe(true);
+    expect(like("sarees", "saree")).toBe(true);
+    expect(like("chyawanprash", "chyawanprash")).toBe(true);
+    expect(like("chywanprash", "chyawanprash")).toBe(true);
+    expect(like("shoe", "show")).toBe(false);
+    expect(like("pickle", "spirituality")).toBe(false);
+  });
+});

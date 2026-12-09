@@ -10,6 +10,8 @@ export interface BotProduct {
   images: string[] | null;
   guest_price: number | null;
   retail_price: number | null;
+  /** Sizes or colours to choose: ordering by voice opens the product page instead. */
+  has_variations?: boolean | null;
 }
 
 export interface BotAnswer {
@@ -40,36 +42,76 @@ const INTENTS: [string, RegExp][] = [
   ["askProduct", /^\s*(find|search)( for)?( a| any| some)? products?\s*$|\bproduct info(rmation)?\b/i],
 ];
 
-const STOP = new Set("the a an i me my you your is are do does have has want need please show find search for of to in on and or with some any looking buy price cost how much what which can get about info information product products item items mujhe chahiye chahie chaiye chahta chahti dikhao ka ki ke hai kya order karo kar kardo place now cart add isko ise wala wali vala lo le dijiye this that it one".split(" "));
+const STOP = new Set("the a an i me my you your is are do does have has want need please show shwo find search for of to in on and or with some any looking buy price cost how much what which can get about info information product products item items mujhe chahiye chahie chaiye chahta chahti dikhao dikha dikhaiye dikhana batao ka ki ke hai kya order karo kar kardo place now cart add isko ise wala wali vala lo le dijiye this that it one not yes just also good best new".split(" "));
 
-let catalogue: Promise<BotProduct[]> | null = null;
+type Indexed = BotProduct & { words: string[]; extra: string[] };
+const wordsOf = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+
+// Newest first; each product also knows its category, parent category and tags, so "spiritual" or
+// "pooja" finds products whose names do not say it.
+let catalogue: Promise<Indexed[]> | null = null;
 const loadCatalogue = () =>
-  (catalogue ??= Promise.resolve(
-    supabase.from("products").select("id, name, slug, images, guest_price, retail_price").eq("is_active", true).limit(1000),
-  ).then(({ data, error }) => {
-    if (error) { catalogue = null; return []; }
-    return (data as unknown as BotProduct[]) ?? [];
+  (catalogue ??= Promise.all([
+    supabase.from("products").select("id, name, slug, images, guest_price, retail_price, has_variations, category_id, tags").eq("is_active", true).order("created_at", { ascending: false }).limit(1000),
+    supabase.from("categories").select("id, name, parent_id").eq("is_active", true),
+  ]).then(([products, categories]) => {
+    if (products.error || !products.data) { catalogue = null; return []; }
+    const cats = new Map((categories.data ?? []).map((c) => [c.id, c]));
+    return products.data.map(({ category_id, tags, ...p }) => {
+      const cat = category_id ? cats.get(category_id) : undefined;
+      const parent = cat?.parent_id ? cats.get(cat.parent_id) : undefined;
+      return { ...p, words: wordsOf(p.name), extra: wordsOf([cat?.name, parent?.name, ...(tags ?? [])].filter(Boolean).join(" ")) };
+    });
   }));
 
 /** Loads the catalogue ahead of the first question so the first answer is instant. */
 export const warmUp = () => void loadCatalogue();
 
+/** Edit distance between two short words. */
+function distance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = row;
+  }
+  return prev[b.length]!;
+}
+
+/** A typed or spoken word matches a catalogue word: same start ("saree"/"sarees"), or a letter or two off ("spritual"). */
+export function like(token: string, word: string): boolean {
+  if (word.startsWith(token) || (word.length >= 4 && token.startsWith(word))) return true;
+  if (token.length < 5) return false;
+  const max = token.length >= 7 ? 2 : 1;
+  for (let n = token.length - 1; n <= Math.min(token.length + 1, word.length); n++) if (distance(token, word.slice(0, n)) <= max) return true;
+  return false;
+}
+
 export async function searchProducts(text: string): Promise<BotProduct[]> {
-  const tokens = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 2 && !STOP.has(t));
+  const tokens = [...new Set(wordsOf(text).filter((t) => !STOP.has(t)))];
   if (!tokens.length) return [];
-  const phrase = tokens.join(" ");
   const all = await loadCatalogue();
   return all
     .map((p) => {
-      const name = p.name.toLowerCase();
-      const hits = tokens.filter((t) => name.includes(t)).length;
-      return { p, score: name.includes(phrase) ? tokens.length + 1 : hits };
+      let hits = 0, score = 0;
+      for (const t of tokens) {
+        if (p.words.some((w) => like(t, w))) { hits++; score += 2; } // in the name
+        else if (p.extra.some((w) => like(t, w))) { hits++; score += 1; } // in its category or tags
+      }
+      return { p, hits, score };
     })
     // Every word for short queries, at least half the words for longer ones, so loose matches are not shown
-    .filter((x) => x.score >= Math.max(1, Math.ceil(tokens.length / 2)))
+    .filter((x) => x.hits >= Math.max(1, Math.ceil(tokens.length / 2)))
     .sort((a, b) => b.score - a.score)
+    // Products named after the search come first; ones that only share a category or tag fill up a short list
+    .filter((x, _, list) => list.filter((y) => y.score === list[0]!.score).length < 3 || x.score === list[0]!.score)
     .slice(0, 6)
     .map((x) => x.p);
+}
+
+/** A few of the newest products, for "show me products" without a name. */
+async function someProducts(): Promise<BotProduct[]> {
+  return (await loadCatalogue()).slice(0, 6);
 }
 
 async function trackOrders(text: string, lang: Lang, userId: string): Promise<string> {
@@ -109,6 +151,10 @@ async function listOffers(lang: Lang): Promise<string> {
 export async function answer(message: string, preferred: Lang, userId: string | null, auto = true): Promise<BotAnswer> {
   const lang = auto ? detectLang(message, preferred) : preferred;
   const say = (text: string, extra: Partial<BotAnswer> = {}): BotAnswer => ({ text, lang, ...extra });
+  const browse = async () => {
+    const some = await someProducts();
+    return some.length ? say(reply(lang, "browse"), { products: some }) : say(reply(lang, "askProduct"));
+  };
   const intent = INTENTS.find(([, re]) => re.test(message))?.[0];
   try {
     switch (intent) {
@@ -131,12 +177,12 @@ export async function answer(message: string, preferred: Lang, userId: string | 
       case "greet":
         return say(reply(lang, "greet"));
       case "askProduct":
-        return say(reply(lang, "askProduct"));
+        return browse();
     }
     const products = await searchProducts(message);
     if (products.length) return say(reply(lang, "products", { n: products.length }), { products });
-    // Wants to shop but named nothing we sell: ask for the product name instead of "I did not understand"
-    if (SHOPPING.test(message)) return say(reply(lang, "askProduct"));
+    // Wants to shop but named nothing we know: show some products instead of "I did not understand"
+    if (SHOPPING.test(message)) return browse();
   } catch (error) {
     console.error("Support bot error:", error);
   }
