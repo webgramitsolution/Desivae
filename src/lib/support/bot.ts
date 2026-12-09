@@ -24,6 +24,8 @@ export interface BotAnswer {
   needLogin?: boolean;
 }
 
+const SHOPPING = /\b(products?|items?|looking for|search|find|buy|purchase|want|need|show me|kharid\w*|chahiye|chahie|chaiye|dikhao|lena hai|busco|quiero|cherche|acheter)\b|प्रोडक्ट|सामान|चाहिए|खरीद|दिखाओ|பொருள்|ఉత్పత్తి|পণ্য|ઉત્પાદન|ਉਤਪਾਦ|ಉತ್ಪನ್ನ|ഉൽപ്പന്ന|پروڈکٹ|منتج/i;
+
 // Each intent: English, Hindi typed in English, and the usual word in each supported script.
 const INTENTS: [string, RegExp][] = [
   ["agent", /\b(agent|ticket|complaint|shikayat|human|real person|representative|executive|customer care|talk to (someone|a person|support)|live chat|insaan|agent se|baat kar(ni|na|wa)|agente|humano|conseiller)\b|एजेंट|इंसान|ஏஜென்ட்|ఏజెంట్|এজেন্ট|एजंट|એજન્ટ|ਏਜੰਟ|ಏಜೆಂಟ್|ഏജന്റ്|ایجنٹ|موظف/i],
@@ -48,6 +50,9 @@ const loadCatalogue = () =>
     if (error) { catalogue = null; return []; }
     return (data as unknown as BotProduct[]) ?? [];
   }));
+
+/** Loads the catalogue ahead of the first question so the first answer is instant. */
+export const warmUp = () => void loadCatalogue();
 
 async function searchProducts(text: string): Promise<BotProduct[]> {
   const tokens = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 2 && !STOP.has(t));
@@ -130,6 +135,8 @@ export async function answer(message: string, preferred: Lang, userId: string | 
     }
     const products = await searchProducts(message);
     if (products.length) return say(reply(lang, "products", { n: products.length }), { products });
+    // Wants to shop but named nothing we sell: ask for the product name instead of "I did not understand"
+    if (SHOPPING.test(message)) return say(reply(lang, "askProduct"));
   } catch (error) {
     console.error("Support bot error:", error);
   }

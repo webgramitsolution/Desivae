@@ -25,20 +25,29 @@ export const canSpeak = typeof window !== "undefined" && "speechSynthesis" in wi
 // Voices load late in Chrome; asking once early makes them ready by the first reply
 if (canSpeak) window.speechSynthesis.getVoices();
 
-const FEMALE = /female|woman|natural|neural|aria|jenny|sonia|libby|natasha|clara|swara|neerja|pallavi|shruti|tanishaa|aarohi|dhwani|sapna|sobhana|gul|uzma|samantha|karen|moira|tessa|lekha|veena|heera|kalpana|zira|susan|hazel|catherine|paulina|monica|amelie|denise|sylvie|salma|zariyah|google/i;
-const MALE = /\bmale\b|\bman\b|david|mark|guy|ryan|william|madhur|prabhat|ravi|hemant|valluvar|mohan|bashkar|manohar|niranjan|gagan|midhun|salman|asad|daniel|rishi|george|james|alvaro|jorge|henri|hamed|naayf/i;
+const FEMALE = /female|woman|aria|jenny|sonia|libby|natasha|clara|swara|neerja|pallavi|shruti|tanishaa|aarohi|dhwani|sapna|sobhana|gul|uzma|samantha|karen|moira|tessa|lekha|veena|heera|kalpana|zira|susan|hazel|catherine|paulina|monica|amelie|denise|sylvie|salma|zariyah|ava|emma|michelle|ana\b|elvira|dalia/i;
+const MALE = /\bmale\b|\bman\b|david|mark|guy|ryan|william|madhur|prabhat|ravi|hemant|valluvar|mohan|bashkar|manohar|niranjan|gagan|midhun|salman|asad|daniel|rishi|george|james|alvaro|jorge|henri|hamed|naayf|andrew|brian|christopher|eric|roger|steffan/i;
 
-/** Best voice for a locale: same language, a woman's voice first, "natural" voices on top. */
+// Online voices (Chrome's "Google ..." voices) do not play on some computers. Once one fails to start,
+// only voices installed on the device are used for the rest of the visit.
+let onlineVoicesFail = false;
+
+/**
+ * Best voice for a locale: same language, a woman's voice, natural-sounding voices (Edge "Online (Natural)",
+ * Safari "Premium/Enhanced") first, then voices installed on the device, which start without a network.
+ */
 export function pickVoice(locale: string): SpeechSynthesisVoice | null {
   if (!canSpeak) return null;
   const base = locale.split("-")[0]!.toLowerCase();
   const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(base));
+  const usable = onlineVoicesFail && voices.some((v) => v.localService) ? voices.filter((v) => v.localService) : voices;
   const score = (v: SpeechSynthesisVoice) =>
     (MALE.test(v.name) && !/female/i.test(v.name) ? -10 : 0) +
     (FEMALE.test(v.name) ? 3 : 0) +
-    (/natural|neural/i.test(v.name) ? 4 : 0) +
+    (/natural|neural|premium|enhanced/i.test(v.name) ? 6 : 0) +
+    (v.localService ? 4 : 0) +
     (v.lang.toLowerCase().replace("_", "-") === locale.toLowerCase() ? 1 : 0);
-  return voices.sort((a, b) => score(b) - score(a))[0] ?? null;
+  return usable.sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
 let speakRun = 0;
@@ -48,32 +57,54 @@ export function stopSpeaking() {
   if (canSpeak) window.speechSynthesis.cancel();
 }
 
-/** Reads `text` aloud; `onEnd` runs when it finishes (or straight away if the device cannot speak it). */
-export function speak(text: string, locale: string, onEnd?: () => void) {
+/** How long a voice may take to start before another one is tried. */
+export const START_MS = 2000;
+
+/**
+ * Reads `text` aloud; `onEnd` runs when it finishes. `onFail` runs (before `onEnd`) when no voice on
+ * this device could say it, so the page can show the reply instead.
+ */
+export function speak(text: string, locale: string, onEnd?: () => void, onFail?: () => void) {
   if (!canSpeak || !text.trim()) { onEnd?.(); return; }
   stopSpeaking();
   window.speechSynthesis.resume(); // Chrome can be left paused, which silently queues everything
   const run = speakRun;
   const voice = pickVoice(locale);
+  if (!voice) { onFail?.(); onEnd?.(); return; }
   // Chrome cuts long utterances off, so speak sentence by sentence
   const parts = text.replace(/[•*_#]/g, " ").split(/(?<=[.!?।۔。])\s+|\n+/).map((p) => p.trim()).filter(Boolean);
   let left = parts.length;
+  let started = false;
   let finished = false;
-  const finish = () => {
+  const finish = (failed = false) => {
     if (finished || run !== speakRun) return;
     finished = true;
     window.clearTimeout(guard);
+    window.clearTimeout(startGuard);
+    if (failed) onFail?.();
     onEnd?.();
   };
   const done = () => { if (--left <= 0) finish(); };
   // Some voices never report that they finished; never leave the call stuck on "Speaking..."
-  const guard = window.setTimeout(() => { if (run === speakRun && !finished) { window.speechSynthesis.cancel(); finish(); } }, 3000 + text.length * 90);
+  const guard = window.setTimeout(() => { if (run === speakRun && !finished) { window.speechSynthesis.cancel(); finish(); } }, 4000 + text.length * 90);
+  // An online voice that does not start is dropped for this visit and the reply is said with an installed one
+  const startGuard = window.setTimeout(() => {
+    if (run !== speakRun || started || finished) return;
+    if (!voice.localService && !onlineVoicesFail) {
+      onlineVoicesFail = true;
+      const next = pickVoice(locale);
+      if (next && next.localService) { speak(text, locale, onEnd, onFail); return; }
+    }
+    window.speechSynthesis.cancel();
+    finish(true);
+  }, START_MS);
   for (const part of parts) {
     const u = new SpeechSynthesisUtterance(part);
-    u.lang = voice?.lang ?? locale;
-    if (voice) u.voice = voice;
+    u.lang = voice.lang;
+    u.voice = voice;
     u.rate = 1;
     u.pitch = 1.05;
+    u.onstart = () => { started = true; };
     u.onend = done;
     u.onerror = done;
     window.speechSynthesis.speak(u);
@@ -89,7 +120,7 @@ export interface ListenHandlers {
 }
 
 /** Pause after the customer stops talking before the phrase counts as finished. */
-export const PAUSE_MS = 900;
+export const PAUSE_MS = 750;
 
 /**
  * Listens for one phrase. Returns a function that stops listening.

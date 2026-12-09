@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
 import { cn } from "@/lib/utils";
-import { answer, type BotProduct } from "@/lib/support/bot";
+import { answer, warmUp, type BotProduct } from "@/lib/support/bot";
 import { LANGS, detectLang, isLang, reply, type Lang } from "@/lib/support/i18n";
 import { canListen, listen, speak, stopSpeaking } from "@/lib/support/voice";
 
@@ -63,6 +63,7 @@ export function SupportWidget() {
   const [micOff, setMicOff] = useState(false);
   const [speakerOff, setSpeakerOff] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
+  const [noVoice, setNoVoice] = useState(false); // this device could not say the last reply
 
   const deviceLang: Lang = (() => {
     const l = typeof navigator === "undefined" ? "en" : navigator.language.slice(0, 2).toLowerCase();
@@ -90,6 +91,9 @@ export function SupportWidget() {
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, typing, open, view]);
+
+  // The first answer needs the catalogue; fetch it as soon as the box opens
+  useEffect(() => { if (open) warmUp(); }, [open]);
 
   // ---------------------------------------------------------------- saving (signed-in customers only)
 
@@ -148,7 +152,8 @@ export function SupportWidget() {
       save(m.text, true);
       if (live.current.view === "voice" && !live.current.speakerOff) {
         setPhase("speaking");
-        speak(m.text, localeOf(l), onSpoken);
+        setNoVoice(false);
+        speak(m.text, localeOf(l), onSpoken, () => setNoVoice(true));
       } else onSpoken?.();
     },
     [add, save, localeOf],
@@ -361,6 +366,25 @@ export function SupportWidget() {
   if (pathname.startsWith("/admin") || ["/login", "/signup", "/onboarding"].includes(pathname)) return null;
 
   const loginHref = `/login?next=${encodeURIComponent(pathname + search)}`;
+  const productRow = (products: BotProduct[]) => (
+    <div className="mt-2 flex w-full gap-2 overflow-x-auto pb-1 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {products.map((p) => {
+        const price = (p.guest_price ?? 0) > 0 ? p.guest_price! : p.retail_price ?? 0;
+        return (
+          <Link key={p.id} to={`/product/${p.slug}`} onClick={() => setOpen(false)} className="w-28 shrink-0 rounded-xl bg-white p-2 ring-1 ring-[#e7e5f5]">
+            <div className="aspect-square overflow-hidden rounded-lg bg-[#f7f6ff]">
+              {p.images?.[0] && <SignedImage src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover" />}
+            </div>
+            <p className="mt-1.5 line-clamp-2 text-[11px] font-medium leading-tight text-[#1b1740]">{p.name}</p>
+            {price > 0 && <p className="mt-0.5 text-[11px] font-semibold text-[#5a4fcf]">{formatPrice(price)}</p>}
+          </Link>
+        );
+      })}
+    </div>
+  );
+  // On the voice screen: the bot's latest reply, and the products it found, stay visible while the call goes on
+  const lastBot = [...messages].reverse().find((m) => m.from === "bot");
+  const voiceProducts = lastBot?.products?.length ? lastBot.products : null;
   const newChat = () => {
     setMenu(false);
     if (conv?.needs_agent && conv.status !== "resolved") return;
@@ -398,12 +422,12 @@ export function SupportWidget() {
       </header>
 
       {view === "voice" ? (
-        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-white px-5 py-5 text-center">
+        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-white px-5 py-5 text-center [&>*]:shrink-0">
           <div className="flex w-full justify-center">
             <span className="rounded-full bg-[#ebe7ff] px-5 py-1.5 text-base font-semibold tabular-nums text-[#1b1740]">{clock(seconds)}</span>
           </div>
 
-          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className="relative mt-7 grid h-44 w-44 shrink-0 place-items-center rounded-full">
+          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className={cn("relative grid shrink-0 place-items-center rounded-full transition-all", voiceProducts ? "mt-3 h-32 w-32" : "mt-7 h-44 w-44")}>
             <span className={cn("absolute inset-0 rounded-full bg-[#5a4fcf]/10", phase === "listening" && "animate-ping [animation-duration:1.8s]")} />
             <span className="absolute inset-0 rounded-full bg-[#5a4fcf]/[0.07]" />
             <span className="absolute inset-5 rounded-full bg-[#5a4fcf]/15" />
@@ -424,7 +448,13 @@ export function SupportWidget() {
               />
             ))}
           </div>
-          <p className="mt-3 min-h-[2.5rem] max-w-full text-sm text-[#5f5a7a]">{voiceNote || heard || messages.at(-1)?.text.split("\n")[0]}</p>
+          {voiceNote && <p className="mt-2 text-xs text-[#b4441b]">{voiceNote}</p>}
+          {heard && phase !== "speaking" && <p className="mt-3 max-w-full text-sm italic text-[#5f5a7a]">“{heard}”</p>}
+          {lastBot && (phase === "speaking" || !heard) && (
+            <p className="mt-3 line-clamp-4 max-w-full whitespace-pre-line text-[15px] text-[#1b1740]" aria-live="polite">{lastBot.text}</p>
+          )}
+          {noVoice && phase !== "listening" && <p className="mt-1 text-xs text-[#5f5a7a]">This device has no voice for this language, so the reply is shown here.</p>}
+          {voiceProducts && productRow(voiceProducts)}
 
           {conv?.needs_agent && <p className="mt-2 text-xs text-[#5f5a7a]">Ticket #{conv.ticket_no}: what you say is sent to our support team as text.</p>}
 
@@ -489,22 +519,7 @@ export function SupportWidget() {
                 <p className={cn("max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "rounded-tr-md bg-[#5a4fcf] text-white" : "rounded-tl-md bg-[#f3f1fb] text-[#1b1740]")}>
                   {m.text}
                 </p>
-                {m.products && (
-                  <div className="mt-2 flex w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {m.products.map((p) => {
-                      const price = (p.guest_price ?? 0) > 0 ? p.guest_price! : p.retail_price ?? 0;
-                      return (
-                        <Link key={p.id} to={`/product/${p.slug}`} onClick={() => setOpen(false)} className="w-28 shrink-0 rounded-xl bg-white p-2 ring-1 ring-[#e7e5f5]">
-                          <div className="aspect-square overflow-hidden rounded-lg bg-[#f7f6ff]">
-                            {p.images?.[0] && <SignedImage src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover" />}
-                          </div>
-                          <p className="mt-1.5 line-clamp-2 text-[11px] font-medium leading-tight text-[#1b1740]">{p.name}</p>
-                          {price > 0 && <p className="mt-0.5 text-[11px] font-semibold text-[#5a4fcf]">{formatPrice(price)}</p>}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
+                {m.products && productRow(m.products)}
                 {m.actions && (
                   <div className="mt-2 flex gap-2">
                     {m.actions.includes("agent") && !conv?.needs_agent && (

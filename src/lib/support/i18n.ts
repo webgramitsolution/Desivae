@@ -1,11 +1,12 @@
 // Languages and fixed replies of the support bot. No translation service is used: every reply is written here.
 // To add a language: add it to LANGS, add its script to detectLang (if it has its own), and add a REPLIES block.
 
-export type Lang = "en" | "hi" | "ta" | "te" | "bn" | "mr" | "gu" | "pa" | "kn" | "ml" | "ur" | "es" | "fr" | "ar";
+export type Lang = "en" | "hinglish" | "hi" | "ta" | "te" | "bn" | "mr" | "gu" | "pa" | "kn" | "ml" | "ur" | "es" | "fr" | "ar";
 
 /** `speech` is the locale given to the browser's speech recognition and text-to-speech. */
 export const LANGS: { code: Lang; label: string; speech: string }[] = [
   { code: "en", label: "English", speech: "en-US" },
+  { code: "hinglish", label: "Hinglish", speech: "en-IN" },
   { code: "hi", label: "हिंदी", speech: "hi-IN" },
   { code: "ta", label: "தமிழ்", speech: "ta-IN" },
   { code: "te", label: "తెలుగు", speech: "te-IN" },
@@ -35,6 +36,7 @@ const SCRIPTS: [RegExp, Lang][] = [
 
 // Hindi typed in English letters ("mera order kahan hai")
 const HINGLISH = /\b(hai|hain|kya|kaise|kahan|kaha|kab|mera|meri|mujhe|chahiye|chahie|chaiye|chahta|chahti|nahi|nahin|karo|kardo|batao|bataiye|wapas|vapas|paisa|paise|aap|kripya|dikhao|bhai|namaste)\b/i;
+const ENGLISH = /\b(i|i'm|im|am|is|are|the|my|me|you|your|what|where|when|how|can|please|want|need|looking|show|have|do|does|with|this|that)\b/i;
 const SPANISH = /\b(hola|gracias|pedido|dónde|donde está|quiero|envío|devolución|reembolso|oferta|pago|ayuda|por favor)\b/i;
 const FRENCH = /\b(bonjour|merci|commande|où est|je veux|livraison|retour|remboursement|offre|paiement|aide|s'il vous plaît)\b/i;
 
@@ -46,11 +48,12 @@ export function detectLang(text: string, fallback: Lang): Lang {
   for (const [re, lang] of SCRIPTS) if (re.test(text)) return lang;
   if (/[ऀ-ॿ]/.test(text)) return fallback === "mr" ? "mr" : "hi";
   if (/[؀-ۿ]/.test(text)) return fallback === "ar" ? "ar" : "ur";
-  if (HINGLISH.test(text)) return "hi";
+  if (HINGLISH.test(text)) return "hinglish";
   if (SPANISH.test(text)) return "es";
   if (FRENCH.test(text)) return "fr";
-  // Plain Latin text is English, unless the shopper picked another Latin-script language
-  if (/[a-z]/i.test(text)) return fallback === "es" || fallback === "fr" ? fallback : "en";
+  // A full English sentence is English; a bare word ("chyawanprash") keeps the language already in use
+  if (ENGLISH.test(text)) return "en";
+  if (/[a-z]/i.test(text)) return fallback === "es" || fallback === "fr" || fallback === "hinglish" ? fallback : "en";
   return fallback;
 }
 
@@ -80,6 +83,26 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "Tell me the name of the product you are looking for.",
     thanks: "You're welcome! Anything else I can help with?",
     fallback: "Sorry, I did not understand that. I can help with orders, delivery, returns, payments, offers and products. Or I can connect you to an agent.",
+  },
+  hinglish: {
+    greet: "Namaste! Main aapki kya madad kar sakti hoon?",
+    trackLogin: "Kripya login kijiye, taaki main aapka order dekh sakoon.",
+    trackNone: "Aapke account mein koi order nahi mila.",
+    trackOne: "Order {order} ka status: {status}.",
+    trackNumber: "Tracking number: {tracking}.",
+    returns: "Kharab ya galat saaman milne par delivery ke 7 din ke andar return ho sakta hai. Saaman istemaal na kiya ho aur apni packing mein ho. Return shuru karne ke liye main aapko agent se jod sakti hoon.",
+    offers: "Abhi ye offers chal rahe hain:",
+    offersNone: "Abhi koi coupon offer nahi hai. Kripya thodi der baad phir dekhiye.",
+    shipping: "Hum India se USA, UK, Canada aur Australia mein tracking ke saath delivery karte hain. Shipping charge checkout par dikhta hai.",
+    payment: "Aap checkout par card se surakshit payment kar sakte hain. Payment fail hua ho ya paise kat gaye hon, to main aapko agent se jod sakti hoon.",
+    cancel: "Order cancel karne ke liye agent ki zaroorat hai. Kya main aapko agent se jod doon?",
+    agent: "Maine ye chat hamari support team ko bhej di hai. Aapka ticket number {ticket} hai. Agent yahin jawab denge.",
+    agentLogin: "Support agent se baat karne ke liye kripya login kijiye.",
+    agentWait: "Aapka message bhej diya gaya hai. Agent jaldi hi yahin jawab denge.",
+    products: "Mujhe {n} products mile.",
+    askProduct: "Jo product chahiye, uska naam bataiye.",
+    thanks: "Dhanyavaad! Kya main aur kuch madad karoon?",
+    fallback: "Maaf kijiye, main samajh nahi paayi. Main order, delivery, return, payment, offers aur products mein madad kar sakti hoon, ya aapko agent se jod sakti hoon.",
   },
   hi: {
     greet: "नमस्ते! मैं आपकी क्या मदद कर सकती हूँ?",

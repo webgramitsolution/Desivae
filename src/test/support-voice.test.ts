@@ -60,3 +60,13 @@ describe("listen", () => {
     expect(onFinal).toHaveBeenCalledWith("return policy");
   });
 });
+
+describe("detectLang", () => {
+  it("answers Roman-letter Hindi in Hinglish and switches back for an English sentence", async () => {
+    const { detectLang } = await import("@/lib/support/i18n");
+    expect(detectLang("Mujhe chyawanprash chahie", "en")).toBe("hinglish");
+    expect(detectLang("chyawanprash", "hinglish")).toBe("hinglish");
+    expect(detectLang("I am looking for a product", "hinglish")).toBe("en");
+    expect(detectLang("मुझे च्यवनप्राश चाहिए", "en")).toBe("hi");
+  });
+});
