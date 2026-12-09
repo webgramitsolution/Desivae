@@ -56,6 +56,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { SignedImage } from "@/components/common/SignedImage";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ProductBulkActions } from "@/components/admin/ProductBulkActions";
 
 type Product = Tables<"products">;
 type Category = Tables<"categories">;
@@ -74,6 +76,7 @@ export default function AdminProducts() {
   const [isImporting, setIsImporting] = useState(false);
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { toast } = useToast();
 
   const fetchData = async () => {
@@ -438,6 +441,19 @@ export default function AdminProducts() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
+  // Bulk selection only counts products still visible under the current filters
+  const selectedProducts = filteredProducts.filter((p) => selectedIds.has(p.id));
+  const allVisibleSelected = filteredProducts.length > 0 && selectedProducts.length === filteredProducts.length;
+  const toggleSelected = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAllVisible = () =>
+    setSelectedIds(allVisibleSelected ? new Set() : new Set(filteredProducts.map((p) => p.id)));
+
   const getCategoryName = (categoryId: string | null) => {
     if (!categoryId) return "Uncategorized";
     return categories.find(c => c.id === categoryId)?.name || "Unknown";
@@ -580,6 +596,18 @@ export default function AdminProducts() {
               </CardContent>
             </Card>
 
+            {selectedProducts.length > 0 && (
+              <ProductBulkActions
+                selected={selectedProducts}
+                categories={categories}
+                onClear={() => setSelectedIds(new Set())}
+                onDone={() => {
+                  setSelectedIds(new Set());
+                  fetchData();
+                }}
+              />
+            )}
+
             {/* Products Table */}
             <Card className="shadow-card">
               <CardContent className="p-0">
@@ -598,6 +626,13 @@ export default function AdminProducts() {
                     <Table>
                       <TableHeader>
                         <TableRow>
+                          <TableHead className="w-10">
+                            <Checkbox
+                              aria-label="Select all products shown"
+                              checked={allVisibleSelected ? true : selectedProducts.length > 0 ? "indeterminate" : false}
+                              onCheckedChange={toggleAllVisible}
+                            />
+                          </TableHead>
                           <TableHead>Product</TableHead>
                           <TableHead className="hidden md:table-cell">Category</TableHead>
                           <TableHead className="hidden sm:table-cell">Type</TableHead>
@@ -610,7 +645,14 @@ export default function AdminProducts() {
                       </TableHeader>
                       <TableBody>
                         {filteredProducts.map(product => (
-                          <TableRow key={product.id}>
+                          <TableRow key={product.id} data-state={selectedIds.has(product.id) ? "selected" : undefined}>
+                            <TableCell>
+                              <Checkbox
+                                aria-label={`Select ${product.name}`}
+                                checked={selectedIds.has(product.id)}
+                                onCheckedChange={() => toggleSelected(product.id)}
+                              />
+                            </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-secondary flex items-center justify-center overflow-hidden flex-shrink-0">

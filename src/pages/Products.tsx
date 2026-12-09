@@ -1,7 +1,7 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CategoryHero } from "@/components/products/CategoryHero";
+import { CategoryBanner, type BannerSlide } from "@/components/products/CategoryBanner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -191,6 +191,26 @@ export default function Products() {
     return null;
   };
 
+  // Category banner slides: the category itself, then up to three of its sub-categories.
+  // On the all-products page, one slide per top-level category.
+  const bannerSlides = useMemo<BannerSlide[]>(() => {
+    const kids = (id: string) => allCategories.filter((c) => c.parent_id === id);
+    const slideFor = (c: (typeof allCategories)[number], artSlug: string): BannerSlide => ({
+      key: c.id,
+      title: c.name,
+      subtitle: c.description?.trim() || `Explore our ${c.name} collection, shipped to the USA, UK, Canada and Australia.`,
+      href: `/products?category=${encodeURIComponent(c.slug)}`,
+      categoryIds: [c.id, ...kids(c.id).map((k) => k.id)],
+      artSlug,
+      image: c.banner_image,
+    });
+    if (!selectedCategory) return allCategories.filter((c) => !c.parent_id).map((c) => slideFor(c, c.slug));
+    const match = allCategories.find((c) => c.slug === selectedCategory || c.id === selectedCategory);
+    if (!match) return [];
+    const artSlug = allCategories.find((c) => c.id === match.parent_id)?.slug || match.slug;
+    return [slideFor(match, artSlug), ...kids(match.id).slice(0, 3).map((k) => slideFor(k, artSlug))];
+  }, [selectedCategory, allCategories]);
+
   // Sync URL params
   useEffect(() => {
     const cat = searchParams.get("category");
@@ -363,28 +383,16 @@ export default function Products() {
       <main className="pt-4 pb-10 sm:pb-12 overflow-x-clip">
         <div className="container mx-auto px-3 sm:px-4 overflow-x-clip">
           {/* Category Banner */}
-          {selectedCategory && categoryBanner ? (
-            <CategoryHero
-              title={categoryBanner.name}
-              description={
-                categoryBanner.description?.trim() ||
-                `Explore our ${categoryBanner.name} collection, shipped to the USA, UK, Canada and Australia.`
-              }
-              artSlug={categoryBanner.artSlug}
-              bannerImage={categoryBanner.banner_image}
-              categoryId={categoryBanner.id}
-            />
-          ) : !selectedCategory ? (
-            <CategoryHero
-              as="p"
-              title="Shop everything"
-              description="Authentic Indian products, shipped to the USA, UK, Canada and Australia."
-            />
-          ) : (
+          {bannerSlides.length > 0 ? (
+            <div className="mb-6">
+              {categoryBanner && <h1 className="sr-only">{categoryBanner.name}</h1>}
+              <CategoryBanner slides={bannerSlides} couponCategoryId={categoryBanner?.id ?? null} />
+            </div>
+          ) : selectedCategory ? (
             <div className="mb-6">
               <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">{categoryBanner?.name || selectedCategory}</h1>
             </div>
-          )}
+          ) : null}
 
           {/* Visible page heading so crawlers, screen readers and shoppers all get the page name,
               even when the mobile banner is showing (no visible category h1). */}
