@@ -167,15 +167,15 @@ export function Footer() {
         {/* Tablet and desktop */}
         <div className="hidden gap-x-8 gap-y-10 py-10 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-14 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
           <div className="md:col-span-3 lg:col-span-1">{brand}</div>
-          <nav aria-label="Categories">
+          <nav aria-label="Categories" className="lg:border-l lg:border-[#a89cf0]/30 lg:pl-10">
             <h4 className={HEADING}>Categories</h4>
             <LinkList links={categoryLinks} columns />
           </nav>
-          <nav aria-label="Policy">
+          <nav aria-label="Policy" className="border-l border-[#a89cf0]/30 pl-8 lg:pl-10">
             <h4 className={HEADING}>Policy</h4>
             <LinkList links={policyLinks} />
           </nav>
-          <nav aria-label="Support">
+          <nav aria-label="Support" className="border-l border-[#a89cf0]/30 pl-8 lg:pl-10">
             <h4 className={HEADING}>Support</h4>
             <LinkList links={supportLinks} />
           </nav>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, Globe, Headphones, Mic, MicOff, Minus, PhoneOff, Send, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Globe, Headphones, Mic, MicOff, Minus, PhoneOff, Settings, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
@@ -25,11 +25,16 @@ const CHIPS = [
   ["Track Order", "Track my order"],
   ["Return Policy", "What is your return policy?"],
   ["Offers", "Show me current offers"],
-  ["Delivery", "Delivery information"],
-  ["Payment", "Payment support"],
-  ["Raise Ticket", "Talk to an agent"],
-  ["Talk to Agent", "Talk to an agent"],
 ] as const;
+
+// Under the settings button
+const MORE = [
+  ["Delivery information", "Delivery information"],
+  ["Payment support", "Payment support"],
+  ["Raise a ticket", "Talk to an agent"],
+  ["Talk to an agent", "Talk to an agent"],
+] as const;
+const WAVE = [6, 12, 20, 14, 26, 18, 30, 16, 24, 12, 20, 8];
 
 const LANG_KEY = "desivae-support-lang";
 const time = (ts: number) => new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -51,6 +56,7 @@ export function SupportWidget() {
   const [typing, setTyping] = useState(false);
   const [conv, setConv] = useState<Conv | null>(null);
   const [unread, setUnread] = useState(0);
+  const [menu, setMenu] = useState(false);
   const [setting, setSetting] = useState<"auto" | Lang>(() => {
     const saved = typeof localStorage === "undefined" ? null : localStorage.getItem(LANG_KEY);
     return isLang(saved) ? saved : "auto";
@@ -371,15 +377,20 @@ export function SupportWidget() {
 
   const loginHref = `/login?next=${encodeURIComponent(pathname + search)}`;
   const langSelect = (
-    <label className="flex items-center gap-1.5 text-xs text-[#5f5a7a]">
-      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+    <label className="flex items-center gap-2 rounded-full border border-[#e7e5f5] bg-white px-3 py-1.5 text-sm text-[#1b1740]">
+      <Globe className="h-4 w-4 text-[#5a4fcf]" aria-hidden="true" />
       <span className="sr-only">Language</span>
-      <select value={setting} onChange={(e) => changeLang(e.target.value)} className="max-w-[10rem] bg-transparent py-1 text-xs font-medium text-[#1b1740] outline-none">
-        <option value="auto">Auto-detect</option>
+      <select value={setting} onChange={(e) => changeLang(e.target.value)} className="max-w-[9.5rem] bg-transparent text-sm font-medium outline-none">
+        <option value="auto">All Languages</option>
         {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
       </select>
     </label>
   );
+  const newChat = () => {
+    setMenu(false);
+    if (conv?.needs_agent && conv.status !== "resolved") return;
+    setMessages([]); setConv(null); live.current.conv = null;
+  };
 
   if (!open) {
     return (
@@ -412,15 +423,16 @@ export function SupportWidget() {
       </header>
 
       {view === "voice" ? (
-        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-[#f7f6ff] px-5 py-5 text-center">
-          <div className="flex items-center gap-3">
-            <span className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold tabular-nums text-[#1b1740] ring-1 ring-[#e7e5f5]">{clock(seconds)}</span>
-            <button type="button" onClick={endVoice} aria-label="End voice chat" className="grid h-9 w-9 place-items-center rounded-full bg-[#e5484d] text-white"><PhoneOff className="h-4 w-4" /></button>
+        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-white px-5 py-5 text-center">
+          <div className="relative flex w-full items-center justify-center">
+            <span className="rounded-full bg-[#ebe7ff] px-5 py-1.5 text-base font-semibold tabular-nums text-[#1b1740]">{clock(seconds)}</span>
+            <button type="button" onClick={endVoice} aria-label="End voice chat" className="absolute right-0 grid h-10 w-10 place-items-center rounded-full bg-[#e5484d] text-white"><PhoneOff className="h-4 w-4" /></button>
           </div>
 
-          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className="relative mt-8 grid h-40 w-40 place-items-center rounded-full">
+          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className="relative mt-7 grid h-44 w-44 place-items-center rounded-full">
             <span className={cn("absolute inset-0 rounded-full bg-[#5a4fcf]/10", phase === "listening" && "animate-ping [animation-duration:1.8s]")} />
-            <span className="absolute inset-4 rounded-full bg-[#5a4fcf]/15" />
+            <span className="absolute inset-0 rounded-full bg-[#5a4fcf]/[0.07]" />
+            <span className="absolute inset-5 rounded-full bg-[#5a4fcf]/15" />
             <span className={cn("relative grid h-20 w-20 place-items-center rounded-full text-white transition-colors", micOff ? "bg-[#8a85a6]" : "bg-[#5a4fcf]")}>
               {micOff ? <MicOff className="h-8 w-8" /> : phase === "speaking" ? <Volume2 className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
             </span>
@@ -440,16 +452,22 @@ export function SupportWidget() {
           </div>
           <p className="mt-3 min-h-[2.5rem] max-w-full text-sm text-[#5f5a7a]">{voiceNote || heard || messages.at(-1)?.text.split("\n")[0]}</p>
 
-          <div className="mt-2 flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 ring-1 ring-[#e7e5f5]">{langSelect}</div>
+          <div className="mt-2 w-full rounded-xl bg-[#f3f1fb] px-4 py-3 text-left">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-[#1b1740]">Language: {setting === "auto" ? "Auto-Detect" : LANGS.find((l) => l.code === setting)?.label}</span>
+              {langSelect}
+            </div>
+            <p className="mt-1 text-xs text-[#5f5a7a]">English / हिंदी / தமிழ் / తెలుగు + More</p>
+          </div>
           {conv?.needs_agent && <p className="mt-2 text-xs text-[#5f5a7a]">Ticket #{conv.ticket_no}: what you say is sent to our support team as text.</p>}
 
           <div className="mt-auto grid w-full grid-cols-3 gap-2 pt-6 text-xs font-medium text-[#1b1740]">
             <button type="button" onClick={toggleMic} disabled={!canListen} className="flex flex-col items-center gap-1.5 disabled:opacity-40">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-white ring-1 ring-[#e7e5f5]">{micOff ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f3f1fb]">{micOff ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</span>
               {micOff ? "Unmute" : "Mute"}
             </button>
             <button type="button" onClick={toggleSpeaker} className="flex flex-col items-center gap-1.5">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-white ring-1 ring-[#e7e5f5]">{speakerOff ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f3f1fb]">{speakerOff ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</span>
               Speaker
             </button>
             <button type="button" onClick={endVoice} className="flex flex-col items-center gap-1.5">
@@ -460,36 +478,38 @@ export function SupportWidget() {
         </div>
       ) : (
         <>
-          <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f7f6ff] px-4 py-4">
-            <div className="flex items-center gap-3">
-              <span className="relative grid h-11 w-11 place-items-center rounded-full bg-white text-[#5a4fcf] ring-1 ring-[#e7e5f5]">
-                <Headphones className="h-5 w-5" />
-                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-[#30a46c]" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-[#1b1740]">desivae Support</p>
-                <p className="text-xs text-[#5f5a7a]">{conv?.needs_agent ? `Ticket #${conv.ticket_no} · ${conv.status === "resolved" ? "Resolved" : "With our team"}` : "Online"}</p>
-              </div>
+          <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4">
+            <div className="relative mx-auto w-fit">
+              <img src="/cdn/support-center-hero.webp" alt="desivae support" width={112} height={112} className="h-28 w-28 rounded-full bg-[#ebe7ff] object-cover object-[78%_center] ring-4 ring-[#ebe7ff]" />
+              <p className="absolute -right-16 bottom-0 flex items-center gap-1.5 text-sm font-medium text-[#1b1740]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#30a46c]" /> Online
+              </p>
             </div>
+            {conv?.needs_agent && (
+              <p className="text-center text-xs text-[#5f5a7a]">Ticket #{conv.ticket_no} · {conv.status === "resolved" ? "Resolved" : "With our support team"}</p>
+            )}
 
-            <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-[#1b1740] ring-1 ring-[#e7e5f5]">{reply(lang, "greet")}</p>
+            <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-md bg-[#f3f1fb] px-4 py-2.5 text-[15px] text-[#1b1740]">{reply(lang, "greet")}</p>
 
             <button
               type="button"
               onClick={startVoice}
               disabled={!canListen}
-              className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left ring-1 ring-[#e7e5f5] transition-colors hover:ring-[#5a4fcf] disabled:opacity-60"
+              className="flex w-full items-center gap-3 rounded-2xl bg-[#ebe7ff] p-3.5 text-left transition-colors hover:bg-[#e2ddff] disabled:opacity-60"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#5a4fcf] text-white"><Mic className="h-5 w-5" /></span>
-              <span>
-                <span className="block text-sm font-semibold text-[#1b1740]">Tap to speak</span>
-                <span className="block text-xs text-[#5f5a7a]">{canListen ? "Voice Chat" : "Voice chat is not supported in this browser"}</span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#5a4fcf] text-white"><Mic className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-[#1b1740]">Tap to speak</span>
+                <span className="block text-xs text-[#5f5a7a]">{canListen ? "(Voice Chat)" : "Voice chat is not supported in this browser"}</span>
+              </span>
+              <span className="flex h-8 items-center gap-[3px]" aria-hidden="true">
+                {WAVE.map((h, i) => <span key={i} className="w-[3px] rounded-full bg-[#5a4fcf]/60" style={{ height: h }} />)}
               </span>
             </button>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {CHIPS.map(([label, message]) => (
-                <button key={label} type="button" onClick={() => void send(message, false)} className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[#1b1740] ring-1 ring-[#e7e5f5] hover:ring-[#5a4fcf]">
+                <button key={label} type="button" onClick={() => void send(message, false)} className="rounded-xl border border-[#e7e5f5] bg-white px-1 py-2 text-[13px] font-medium text-[#1b1740] hover:border-[#5a4fcf]">
                   {label}
                 </button>
               ))}
@@ -498,7 +518,7 @@ export function SupportWidget() {
             {messages.map((m) => (
               <div key={m.id} className={cn("flex flex-col", m.from === "me" ? "items-end" : "items-start")}>
                 {m.from === "agent" && <span className="mb-0.5 text-[11px] font-medium text-[#5a4fcf]">Support agent</span>}
-                <p className={cn("max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "rounded-tr-md bg-[#5a4fcf] text-white" : "rounded-tl-md bg-white text-[#1b1740] ring-1 ring-[#e7e5f5]")}>
+                <p className={cn("max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "rounded-tr-md bg-[#5a4fcf] text-white" : "rounded-tl-md bg-[#f3f1fb] text-[#1b1740]")}>
                   {m.text}
                 </p>
                 {m.products && (
@@ -532,13 +552,13 @@ export function SupportWidget() {
             ))}
 
             {typing && (
-              <p className="flex w-fit gap-1 rounded-2xl rounded-tl-md bg-white px-4 py-3 ring-1 ring-[#e7e5f5]" aria-label="Typing">
+              <p className="flex w-fit gap-1 rounded-2xl rounded-tl-md bg-[#f3f1fb] px-4 py-3" aria-label="Typing">
                 {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8a85a6]" style={{ animationDelay: `${i * 150}ms` }} />)}
               </p>
             )}
 
             {conv?.status === "resolved" && (
-              <div className="flex items-center justify-between gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm text-[#1b1740] ring-1 ring-[#e7e5f5]">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#f3f1fb] px-3.5 py-2.5 text-sm text-[#1b1740]">
                 {conv.rating ? "Thank you for your feedback." : "Was this chat helpful?"}
                 {!conv.rating && (
                   <span className="flex gap-2">
@@ -552,7 +572,7 @@ export function SupportWidget() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); const text = input; setInput(""); void send(text); }}
-            className="shrink-0 border-t border-[#e7e5f5] bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+            className="relative shrink-0 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2"
           >
             <div className="flex items-center gap-2">
               <input
@@ -561,11 +581,22 @@ export function SupportWidget() {
                 placeholder="Type a message..."
                 maxLength={1000}
                 aria-label="Message"
-                className="h-11 min-w-0 flex-1 rounded-xl border border-[#e7e5f5] bg-white px-3.5 text-sm outline-none focus:border-[#5a4fcf]"
+                className="h-12 min-w-0 flex-1 rounded-xl border border-[#e7e5f5] bg-white px-4 text-[15px] outline-none focus:border-[#5a4fcf]"
               />
-              <button type="submit" disabled={!input.trim()} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#5a4fcf] text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
+              <button type="submit" disabled={!input.trim()} aria-label="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#5a4fcf] text-white disabled:opacity-50"><ChevronRight className="h-6 w-6" /></button>
             </div>
-            <div className="mt-1 flex justify-center">{langSelect}</div>
+            <div className="mt-3 flex items-center justify-center gap-3">
+              {langSelect}
+              <button type="button" onClick={() => setMenu((v) => !v)} aria-label="More options" aria-expanded={menu} className="grid h-9 w-9 place-items-center rounded-full text-[#5a4fcf] hover:bg-[#f3f1fb]"><Settings className="h-5 w-5" /></button>
+            </div>
+            {menu && (
+              <div className="absolute bottom-14 right-4 z-10 w-52 overflow-hidden rounded-xl border border-[#e7e5f5] bg-white py-1 text-sm shadow-[0_12px_30px_-12px_rgba(27,23,64,0.35)]">
+                {MORE.map(([label, message]) => (
+                  <button key={label} type="button" onClick={() => { setMenu(false); void send(message, false); }} className="block w-full px-3.5 py-2 text-left text-[#1b1740] hover:bg-[#f3f1fb]">{label}</button>
+                ))}
+                <button type="button" onClick={newChat} className="block w-full border-t border-[#e7e5f5] px-3.5 py-2 text-left text-[#1b1740] hover:bg-[#f3f1fb]">Start new chat</button>
+              </div>
+            )}
           </form>
         </>
       )}
