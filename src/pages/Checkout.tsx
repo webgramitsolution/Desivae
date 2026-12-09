@@ -440,24 +440,23 @@ export default function Checkout() {
               <img src="/cdn/checkout-hero.webp" alt="" fetchPriority="high" className="h-full w-auto object-contain" />
               <div className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-[#f4f0fe] to-transparent" />
             </div>
-            <div className="max-w-[58%] sm:max-w-[60%]">
+            <div className="max-w-[58%] sm:max-w-[56%]">
               <h1 className="text-2xl font-bold leading-tight text-[#1b1740] sm:text-[2.6rem]">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
               <p className="mt-2 text-sm text-[#2b2650] sm:text-lg">Your security is our priority. Shop with confidence!</p>
             </div>
-            <ul className="mt-4 grid grid-cols-3 divide-x divide-[#e7e3fa] rounded-xl bg-white/80 py-2.5 text-[11px] font-medium leading-tight text-[#1b1740] shadow-sm sm:mt-6 sm:inline-grid sm:py-3 sm:text-sm">
+            <ul className="mt-4 grid grid-cols-3 divide-x divide-[#e7e3fa] rounded-xl bg-white/80 py-2.5 text-[11px] font-medium leading-tight text-[#1b1740] shadow-sm sm:mt-6 sm:max-w-[56%] sm:py-3 sm:text-sm">
               {([
                 [<><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" /><rect x="9" y="11" width="6" height="5" rx="1" fill="#fff" /><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" stroke="#fff" strokeWidth="1.4" fill="none" /></>, "100% Secure Payments"],
                 [<><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" /><path d="m8.5 12 2.4 2.4 4.6-4.9" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></>, "Your Data is Safe"],
                 [<><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" stroke="#5a4fcf" strokeWidth="2.2" fill="none" /><rect x="4.5" y="10" width="15" height="12" rx="2.5" fill="#5a4fcf" /><circle cx="12" cy="15.3" r="1.6" fill="#fff" /><path d="M12 16.5v2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" /></>, "Trusted by Millions"],
               ] as const).map(([icon, text]) => (
-                <li key={text} className="flex items-center justify-center gap-1.5 px-2 sm:gap-3 sm:px-6">
+                <li key={text} className="flex items-center justify-center gap-1.5 px-2 sm:gap-2.5 sm:px-3">
                   <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" aria-hidden="true">{icon}</svg>
                   <span className="max-w-[6.5rem]">{text}</span>
                 </li>
               ))}
             </ul>
-          </section>
-          <ol aria-label="Checkout progress" className="flex items-center justify-between gap-2">
+          <ol aria-label="Checkout progress" className="mt-4 flex items-center justify-between gap-2 sm:mt-6 sm:max-w-[56%]">
             {[[ShoppingCart, "Cart"], [MapPin, "Address"], [CreditCard, "Payment"], [Check, "Order Placed"]].map(([StepIcon, label], index) => {
               const Icon = StepIcon as typeof ShoppingCart;
               return <li key={String(label)} aria-current={index === 1 ? "step" : undefined} className="flex flex-1 flex-col items-center gap-1 text-center text-xs font-semibold sm:text-sm">
@@ -466,6 +465,7 @@ export default function Checkout() {
               </li>;
             })}
           </ol>
+          </section>
         </div>
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 overflow-x-clip">
           {!allMoqValid && (
