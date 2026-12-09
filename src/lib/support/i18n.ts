@@ -59,7 +59,8 @@ export function detectLang(text: string, fallback: Lang): Lang {
 
 export type ReplyKey =
   | "greet" | "trackLogin" | "trackNone" | "trackOne" | "trackNumber" | "returns" | "offers" | "offersNone"
-  | "shipping" | "payment" | "cancel" | "agent" | "agentLogin" | "agentWait" | "products" | "askProduct" | "thanks" | "fallback";
+  | "shipping" | "payment" | "cancel" | "agent" | "agentLogin" | "agentWait" | "products" | "askProduct" | "thanks" | "fallback"
+  | "orderWhich" | "orderDone" | "orderLogin" | "orderOptions" | "orderFail";
 
 type Replies = Record<ReplyKey, string>;
 
@@ -83,6 +84,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "Tell me the name of the product you are looking for.",
     thanks: "You're welcome! Anything else I can help with?",
     fallback: "Sorry, I did not understand that. I can help with orders, delivery, returns, payments, offers and products. Or I can connect you to an agent.",
+    orderWhich: "Which one should I order? Say first, second or third, or the brand name.",
+    orderDone: "I have added {name} to your cart. Taking you to checkout.",
+    orderLogin: "I have added {name} to your cart. Please log in to place the order.",
+    orderOptions: "{name} comes in different options. Opening the product page so you can choose.",
+    orderFail: "Sorry, I could not add it to your cart. Please try again.",
   },
   hinglish: {
     greet: "Namaste! Main aapki kya madad kar sakti hoon?",
@@ -103,6 +109,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "Jo product chahiye, uska naam bataiye.",
     thanks: "Dhanyavaad! Kya main aur kuch madad karoon?",
     fallback: "Maaf kijiye, main samajh nahi paayi. Main order, delivery, return, payment, offers aur products mein madad kar sakti hoon, ya aapko agent se jod sakti hoon.",
+    orderWhich: "Kaunsa order karoon? First, second, third ya brand ka naam bataiye.",
+    orderDone: "Maine {name} aapke cart mein daal diya hai. Aapko checkout par le ja rahi hoon.",
+    orderLogin: "Maine {name} aapke cart mein daal diya hai. Order karne ke liye kripya login kijiye.",
+    orderOptions: "{name} alag-alag options mein aata hai. Product page khol rahi hoon, wahan option chuniye.",
+    orderFail: "Maaf kijiye, cart mein nahi daal paayi. Kripya phir koshish kijiye.",
   },
   hi: {
     greet: "नमस्ते! मैं आपकी क्या मदद कर सकती हूँ?",
@@ -123,6 +134,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "जो प्रोडक्ट चाहिए उसका नाम बताइए।",
     thanks: "धन्यवाद! क्या मैं और कुछ मदद करूँ?",
     fallback: "माफ़ कीजिए, मैं समझ नहीं पाई। मैं ऑर्डर, डिलीवरी, रिटर्न, पेमेंट, ऑफर और प्रोडक्ट में मदद कर सकती हूँ, या आपको एजेंट से जोड़ सकती हूँ।",
+    orderWhich: "कौन सा ऑर्डर करूँ? पहला, दूसरा, तीसरा या ब्रांड का नाम बताइए।",
+    orderDone: "मैंने {name} आपके कार्ट में डाल दिया है। आपको चेकआउट पर ले जा रही हूँ।",
+    orderLogin: "मैंने {name} आपके कार्ट में डाल दिया है। ऑर्डर करने के लिए कृपया लॉगिन करें।",
+    orderOptions: "{name} अलग-अलग विकल्पों में आता है। प्रोडक्ट पेज खोल रही हूँ, वहाँ विकल्प चुनिए।",
+    orderFail: "माफ़ कीजिए, कार्ट में नहीं डाल पाई। कृपया फिर कोशिश करें।",
   },
   ta: {
     greet: "வணக்கம்! நான் உங்களுக்கு எப்படி உதவலாம்?",
@@ -143,6 +159,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "நீங்கள் தேடும் பொருளின் பெயரைச் சொல்லுங்கள்.",
     thanks: "நன்றி! வேறு ஏதாவது உதவி வேண்டுமா?",
     fallback: "மன்னிக்கவும், எனக்குப் புரியவில்லை. ஆர்டர், டெலிவரி, ரிட்டர்ன், பணம் செலுத்துதல், சலுகைகள் மற்றும் பொருட்கள் பற்றி உதவ முடியும். அல்லது உங்களை ஏஜென்டுடன் இணைக்கலாம்.",
+    orderWhich: "எதை ஆர்டர் செய்யட்டும்? முதல், இரண்டாவது, மூன்றாவது அல்லது பிராண்ட் பெயரைச் சொல்லுங்கள்.",
+    orderDone: "{name} உங்கள் கார்ட்டில் சேர்க்கப்பட்டது. செக்அவுட்டுக்கு அழைத்துச் செல்கிறேன்.",
+    orderLogin: "{name} உங்கள் கார்ட்டில் சேர்க்கப்பட்டது. ஆர்டர் செய்ய தயவுசெய்து உள்நுழையவும்.",
+    orderOptions: "{name} பல விருப்பங்களில் கிடைக்கிறது. தேர்வு செய்ய பொருள் பக்கத்தைத் திறக்கிறேன்.",
+    orderFail: "மன்னிக்கவும், கார்ட்டில் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   },
   te: {
     greet: "నమస్కారం! నేను మీకు ఎలా సహాయం చేయగలను?",
@@ -163,6 +184,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "మీకు కావలసిన ఉత్పత్తి పేరు చెప్పండి.",
     thanks: "ధన్యవాదాలు! ఇంకేమైనా సహాయం కావాలా?",
     fallback: "క్షమించండి, నాకు అర్థం కాలేదు. ఆర్డర్లు, డెలివరీ, రిటర్న్‌లు, చెల్లింపులు, ఆఫర్లు మరియు ఉత్పత్తుల గురించి సహాయం చేయగలను. లేదా మిమ్మల్ని ఏజెంట్‌తో కలపగలను.",
+    orderWhich: "ఏది ఆర్డర్ చేయాలి? మొదటిది, రెండవది, మూడవది లేదా బ్రాండ్ పేరు చెప్పండి.",
+    orderDone: "{name} మీ కార్ట్‌లో చేర్చాను. మిమ్మల్ని చెక్అవుట్‌కు తీసుకెళ్తున్నాను.",
+    orderLogin: "{name} మీ కార్ట్‌లో చేర్చాను. ఆర్డర్ చేయడానికి దయచేసి లాగిన్ అవ్వండి.",
+    orderOptions: "{name} వేర్వేరు ఎంపికల్లో ఉంది. ఎంచుకోవడానికి ప్రొడక్ట్ పేజీ తెరుస్తున్నాను.",
+    orderFail: "క్షమించండి, కార్ట్‌లో చేర్చలేకపోయాను. దయచేసి మళ్లీ ప్రయత్నించండి.",
   },
   bn: {
     greet: "নমস্কার! আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
@@ -183,6 +209,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "যে পণ্যটি খুঁজছেন তার নাম বলুন।",
     thanks: "ধন্যবাদ! আর কিছু সাহায্য করতে পারি?",
     fallback: "দুঃখিত, আমি বুঝতে পারিনি। আমি অর্ডার, ডেলিভারি, রিটার্ন, পেমেন্ট, অফার ও পণ্য নিয়ে সাহায্য করতে পারি। অথবা আপনাকে এজেন্টের সঙ্গে যুক্ত করতে পারি।",
+    orderWhich: "কোনটা অর্ডার করব? প্রথম, দ্বিতীয়, তৃতীয় বা ব্র্যান্ডের নাম বলুন।",
+    orderDone: "{name} আপনার কার্টে যোগ করেছি। আপনাকে চেকআউটে নিয়ে যাচ্ছি।",
+    orderLogin: "{name} আপনার কার্টে যোগ করেছি। অর্ডার করতে অনুগ্রহ করে লগইন করুন।",
+    orderOptions: "{name} বিভিন্ন বিকল্পে পাওয়া যায়। বেছে নিতে প্রোডাক্ট পেজ খুলছি।",
+    orderFail: "দুঃখিত, কার্টে যোগ করা গেল না। আবার চেষ্টা করুন।",
   },
   mr: {
     greet: "नमस्कार! मी तुम्हाला कशी मदत करू शकते?",
@@ -203,6 +234,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "तुम्हाला हवे असलेल्या उत्पादनाचे नाव सांगा.",
     thanks: "धन्यवाद! आणखी काही मदत हवी आहे का?",
     fallback: "माफ करा, मला समजले नाही. मी ऑर्डर, डिलिव्हरी, रिटर्न, पेमेंट, ऑफर आणि उत्पादनांबद्दल मदत करू शकते. किंवा तुम्हाला एजंटशी जोडू शकते.",
+    orderWhich: "कोणते ऑर्डर करू? पहिले, दुसरे, तिसरे किंवा ब्रँडचे नाव सांगा.",
+    orderDone: "मी {name} तुमच्या कार्टमध्ये टाकले आहे. तुम्हाला चेकआउटवर नेत आहे.",
+    orderLogin: "मी {name} तुमच्या कार्टमध्ये टाकले आहे. ऑर्डर करण्यासाठी कृपया लॉगिन करा.",
+    orderOptions: "{name} वेगवेगळ्या पर्यायांत मिळते. निवडण्यासाठी प्रॉडक्ट पेज उघडत आहे.",
+    orderFail: "माफ करा, कार्टमध्ये टाकता आले नाही. कृपया पुन्हा प्रयत्न करा.",
   },
   gu: {
     greet: "નમસ્તે! હું તમારી કેવી રીતે મદદ કરી શકું?",
@@ -223,6 +259,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "તમને જોઈતા પ્રોડક્ટનું નામ કહો.",
     thanks: "આભાર! બીજી કોઈ મદદ જોઈએ છે?",
     fallback: "માફ કરશો, મને સમજાયું નહીં. હું ઓર્ડર, ડિલિવરી, રિટર્ન, ચુકવણી, ઓફર અને પ્રોડક્ટ વિશે મદદ કરી શકું છું. અથવા તમને એજન્ટ સાથે જોડી શકું છું.",
+    orderWhich: "કયું ઓર્ડર કરું? પહેલું, બીજું, ત્રીજું કે બ્રાન્ડનું નામ કહો.",
+    orderDone: "{name} તમારા કાર્ટમાં ઉમેર્યું છે. તમને ચેકઆઉટ પર લઈ જાઉં છું.",
+    orderLogin: "{name} તમારા કાર્ટમાં ઉમેર્યું છે. ઓર્ડર કરવા કૃપા કરીને લોગિન કરો.",
+    orderOptions: "{name} અલગ અલગ વિકલ્પોમાં આવે છે. પસંદ કરવા પ્રોડક્ટ પેજ ખોલું છું.",
+    orderFail: "માફ કરશો, કાર્ટમાં ઉમેરી શકાયું નહીં. ફરી પ્રયત્ન કરો.",
   },
   pa: {
     greet: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦੀ ਹਾਂ?",
@@ -243,6 +284,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "ਜਿਹੜਾ ਪ੍ਰੋਡਕਟ ਚਾਹੀਦਾ ਹੈ ਉਸਦਾ ਨਾਮ ਦੱਸੋ।",
     thanks: "ਧੰਨਵਾਦ! ਹੋਰ ਕੋਈ ਮਦਦ ਚਾਹੀਦੀ ਹੈ?",
     fallback: "ਮਾਫ਼ ਕਰਨਾ, ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਇਆ। ਮੈਂ ਆਰਡਰ, ਡਿਲੀਵਰੀ, ਵਾਪਸੀ, ਭੁਗਤਾਨ, ਆਫਰ ਅਤੇ ਪ੍ਰੋਡਕਟ ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦੀ ਹਾਂ। ਜਾਂ ਤੁਹਾਨੂੰ ਏਜੰਟ ਨਾਲ ਜੋੜ ਸਕਦੀ ਹਾਂ।",
+    orderWhich: "ਕਿਹੜਾ ਆਰਡਰ ਕਰਾਂ? ਪਹਿਲਾ, ਦੂਜਾ, ਤੀਜਾ ਜਾਂ ਬ੍ਰਾਂਡ ਦਾ ਨਾਮ ਦੱਸੋ।",
+    orderDone: "ਮੈਂ {name} ਤੁਹਾਡੇ ਕਾਰਟ ਵਿੱਚ ਪਾ ਦਿੱਤਾ ਹੈ। ਤੁਹਾਨੂੰ ਚੈੱਕਆਊਟ ਤੇ ਲੈ ਜਾ ਰਹੀ ਹਾਂ।",
+    orderLogin: "ਮੈਂ {name} ਤੁਹਾਡੇ ਕਾਰਟ ਵਿੱਚ ਪਾ ਦਿੱਤਾ ਹੈ। ਆਰਡਰ ਕਰਨ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਲੌਗਇਨ ਕਰੋ।",
+    orderOptions: "{name} ਵੱਖ-ਵੱਖ ਵਿਕਲਪਾਂ ਵਿੱਚ ਆਉਂਦਾ ਹੈ। ਚੁਣਨ ਲਈ ਪ੍ਰੋਡਕਟ ਪੇਜ ਖੋਲ੍ਹ ਰਹੀ ਹਾਂ।",
+    orderFail: "ਮਾਫ਼ ਕਰਨਾ, ਕਾਰਟ ਵਿੱਚ ਨਹੀਂ ਪਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   },
   kn: {
     greet: "ನಮಸ್ಕಾರ! ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
@@ -263,6 +309,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "ನಿಮಗೆ ಬೇಕಾದ ಉತ್ಪನ್ನದ ಹೆಸರು ಹೇಳಿ.",
     thanks: "ಧನ್ಯವಾದಗಳು! ಬೇರೆ ಏನಾದರೂ ಸಹಾಯ ಬೇಕೇ?",
     fallback: "ಕ್ಷಮಿಸಿ, ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಆರ್ಡರ್, ಡೆಲಿವರಿ, ರಿಟರ್ನ್, ಪಾವತಿ, ಆಫರ್ ಮತ್ತು ಉತ್ಪನ್ನಗಳ ಬಗ್ಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ಅಥವಾ ನಿಮ್ಮನ್ನು ಏಜೆಂಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಬಹುದು.",
+    orderWhich: "ಯಾವುದನ್ನು ಆರ್ಡರ್ ಮಾಡಲಿ? ಮೊದಲನೆಯದು, ಎರಡನೆಯದು, ಮೂರನೆಯದು ಅಥವಾ ಬ್ರ್ಯಾಂಡ್ ಹೆಸರು ಹೇಳಿ.",
+    orderDone: "{name} ನಿಮ್ಮ ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿದ್ದೇನೆ. ನಿಮ್ಮನ್ನು ಚೆಕ್‌ಔಟ್‌ಗೆ ಕರೆದೊಯ್ಯುತ್ತಿದ್ದೇನೆ.",
+    orderLogin: "{name} ನಿಮ್ಮ ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿದ್ದೇನೆ. ಆರ್ಡರ್ ಮಾಡಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಆಗಿ.",
+    orderOptions: "{name} ಬೇರೆ ಬೇರೆ ಆಯ್ಕೆಗಳಲ್ಲಿ ಬರುತ್ತದೆ. ಆಯ್ಕೆ ಮಾಡಲು ಉತ್ಪನ್ನ ಪುಟ ತೆರೆಯುತ್ತಿದ್ದೇನೆ.",
+    orderFail: "ಕ್ಷಮಿಸಿ, ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   },
   ml: {
     greet: "നമസ്കാരം! ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കാം?",
@@ -283,6 +334,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "നിങ്ങൾക്ക് വേണ്ട ഉൽപ്പന്നത്തിന്റെ പേര് പറയൂ.",
     thanks: "നന്ദി! മറ്റെന്തെങ്കിലും സഹായം വേണോ?",
     fallback: "ക്ഷമിക്കണം, എനിക്ക് മനസ്സിലായില്ല. ഓർഡർ, ഡെലിവറി, റിട്ടേൺ, പേയ്‌മെന്റ്, ഓഫർ, ഉൽപ്പന്നങ്ങൾ എന്നിവയിൽ സഹായിക്കാം. അല്ലെങ്കിൽ നിങ്ങളെ ഏജന്റുമായി ബന്ധിപ്പിക്കാം.",
+    orderWhich: "ഏതാണ് ഓർഡർ ചെയ്യേണ്ടത്? ഒന്നാമത്തേത്, രണ്ടാമത്തേത്, മൂന്നാമത്തേത് അല്ലെങ്കിൽ ബ്രാൻഡ് പേര് പറയൂ.",
+    orderDone: "{name} നിങ്ങളുടെ കാർട്ടിൽ ചേർത്തു. നിങ്ങളെ ചെക്കൗട്ടിലേക്ക് കൊണ്ടുപോകുന്നു.",
+    orderLogin: "{name} നിങ്ങളുടെ കാർട്ടിൽ ചേർത്തു. ഓർഡർ ചെയ്യാൻ ദയവായി ലോഗിൻ ചെയ്യൂ.",
+    orderOptions: "{name} വ്യത്യസ്ത ഓപ്ഷനുകളിൽ ലഭ്യമാണ്. തിരഞ്ഞെടുക്കാൻ ഉൽപ്പന്ന പേജ് തുറക്കുന്നു.",
+    orderFail: "ക്ഷമിക്കണം, കാർട്ടിൽ ചേർക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.",
   },
   ur: {
     greet: "السلام علیکم! میں آپ کی کیا مدد کر سکتی ہوں؟",
@@ -303,6 +359,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "جو پروڈکٹ چاہیے اس کا نام بتائیں۔",
     thanks: "شکریہ! کیا میں کچھ اور مدد کروں؟",
     fallback: "معذرت، میں سمجھ نہیں سکی۔ میں آرڈر، ڈیلیوری، واپسی، ادائیگی، آفر اور پروڈکٹ میں مدد کر سکتی ہوں، یا آپ کو ایجنٹ سے ملا سکتی ہوں۔",
+    orderWhich: "کون سا آرڈر کروں؟ پہلا، دوسرا، تیسرا یا برانڈ کا نام بتائیں۔",
+    orderDone: "میں نے {name} آپ کے کارٹ میں ڈال دیا ہے۔ آپ کو چیک آؤٹ پر لے جا رہی ہوں۔",
+    orderLogin: "میں نے {name} آپ کے کارٹ میں ڈال دیا ہے۔ آرڈر کرنے کے لیے براہ کرم لاگ ان کریں۔",
+    orderOptions: "{name} مختلف آپشنز میں آتا ہے۔ انتخاب کے لیے پروڈکٹ پیج کھول رہی ہوں۔",
+    orderFail: "معاف کیجیے، کارٹ میں نہیں ڈال سکی۔ براہ کرم دوبارہ کوشش کریں۔",
   },
   es: {
     greet: "¡Hola! ¿En qué puedo ayudarte hoy?",
@@ -323,6 +384,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "Dime el nombre del producto que buscas.",
     thanks: "¡De nada! ¿Te ayudo con algo más?",
     fallback: "Lo siento, no entendí. Puedo ayudarte con pedidos, envíos, devoluciones, pagos, ofertas y productos. O puedo conectarte con un agente.",
+    orderWhich: "¿Cuál pido? Diga primero, segundo o tercero, o el nombre de la marca.",
+    orderDone: "He añadido {name} a su carrito. Le llevo al pago.",
+    orderLogin: "He añadido {name} a su carrito. Inicie sesión para hacer el pedido.",
+    orderOptions: "{name} tiene varias opciones. Abro la página del producto para que elija.",
+    orderFail: "Lo siento, no pude añadirlo al carrito. Inténtelo de nuevo.",
   },
   fr: {
     greet: "Bonjour ! Comment puis-je vous aider aujourd'hui ?",
@@ -343,6 +409,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "Dites-moi le nom du produit que vous cherchez.",
     thanks: "Avec plaisir ! Puis-je vous aider pour autre chose ?",
     fallback: "Désolée, je n'ai pas compris. Je peux vous aider pour les commandes, la livraison, les retours, les paiements, les offres et les produits. Ou vous mettre en relation avec un agent.",
+    orderWhich: "Lequel dois-je commander ? Dites premier, deuxième ou troisième, ou le nom de la marque.",
+    orderDone: "J'ai ajouté {name} à votre panier. Je vous emmène au paiement.",
+    orderLogin: "J'ai ajouté {name} à votre panier. Connectez-vous pour passer la commande.",
+    orderOptions: "{name} existe en plusieurs options. J'ouvre la page du produit pour que vous choisissiez.",
+    orderFail: "Désolée, je n'ai pas pu l'ajouter au panier. Veuillez réessayer.",
   },
   ar: {
     greet: "مرحباً! كيف يمكنني مساعدتك اليوم؟",
@@ -363,6 +434,11 @@ export const REPLIES: Record<Lang, Replies> = {
     askProduct: "أخبرني باسم المنتج الذي تبحث عنه.",
     thanks: "على الرحب والسعة! هل أساعدك في شيء آخر؟",
     fallback: "عذراً، لم أفهم. يمكنني المساعدة في الطلبات والتوصيل والإرجاع والدفع والعروض والمنتجات. أو يمكنني توصيلك بأحد الموظفين.",
+    orderWhich: "أيّها أطلب؟ قل الأول أو الثاني أو الثالث، أو اسم العلامة التجارية.",
+    orderDone: "أضفت {name} إلى سلتك. سأنقلك إلى الدفع.",
+    orderLogin: "أضفت {name} إلى سلتك. يرجى تسجيل الدخول لإتمام الطلب.",
+    orderOptions: "{name} متوفر بخيارات مختلفة. سأفتح صفحة المنتج لتختار.",
+    orderFail: "عذرًا، لم أتمكن من إضافته إلى السلة. حاول مرة أخرى.",
   },
 };
 

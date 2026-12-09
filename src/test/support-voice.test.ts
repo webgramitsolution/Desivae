@@ -70,3 +70,26 @@ describe("detectLang", () => {
     expect(detectLang("मुझे च्यवनप्राश चाहिए", "en")).toBe("hi");
   });
 });
+
+describe("voice ordering", () => {
+  const list = [
+    { id: "1", name: "Hetha Chyawanprash 500g", slug: "a", images: null, guest_price: 1, retail_price: 1 },
+    { id: "2", name: "Organic India Chyawanprash", slug: "b", images: null, guest_price: 1, retail_price: 1 },
+    { id: "3", name: "Dabur Chyawanprash 3x Immunity", slug: "c", images: null, guest_price: 1, retail_price: 1 },
+  ];
+  it("knows when the customer wants to buy", async () => {
+    const { ORDER } = await import("@/lib/support/bot");
+    for (const s of ["order karo", "pehla wala order kar do", "Dabur wala order karo", "order it", "buy this", "add to cart", "order chyawanprash", "ऑर्डर कर दो"]) expect(ORDER.test(s), s).toBe(true);
+    for (const s of ["where is my order", "order status", "track my order", "mera order kahan hai"]) expect(ORDER.test(s), s).toBe(false);
+  });
+  it("picks the product by brand, position or last", async () => {
+    const { pickProduct } = await import("@/lib/support/bot");
+    expect(pickProduct("Dabur wala order karo", list)?.id).toBe("3");
+    expect(pickProduct("order the organic india one", list)?.id).toBe("2");
+    expect(pickProduct("pehla wala order karo", list)?.id).toBe("1");
+    expect(pickProduct("second one buy it", list)?.id).toBe("2");
+    expect(pickProduct("last wala order karo", list)?.id).toBe("3");
+    expect(pickProduct("chyawanprash order karo", list)).toBeNull();
+    expect(pickProduct("order it", [list[0]!])?.id).toBe("1");
+  });
+});

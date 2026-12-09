@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Headphones, Mic, MicOff, Minus, PhoneOff, Settings, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import { useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
 import { cn } from "@/lib/utils";
-import { answer, warmUp, type BotProduct } from "@/lib/support/bot";
+import { ORDER, answer, pickProduct, searchProducts, warmUp, type BotProduct } from "@/lib/support/bot";
 import { LANGS, detectLang, isLang, reply, type Lang } from "@/lib/support/i18n";
 import { canListen, listen, speak, stopSpeaking } from "@/lib/support/voice";
 
@@ -45,6 +46,8 @@ const newId = () => `m${Date.now()}-${seq++}`;
 export function SupportWidget() {
   const { pathname, search } = useLocation();
   const { user } = useAuth();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
   const { country, formatPrice } = useDeliveryLocation();
   const userId = user?.id ?? null;
 
@@ -85,6 +88,7 @@ export function SupportWidget() {
   const lastSeen = useRef<string>(new Date(0).toISOString());
   const resumed = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const shown = useRef<BotProduct[]>([]); // products of the latest search, for "order the first one"
 
   const add = useCallback((m: Omit<Msg, "id" | "ts">) => setMessages((prev) => [...prev, { ...m, id: newId(), ts: Date.now() }]), []);
 
@@ -150,6 +154,7 @@ export function SupportWidget() {
     (m: Omit<Msg, "id" | "ts" | "from">, l: Lang, onSpoken?: () => void) => {
       add({ ...m, from: "bot" });
       save(m.text, true);
+      if (m.products?.length) shown.current = m.products;
       if (live.current.view === "voice" && !live.current.speakerOff) {
         setPhase("speaking");
         setNoVoice(false);
@@ -176,6 +181,33 @@ export function SupportWidget() {
     [ensureConv, queue, say],
   );
 
+  /**
+   * "Order it" / "pehla wala order karo": puts the product in the cart and opens checkout, where the saved
+   * address and phone are filled in. Guests are sent to log in first and come back to checkout.
+   */
+  const placeOrder = useCallback(
+    async (text: string, l: Lang, onSpoken?: () => void) => {
+      let list = shown.current;
+      if (!list.length) {
+        const found = await searchProducts(text);
+        if (found.length > 1) return say({ text: `${reply(l, "products", { n: found.length })} ${reply(l, "orderWhich")}`, products: found }, l, onSpoken);
+        list = found;
+      }
+      if (!list.length) return say({ text: reply(l, "askProduct") }, l, onSpoken);
+      const product = pickProduct(text, list);
+      if (!product) return say({ text: reply(l, "orderWhich") }, l, onSpoken);
+      const name = product.name.split(/[|(,–-]/)[0]!.trim().split(/\s+/).slice(0, 5).join(" ");
+      // The call ends and the page opens once the confirmation has been said
+      const go = (path: string) => () => { setOpen(false); navigate(path); };
+      const { count } = await supabase.from("product_variations").select("id", { count: "exact", head: true }).eq("product_id", product.id).eq("is_active", true);
+      if (count) return say({ text: reply(l, "orderOptions", { name }) }, l, go(`/product/${product.slug}`));
+      if (!(await addToCart(product.id, 1))) return say({ text: reply(l, "orderFail") }, l, onSpoken);
+      const signedIn = !!live.current.userId;
+      say({ text: reply(l, signedIn ? "orderDone" : "orderLogin", { name }) }, l, go(signedIn ? "/checkout" : "/login?next=%2Fcheckout"));
+    },
+    [say, addToCart, navigate],
+  );
+
   /** One customer turn. `auto` is false for the quick buttons, which are always in English. */
   const send = useCallback(
     async (raw: string, auto = true, onSpoken?: () => void) => {
@@ -188,6 +220,10 @@ export function SupportWidget() {
       save(text, false);
       setTyping(true);
       setPhase("thinking");
+      if (ORDER.test(text)) {
+        try { await placeOrder(text, l, onSpoken); } finally { setTyping(false); }
+        return;
+      }
       const res = await answer(text, l, uid, false);
       setTyping(false);
       if (res.handover) return handover(l, onSpoken);
@@ -195,7 +231,7 @@ export function SupportWidget() {
       const actions: Action[] = [...(res.offerAgent && !live.current.conv?.needs_agent ? (["agent"] as const) : []), ...(res.needLogin ? (["login"] as const) : [])];
       say({ text: res.text, ...(res.products ? { products: res.products } : {}), ...(actions.length ? { actions } : {}) }, l, onSpoken);
     },
-    [add, save, say, handover],
+    [add, save, say, handover, placeOrder],
   );
 
   // ---------------------------------------------------------------- ticket: resume, agent replies, unread badge
@@ -427,24 +463,24 @@ export function SupportWidget() {
             <span className="rounded-full bg-[#ebe7ff] px-5 py-1.5 text-base font-semibold tabular-nums text-[#1b1740]">{clock(seconds)}</span>
           </div>
 
-          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className={cn("relative grid shrink-0 place-items-center rounded-full transition-all", voiceProducts ? "mt-3 h-32 w-32" : "mt-7 h-44 w-44")}>
+          <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className={cn("relative grid shrink-0 place-items-center rounded-full transition-all", voiceProducts ? "mt-2 h-20 w-20" : "mt-7 h-44 w-44")}>
             <span className={cn("absolute inset-0 rounded-full bg-[#5a4fcf]/10", phase === "listening" && "animate-ping [animation-duration:1.8s]")} />
             <span className="absolute inset-0 rounded-full bg-[#5a4fcf]/[0.07]" />
-            <span className="absolute inset-5 rounded-full bg-[#5a4fcf]/15" />
-            <span className={cn("relative grid h-20 w-20 place-items-center rounded-full text-white transition-colors", micOff ? "bg-[#8a85a6]" : "bg-[#5a4fcf]")}>
-              {micOff ? <MicOff className="h-8 w-8" /> : phase === "speaking" ? <Volume2 className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
+            <span className={cn("absolute rounded-full bg-[#5a4fcf]/15", voiceProducts ? "inset-2" : "inset-5")} />
+            <span className={cn("relative grid place-items-center rounded-full text-white transition-all", voiceProducts ? "h-12 w-12" : "h-20 w-20", micOff ? "bg-[#8a85a6]" : "bg-[#5a4fcf]")}>
+              {micOff ? <MicOff className={voiceProducts ? "h-5 w-5" : "h-8 w-8"} /> : phase === "speaking" ? <Volume2 className={voiceProducts ? "h-5 w-5" : "h-8 w-8"} /> : <Mic className={voiceProducts ? "h-5 w-5" : "h-8 w-8"} />}
             </span>
           </button>
 
-          <p className="mt-5 text-base font-semibold text-[#1b1740]" aria-live="polite">
+          <p className={cn("text-base font-semibold text-[#1b1740]", voiceProducts ? "mt-2" : "mt-5")} aria-live="polite">
             {micOff ? "Microphone off" : phase === "listening" ? "Listening..." : phase === "speaking" ? "Speaking..." : phase === "thinking" ? "One moment..." : "Paused"}
           </p>
-          <div className="mt-3 flex h-8 items-center gap-1" aria-hidden="true">
+          <div className={cn("flex items-center gap-1", voiceProducts ? "mt-1 h-5" : "mt-3 h-8")} aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
               <span
                 key={i}
                 className={cn("w-1 rounded-full bg-[#5a4fcf]", phase === "listening" || phase === "speaking" ? "animate-pulse" : "opacity-30")}
-                style={{ height: `${8 + ((i * 7) % 5) * 5}px`, animationDelay: `${(i % 6) * 120}ms` }}
+                style={{ height: `${voiceProducts ? 4 + ((i * 7) % 5) * 3 : 8 + ((i * 7) % 5) * 5}px`, animationDelay: `${(i % 6) * 120}ms` }}
               />
             ))}
           </div>

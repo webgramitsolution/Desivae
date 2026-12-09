@@ -40,7 +40,7 @@ const INTENTS: [string, RegExp][] = [
   ["askProduct", /^\s*(find|search)( for)?( a| any| some)? products?\s*$|\bproduct info(rmation)?\b/i],
 ];
 
-const STOP = new Set("the a an i me my you your is are do does have has want need please show find search for of to in on and or with some any looking buy price cost how much what which can get about info information product products item items mujhe chahiye chahie chaiye chahta chahti dikhao ka ki ke hai kya".split(" "));
+const STOP = new Set("the a an i me my you your is are do does have has want need please show find search for of to in on and or with some any looking buy price cost how much what which can get about info information product products item items mujhe chahiye chahie chaiye chahta chahti dikhao ka ki ke hai kya order karo kar kardo place now cart add isko ise wala wali vala lo le dijiye this that it one".split(" "));
 
 let catalogue: Promise<BotProduct[]> | null = null;
 const loadCatalogue = () =>
@@ -54,7 +54,7 @@ const loadCatalogue = () =>
 /** Loads the catalogue ahead of the first question so the first answer is instant. */
 export const warmUp = () => void loadCatalogue();
 
-async function searchProducts(text: string): Promise<BotProduct[]> {
+export async function searchProducts(text: string): Promise<BotProduct[]> {
   const tokens = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 2 && !STOP.has(t));
   if (!tokens.length) return [];
   const phrase = tokens.join(" ");
@@ -141,4 +141,34 @@ export async function answer(message: string, preferred: Lang, userId: string | 
     console.error("Support bot error:", error);
   }
   return say(reply(lang, "fallback"), { offerAgent: true });
+}
+
+/** "Order it", "pehla wala order karo", "add the Dabur one to cart": the customer wants to buy now. */
+export const ORDER = /\b(order (it|this|that|now|karo|kar do|kardo|kar dijiye|kr do|krdo|chahiye)|place (an |the |my )?order|buy (it|this|that|now)|add (it |this |that )?to (my )?cart|(ise|isko|ye|yeh|wo|woh|wala|wali|vala) order|kharid (lo|do|na)|comprar|commander)\b|^\s*(please\s+)?order\s+(?!status|kahan|kaha|kab|number|id|track)\p{L}+|ऑर्डर कर|ऑर्डर दे|खरीद/iu;
+
+const ORDINALS: [RegExp, number][] = [
+  [/\b(first|1st|pehl[aie]|pahl[aie]|number one|primero|premier)\b|पहला|पहली|पहले/i, 0],
+  [/\b(second|2nd|dusr[aie]|doosr[aie]|number two|segundo|deuxi[eè]me)\b|दूसरा|दूसरी|दूसरे/i, 1],
+  [/\b(third|3rd|teesr[aie]|tisr[aie]|number three|tercero|troisi[eè]me)\b|तीसरा|तीसरी|तीसरे/i, 2],
+  [/\b(fourth|4th|chauth[aie]|number four)\b|चौथा|चौथी/i, 3],
+  [/\b(fifth|5th|paanchv[aie]|panchv[aie]|number five)\b|पांचवा|पांचवी/i, 4],
+  [/\b(sixth|6th|chhath[aie]|number six)\b|छठा|छठी/i, 5],
+];
+
+/**
+ * Which of the products on screen the customer means: a word of its name only it has ("Dabur"),
+ * a position ("first", "dusra"), "last", or the only one shown. Null when it cannot tell.
+ */
+export function pickProduct(text: string, list: BotProduct[]): BotProduct | null {
+  if (list.length === 1) return list[0]!;
+  const said = text.toLowerCase();
+  const words = (p: BotProduct) => p.name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  const shared = (w: string) => list.every((p) => words(p).includes(w));
+  const scored = list.map((p) => ({ p, score: words(p).filter((w) => !shared(w) && !STOP.has(w) && new RegExp(String.raw`\b${w}\b`, "u").test(said)).length }));
+  const best = Math.max(...scored.map((x) => x.score));
+  const top = scored.filter((x) => x.score === best);
+  if (best > 0 && top.length === 1) return top[0]!.p;
+  if (/\b(last|aakhri|akhri)\b|आखिरी/i.test(said)) return list.at(-1) ?? null;
+  for (const [re, i] of ORDINALS) if (re.test(said) && list[i]) return list[i]!;
+  return null;
 }
