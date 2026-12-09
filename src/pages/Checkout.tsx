@@ -434,27 +434,27 @@ export default function Checkout() {
       
       <main className="bg-[#f0f1ff] pb-16">
         {/* Secure checkout hero: full-width lavender band, centred title and steps, flowers left and bag right */}
-        <section className="relative isolate mb-5 overflow-hidden bg-gradient-to-b from-[#ece2fd] via-[#f1e9fe] to-[#f3eefe] px-4 pb-6 pt-5 sm:pb-8 sm:pt-6">
+        <section className="relative isolate mb-5 overflow-hidden bg-gradient-to-b from-[#ece2fd] via-[#f1e9fe] to-[#f3eefe] px-4 py-3 sm:py-4">
           <img src="/cdn/checkout-hero-flower.webp" alt="" aria-hidden="true" fetchPriority="high" className="absolute left-0 top-0 -z-10 h-24 w-auto opacity-70 [mask-image:linear-gradient(to_right,#000_65%,transparent)] xl:h-full xl:opacity-100" />
           <img src="/cdn/checkout-hero-bag.webp" alt="" aria-hidden="true" className="absolute bottom-0 right-0 -z-10 hidden h-full w-auto [mask-image:linear-gradient(to_left,#000_70%,transparent)] xl:block" />
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="h-px w-10 bg-[#cfc4f5] sm:w-16" />
-              <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-12 sm:w-12">
+              <svg viewBox="0 0 24 24" className="h-7 w-7 sm:h-8 sm:w-8">
                 <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" />
                 <rect x="9" y="11" width="6" height="5" rx="1" fill="#fff" />
                 <path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" stroke="#fff" strokeWidth="1.4" fill="none" />
               </svg>
               <span className="h-px w-10 bg-[#cfc4f5] sm:w-16" />
             </div>
-            <h1 className="mt-2 text-3xl font-bold leading-tight text-[#1b1740] sm:text-5xl">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
-            <p className="mt-2 text-sm text-[#2b2650] sm:text-base">Your information is safe and secure with us</p>
-            <ol aria-label="Checkout progress" className="mt-5 flex w-full max-w-xl items-start">
+            <h1 className="mt-1 text-2xl font-bold leading-tight text-[#1b1740] sm:text-4xl">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
+            <p className="mt-1 text-xs text-[#2b2650] sm:text-sm">Your information is safe and secure with us</p>
+            <ol aria-label="Checkout progress" className="mt-3 flex w-full max-w-xl items-start">
               {[[ShoppingCart, "Cart"], [MapPin, "Address"], [CreditCard, "Payment"], [Check, "Order Placed"]].map(([StepIcon, label], index) => {
                 const Icon = StepIcon as typeof ShoppingCart;
                 const active = index === 0;
-                return <li key={String(label)} aria-current={active ? "step" : undefined} className="relative flex flex-1 flex-col items-center gap-2 text-xs font-semibold text-[#1b1740] before:absolute before:right-1/2 before:top-6 before:-z-10 before:h-0.5 before:w-full before:bg-[#d9d0f7] first:before:hidden sm:text-sm sm:before:top-7">
-                  <span className={cn("grid h-12 w-12 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#1b1740] shadow-sm sm:h-14 sm:w-14", active && "border-[#5a4fcf] bg-[#5a4fcf] text-white ring-[6px] ring-[#5a4fcf]/15")}><Icon size={22} /></span>
+                return <li key={String(label)} aria-current={active ? "step" : undefined} className="relative flex flex-1 flex-col items-center gap-1 text-xs font-semibold text-[#1b1740] before:absolute before:right-1/2 before:top-5 before:-z-10 before:h-0.5 before:w-full before:bg-[#d9d0f7] first:before:hidden sm:text-sm sm:before:top-[1.375rem]">
+                  <span className={cn("grid h-10 w-10 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#1b1740] shadow-sm sm:h-11 sm:w-11", active && "border-[#5a4fcf] bg-[#5a4fcf] text-white ring-4 ring-[#5a4fcf]/15")}><Icon size={18} /></span>
                   <span className={cn(active && "text-[#5a4fcf]")}>{String(label)}</span>
                 </li>;
               })}
