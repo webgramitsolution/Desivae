@@ -377,10 +377,10 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
   const addDbAttribute = (attrId: string) => {
     const dbAttr = dbAttributes.find(a => a.id === attrId);
     if (!dbAttr || attributes.find(a => a.name.toLowerCase() === dbAttr.name.toLowerCase())) return;
-    const existingValues = dbAttributeValues.filter(v => v.attribute_id === attrId).map(v => v.value);
+    // Values are per product: start empty, earlier values are only suggested.
     setAttributes(prev => [...prev, {
       name: dbAttr.name,
-      values: existingValues,
+      values: [],
       usedForVariations: false,
       visibleOnProduct: true,
       existingAttributeId: attrId,
@@ -655,6 +655,15 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
 
     if (productType === "simple" && !asDraft && !guestPrice) {
       toast({ title: "Error", description: "Sale Price is required", variant: "destructive" });
+      return;
+    }
+
+    // Sale price is an offer: it can never be above the regular price / MRP.
+    const saleAboveRegular = productType === "variable"
+      ? variations.some(v => v.regular_price > 0 && v.guest_price > v.regular_price)
+      : Number(regularPrice) > 0 && Number(guestPrice) > Number(regularPrice);
+    if (saleAboveRegular) {
+      if (!silent) toast({ title: "Check prices", description: "Sale Price must be lower than the Regular Price / MRP.", variant: "destructive" });
       return;
     }
 
@@ -1046,9 +1055,15 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                     value={guestPrice}
                                     onChange={(e) => setGuestPrice(e.target.value)}
                                     placeholder="0.00"
-                                    className="border-primary/30 focus:border-primary"
+                                    max={regularPrice || undefined}
+                                    aria-invalid={Number(regularPrice) > 0 && Number(guestPrice) > Number(regularPrice)}
+                                    className="border-primary/30 focus:border-primary aria-[invalid=true]:border-destructive"
                                   />
-                                  <p className="text-xs text-muted-foreground">This is the actual selling price</p>
+                                  {Number(regularPrice) > 0 && Number(guestPrice) > Number(regularPrice) ? (
+                                    <p className="text-xs text-destructive">Sale Price must be lower than the Regular Price (${regularPrice}).</p>
+                                  ) : (
+                                    <p className="text-xs text-muted-foreground">This is the actual selling price</p>
+                                  )}
                                 </div>
                                 <div className="space-y-1.5">
                                   <Label className="text-sm">Minimum Order Qty (Optional)</Label>
@@ -1257,6 +1272,31 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                         </Button>
                                       </div>
 
+                                      {(() => {
+                                        const dbId = attr.existingAttributeId ?? dbAttributes.find(da => da.name.toLowerCase() === attr.name.toLowerCase())?.id;
+                                        const suggestions = dbAttributeValues
+                                          .filter(v => v.attribute_id === dbId && !attr.values.includes(v.value))
+                                          .map(v => v.value);
+                                        if (!suggestions.length) return null;
+                                        return (
+                                          <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className="text-xs text-muted-foreground">Previously used:</span>
+                                            {suggestions.map(value => (
+                                              <button
+                                                key={value}
+                                                type="button"
+                                                onClick={() => setAttributes(prev => prev.map((a, i) =>
+                                                  i === attrIndex && !a.values.includes(value) ? { ...a, values: [...a.values, value] } : a
+                                                ))}
+                                                className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs hover:border-primary hover:text-primary"
+                                              >
+                                                + {value}
+                                              </button>
+                                            ))}
+                                          </div>
+                                        );
+                                      })()}
+
                                       {attr.values.length > 0 && (
                                         <div className="flex flex-wrap gap-2 mb-2 mt-2">
                                           {attr.values.map((value, valueIndex) => (
@@ -1333,7 +1373,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
                                         .filter(da => !attributes.find(a => a.name.toLowerCase() === da.name.toLowerCase()))
                                         .map(da => (
                                           <SelectItem key={da.id} value={da.id}>
-                                            {da.name} ({dbAttributeValues.filter(v => v.attribute_id === da.id).length} values)
+                                            {da.name}
                                           </SelectItem>
                                         ))}
                                     </SelectContent>
