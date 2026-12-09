@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, ShoppingBag, Trash2, Plus, Minus, AlertTriangle, Ticket, ChevronRight, Gift } from "lucide-react";
+import { ShoppingCart, ShoppingBag, Trash2, Plus, Minus, AlertTriangle, Ticket, ChevronRight, Gift, Lock } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { cn } from "@/lib/utils";
 import { SignedImage } from "@/components/common/SignedImage";
 import { supabase } from "@/integrations/supabase/client";
-const CHECKOUT_ICON_URL = "https://ik.imagekit.io/4hcna271xz/upi-icons.svg?updatedAt=1787541720375";
 
 export function CartSheet() {
   const formatPrice = usePrice();
@@ -231,7 +230,7 @@ export function CartSheet() {
         </div>
 
         {items.length > 0 && (
-          <SheetFooter className="flex-col gap-3 border-t pt-3 px-4 pb-4 bg-background">
+          <SheetFooter className="flex-col gap-3 border-t pt-3 px-4 pb-4 bg-background sm:flex-col sm:space-x-0">
             {!allMoqValid && (
               <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0" />
@@ -239,11 +238,11 @@ export function CartSheet() {
               </div>
             )}
 
-            <div className="flex items-center justify-between w-full">
-              <span className="flex items-center gap-2 font-semibold text-sm">
+            <div className="flex items-center justify-between gap-3 w-full">
+              <span className="flex items-center gap-2 whitespace-nowrap font-semibold text-sm">
                 <Ticket className="h-4 w-4 text-foreground" /> Estimated Total
               </span>
-              <span className="text-lg font-bold">{formatPrice(subtotal)}</span>
+              <span className="whitespace-nowrap text-lg font-bold">{formatPrice(subtotal)}</span>
             </div>
 
             <Link to="/checkout" className="w-full">
@@ -251,8 +250,9 @@ export function CartSheet() {
                 className="w-full h-12 rounded-xl bg-accent text-accent-foreground hover:bg-accent-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 px-2"
                 disabled={!allMoqValid || isLoading}
               >
+                <Lock className="h-4 w-4" aria-hidden="true" />
                 <span className="text-sm font-bold tracking-wide">{isLoading ? "Loading..." : "PLACE ORDER"}</span>
-                <img src={CHECKOUT_ICON_URL} alt="" aria-hidden="true" className="h-11 w-11 object-contain" />
+                <span className="rounded-md bg-white px-2 py-0.5 text-xs font-bold tracking-tight text-[#635bff]">stripe</span>
               </Button>
             </Link>
           </SheetFooter>

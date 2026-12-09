@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, MapPin } from "lucide-react";
+import { Loader2, MapPin, Truck } from "lucide-react";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
 
@@ -134,7 +134,8 @@ export function PostcodeForm({ onSaved, variant = "popover" }: { onSaved?: () =>
         <p className="text-xs text-destructive" role="alert">{error}</p>
       ) : saved ? (
         <p className="text-sm text-[#3d5c16]" role="status">
-          ✓ Delivers to <span className="font-semibold">{saved.city}{saved.state ? `, ${saved.state}` : ""} {saved.pincode}</span>, shipped from India.
+          <span className="mr-1 inline-block w-9 overflow-hidden align-[-3px]" aria-hidden="true"><Truck className="h-4 w-4 motion-safe:animate-[delivery-van_1.6s_ease-in-out_infinite]" /></span>
+          Delivers to <span className="font-semibold">{saved.city}{saved.state ? `, ${saved.state}` : ""} {saved.pincode}</span>, shipped from India.
         </p>
       ) : null}
     </form>

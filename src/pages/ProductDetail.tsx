@@ -6,9 +6,18 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Truck, Shield, Minus, Plus, ChevronRight, ShoppingCart, X, ChevronLeft, Loader2, RotateCcw, BadgeCheck, MessageCircle,
+  Minus, Plus, ChevronRight, ShoppingCart, X, ChevronLeft, Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Store promises under the buy box, each a 24px line icon. */
+const TRUST_BADGES = [
+  [<><circle cx="12" cy="12" r="10" /><path d="m7 9 3.5 3.5 2-2L17 15" /><path d="M13.5 15H17v-3.5" /></>, "Lowest Price Or we match it + 5% discount"],
+  [<><circle cx="12" cy="12" r="10" /><path d="M12 7v5H8" /></>, "On-Time Delivery Or we credit $5 extra"],
+  [<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M10.5 11H8.75a1.25 1.25 0 0 0 0 2.5h1a1.25 1.25 0 0 1 0 2.5H7.5M9.25 10v1M9.25 16v1" /><path d="M13.5 13.5h3M13.5 17h3" /></>, "No Extra Customs Duties Or we credit $5 extra"],
+  [<><rect x="8" y="2" width="8" height="8" rx="1.5" /><path d="M11 4.5h2" /><path d="M2 15h3l3.5-1.5H13a1.5 1.5 0 0 1 0 3H9.5" /><path d="M13 16.5h2.5l4.3-3a1.5 1.5 0 0 1 1.9 2.3L16 20.5H5H2" /></>, "Guaranteed premium quality & authenticity"],
+  [<><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><circle cx="12" cy="12" r="3.5" /><path d="m10.6 12 1 1 1.8-1.8" /></>, "SSL-secured transactions"],
+] as const;
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -866,27 +875,17 @@ export default function ProductDetail() {
                 </AccordionItem>
               </Accordion>
 
-              {/* Trust badges: four per screen on phones (swipe for the fifth), five columns on desktop */}
+              {/* Trust badges: plain purple line icons over two-line captions; swipe on phones, five columns from tablet */}
               <ul
                 aria-label="Why shop with Desivae"
-                className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto pb-1 sm:gap-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
+                className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:overflow-visible"
               >
-                {([
-                  [BadgeCheck, "100% Authentic", "Genuine brand products"],
-                  [Truck, "Ships from India", "Tracked delivery to your door"],
-                  [Shield, "Secure checkout", "SSL-encrypted payments"],
-                  [RotateCcw, "Easy returns", "Help within 7 days"],
-                  [MessageCircle, "Real support", "Chat with our team"],
-                ] as const).map(([Icon, title, sub]) => (
-                  <li
-                    key={title}
-                    className="flex w-[calc((100%-1.125rem)/4)] shrink-0 snap-start flex-col items-center rounded-xl border border-[#5a4fcf]/15 bg-gradient-to-b from-[#5a4fcf]/[0.06] to-transparent px-1 py-2.5 text-center sm:w-[8.5rem] sm:px-2 sm:py-3 transition-colors hover:border-[#5a4fcf]/40 lg:w-auto"
-                  >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#5a4fcf] to-[#7b6ff0] sm:h-10 sm:w-10 text-white shadow-[0_6px_14px_-6px_#5a4fcf]">
-                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-                    </span>
-                    <p className="mt-1.5 text-[10px] font-semibold leading-tight text-foreground sm:mt-2 sm:text-xs">{title}</p>
-                    <p className="mt-0.5 hidden text-[11px] leading-snug text-muted-foreground sm:block">{sub}</p>
+                {TRUST_BADGES.map(([icon, text]) => (
+                  <li key={text} className="flex w-[29%] shrink-0 snap-start flex-col items-center text-center sm:w-auto">
+                    <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#5a4fcf]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      {icon}
+                    </svg>
+                    <p className="mt-2 text-xs leading-snug text-[#1b1740] sm:text-[13px]">{text}</p>
                   </li>
                 ))}
               </ul>

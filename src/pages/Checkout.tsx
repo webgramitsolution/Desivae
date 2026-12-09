@@ -13,7 +13,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle, Loader2, WalletCards, Landmark, HandCoins, ShieldCheck, ShoppingCart, MapPin, Check, Plus, Minus, X, Package } from "lucide-react";
+import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle, WalletCards, Landmark, HandCoins, ShieldCheck, ShoppingCart, MapPin, Check, Plus, Minus, X, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
 import { CouponInput } from "@/components/checkout/CouponInput";
@@ -751,7 +751,7 @@ export default function Checkout() {
                           <span className="hkcp-radio" aria-hidden="true" />
                           <span className="hkcp-head">
                             <span className="hkcp-avatar hkcp-avatar--blue">
-                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" fill="#2a7de1"/><path d="M3 9.5h18" stroke="#fff" strokeWidth="1.6"/><rect x="14" y="12" width="5" height="3.5" rx="1.2" fill="#fff"/></svg>
+                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" fill="#5a4fcf"/><path d="M3 9.5h18" stroke="#fff" strokeWidth="1.6"/><rect x="14" y="12" width="5" height="3.5" rx="1.2" fill="#fff"/></svg>
                             </span>
                             <span className="hkcp-titlewrap">
                               <span className="hkcp-title">Pay with Stripe</span>
@@ -767,11 +767,11 @@ export default function Checkout() {
                                 <svg viewBox="0 0 64 22" aria-label="UPI" focusable="false"><text x="0" y="18" fontFamily="Arial Black, Arial, sans-serif" fontWeight="900" fontSize="20" fontStyle="italic" fill="#6b6b6b">UPI</text><path d="M49 2 56 11 49 20Z" fill="#f47f24" /><path d="M53 2 60 11 53 20Z" fill="#2f9e44" /></svg>
                               </span>
                               <span className="hkcp-chip">
-                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#2a7de1"/><rect x="2" y="9" width="20" height="3" fill="#fff"/><rect x="5" y="14" width="6" height="2" rx="1" fill="#fff"/></svg>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#5a4fcf"/><rect x="2" y="9" width="20" height="3" fill="#fff"/><rect x="5" y="14" width="6" height="2" rx="1" fill="#fff"/></svg>
                                 <span><b>Cards</b><small>Credit / Debit</small></span>
                               </span>
                               <span className="hkcp-chip">
-                                <svg viewBox="0 0 24 24" fill="#2a7de1" aria-hidden="true"><path d="M12 3 2.5 8v1.5h19V8L12 3ZM4.5 11h2v6h-2zM9 11h2v6H9zM13 11h2v6h-2zM17.5 11h2v6h-2z"/><rect x="2.5" y="18.5" width="19" height="2.5" rx="1"/></svg>
+                                <svg viewBox="0 0 24 24" fill="#5a4fcf" aria-hidden="true"><path d="M12 3 2.5 8v1.5h19V8L12 3ZM4.5 11h2v6h-2zM9 11h2v6H9zM13 11h2v6h-2zM17.5 11h2v6h-2z"/><rect x="2.5" y="18.5" width="19" height="2.5" rx="1"/></svg>
                                 <span><b>Net Banking</b></span>
                               </span>
                             </span>
@@ -791,7 +791,7 @@ export default function Checkout() {
                           <span className="hkcp-radio" aria-hidden="true" />
                           <span className="hkcp-head">
                             <span className="hkcp-avatar hkcp-avatar--orange">
-                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="10" height="8" rx="1.5" fill="#c77a17"/><path d="M12 3v3h4V3" stroke="#fff" strokeWidth="1.4"/><path d="M3 15c2-2 4-2.5 6.5-1.5L13 15c1 .4 1 2-.5 2H9M3 19.5c3 .5 6 .5 9 0l7-3.5c1-.5.4-2-.8-1.6L13 16" stroke="#c77a17" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="10" height="8" rx="1.5" fill="#5a4fcf"/><path d="M12 3v3h4V3" stroke="#fff" strokeWidth="1.4"/><path d="M3 15c2-2 4-2.5 6.5-1.5L13 15c1 .4 1 2-.5 2H9M3 19.5c3 .5 6 .5 9 0l7-3.5c1-.5.4-2-.8-1.6L13 16" stroke="#5a4fcf" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </span>
                             <span className="hkcp-titlewrap">
                               <span className="hkcp-title">Cash on Delivery</span>
@@ -813,7 +813,7 @@ export default function Checkout() {
                       disabled={isSubmitting || !allMoqValid}
                       className="osf-place-btn w-full h-14 rounded-md bg-accent text-accent-foreground font-bold tracking-wide inline-flex items-center justify-center gap-2 px-3 hover:opacity-90 transition-opacity disabled:opacity-60 mt-4"
                     >
-                      {isSubmitting && <Loader2 className="h-4 w-4 animate-spin flex-shrink-0" />}
+                      {isSubmitting && <Truck className="h-5 w-5 flex-shrink-0 motion-safe:animate-[delivery-van_1.1s_ease-in-out_infinite]" aria-hidden="true" />}
                       <span className="text-sm sm:text-base whitespace-nowrap">
                         {isSubmitting
                           ? paymentMethod === "stripe"

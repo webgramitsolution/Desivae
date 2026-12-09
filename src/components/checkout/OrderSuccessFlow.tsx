@@ -32,7 +32,7 @@ function useIsDesktop() {
   return v;
 }
 
-/** Rose/marigold petal confetti burst */
+/** Purple and lavender petal confetti burst */
 function Petals({ count = 22 }: { count?: number }) {
   const petals = useMemo(
     () =>
@@ -134,7 +134,7 @@ function CheckBadge({ size = 120 }: { size?: number }) {
 }
 
 function Logo({ className = "h-14" }: { className?: string }) {
-  return <img src={LOGO} alt="desivae" className={`${className} w-auto object-contain mx-auto`} />;
+  return <img src={LOGO} alt="Desivae" className={`${className} w-auto object-contain mx-auto`} />;
 }
 
 const screen = {
@@ -238,7 +238,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
                     />
                   </svg>
                   <motion.img
-                    src="/cdn/osf-cart.webp" alt="" aria-hidden="true"
+                    src="/cdn/order-cart.webp" alt="" aria-hidden="true"
                     className="relative w-[110px] h-[110px] object-contain"
                     animate={{ y: [0, -6, 0] }}
                     transition={{ duration: 1.2, repeat: Infinity }}
@@ -254,7 +254,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
                 <Logo className={isDesktop ? "h-10" : "h-14"} />
                 <CheckBadge size={isDesktop ? 72 : 100} />
                 <h2 className="osf-title">Order Placed Successfully!</h2>
-                <p className="mt-2 max-w-[300px] text-sm text-muted-foreground">Thank you for shopping with desivae by Divine Taste.</p>
+                <p className="mt-2 max-w-[300px] text-sm text-muted-foreground">Thank you for shopping with Desivae.</p>
                 {isDesktop && (
                   <div className="mt-5 w-full">
                     <div className="mb-4 grid grid-cols-2 gap-3 text-left">
@@ -282,7 +282,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
                 <div className="relative my-4 h-[170px] w-full">
                   <Petals count={14} />
                   <motion.img
-                    src="/cdn/osf-truck.webp" alt="" aria-hidden="true"
+                    src="/cdn/order-truck.webp" alt="" aria-hidden="true"
                     className="absolute inset-0 m-auto h-full w-full object-contain"
                     initial={{ x: -220, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
@@ -299,7 +299,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
               <motion.div key="t" {...screen} className="flex w-full max-w-[320px] flex-col items-center">
                 <Logo />
                 <motion.img
-                  src="/cdn/osf-thankyou.webp" alt="" aria-hidden="true"
+                  src="/cdn/order-thankyou.webp" alt="" aria-hidden="true"
                   className="my-4 h-[190px] w-full object-contain"
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}

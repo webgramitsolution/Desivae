@@ -641,8 +641,8 @@
 @keyframes hkcp-ring-spin { to { --hkcp-angle: 360deg; } }
 @keyframes hkcp-shine { 0% { transform: translateX(-140%) skewX(-18deg); } 55%,100% { transform: translateX(340%) skewX(-18deg); } }
 .hkcp {
-  --hkcp-navy:#16264d; --hkcp-text:#4a5568; --hkcp-muted:#6b7280; --hkcp-blue:#2a7de1; --hkcp-blue-bg:#eef5fd;
-  --hkcp-blue-soft:#dbeafe; --hkcp-green:#1f9d55; --hkcp-green-bg:#eaf7ee; --hkcp-orange-soft:#fdebd6; --hkcp-border:#e5e7eb; --hkcp-divider:#cfd8e6;
+  --hkcp-navy:#1b1740; --hkcp-text:#4a5568; --hkcp-muted:#6b7280; --hkcp-blue:#5a4fcf; --hkcp-blue-bg:#f4f2fe;
+  --hkcp-blue-soft:#e6e3fa; --hkcp-green:#1f9d55; --hkcp-green-bg:#eaf7ee; --hkcp-orange-soft:#efedfb; --hkcp-border:#e5e7eb; --hkcp-divider:#cfd8e6;
   container: hkcp / inline-size;
   --hkcp-head-gap: clamp(6px,1.3846cqi,18px); --hkcp-pill-gap: clamp(8px,2cqi,26px);
   --hkcp-radio-x: clamp(8px,2.3077cqi,30px); --hkcp-pad-l: clamp(30px,6.6154cqi,86px);
@@ -657,15 +657,15 @@
   font-size:clamp(10px,1.2308cqi,16px); transition:border-color .2s,background-color .2s,box-shadow .2s;
 }
 .hkcp-card.is-checked { --hkcp-card-bg:var(--hkcp-blue-bg); --hkcp-card-line:var(--hkcp-blue); }
-.hkcp-card:focus-visible { outline:0; box-shadow:0 0 0 4px rgba(42,125,225,.25); }
+.hkcp-card:focus-visible { outline:0; box-shadow:0 0 0 4px rgba(90,79,207,.25); }
 .hkcp-online {
-  --hkcp-ring-mid:#7fb6ff; --hkcp-ring-peak:var(--hkcp-blue); --hkcp-shine:rgba(42,125,225,.14);
+  --hkcp-ring-mid:#a59cf0; --hkcp-ring-peak:var(--hkcp-blue); --hkcp-shine:rgba(90,79,207,.14);
   border-color:transparent; overflow:hidden;
   background:linear-gradient(var(--hkcp-card-bg),var(--hkcp-card-bg)) padding-box,
     conic-gradient(from var(--hkcp-angle),var(--hkcp-card-line) 0 52%,var(--hkcp-ring-mid) 70%,var(--hkcp-ring-peak) 80%,var(--hkcp-ring-mid) 90%,var(--hkcp-card-line) 100%) border-box;
   animation:hkcp-ring-spin 3s linear infinite;
 }
-.hkcp-online.is-checked { --hkcp-ring-mid:#9fcbff; --hkcp-ring-peak:#fff; --hkcp-shine:rgba(255,255,255,.5); }
+.hkcp-online.is-checked { --hkcp-ring-mid:#c9c3fa; --hkcp-ring-peak:#fff; --hkcp-shine:rgba(255,255,255,.5); }
 .hkcp-online::after { content:""; position:absolute; inset:0 auto 0 0; width:45%;
   background:linear-gradient(100deg,transparent 0%,var(--hkcp-shine) 50%,transparent 100%);
   transform:translateX(-140%) skewX(-18deg); animation:hkcp-shine 3.6s ease-in-out infinite; pointer-events:none; z-index:1; }
@@ -812,14 +812,14 @@
   box-shadow: 0 12px 24px -12px hsl(var(--accent));
 }
 
-/* Order success flow — locally scoped brand palette */
+/* Order success flow — Desivae purple and lavender */
 .osf {
-  --osf-maroon: 0 62% 27%;
-  --osf-gold: 37 59% 57%;
-  --osf-rose: 352 70% 48%;
-  --osf-cream: 36 60% 97%;
+  --osf-maroon: var(--accent);
+  --osf-gold: 246 70% 80%;
+  --osf-rose: 258 62% 64%;
+  --osf-cream: 246 60% 98%;
 }
-.osf .osf-title { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.75rem; line-height: 1.2; color: hsl(var(--osf-maroon)); }
+.osf .osf-title { font-weight: 700; font-size: 1.75rem; line-height: 1.2; color: hsl(var(--osf-maroon)); }
 .osf .osf-btn-primary { height: 2.75rem; border-radius: .5rem; font-weight: 600; font-size: .9rem; background: hsl(var(--osf-maroon)); color: hsl(var(--osf-cream)); box-shadow: 0 8px 18px -10px hsl(var(--osf-maroon)); transition: transform .2s, opacity .2s; }
 .osf .osf-btn-outline { height: 2.75rem; border-radius: .5rem; font-weight: 600; font-size: .9rem; background: hsl(var(--card)); color: hsl(var(--osf-maroon)); border: 1.5px solid hsl(var(--osf-maroon)); transition: transform .2s; }
 .osf .osf-btn-primary:hover, .osf .osf-btn-outline:hover { transform: translateY(-1px); }
