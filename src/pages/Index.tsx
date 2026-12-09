@@ -5,15 +5,19 @@ import { SocialRail } from "@/components/layout/SocialRail";
 import { HeroSection } from "@/components/home/HeroSection";
 import { PromoBanners } from "@/components/home/PromoBanners";
 import { OffersDeals } from "@/components/home/OffersDeals";
-import { HomeProductTabs } from "@/components/home/HomeProductTabs";
 import { TaggedProductSection } from "@/components/home/TaggedProductSection";
 
+import { CategorySections, PopularCategories, TopBrands } from "@/components/home/CategorySections";
+import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { BlogSection } from "@/components/home/BlogSection";
 
 import { TrustSection } from "@/components/home/TrustSection";
 
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { ResponsiveDebug } from "@/components/debug/ResponsiveDebug";
+
+// Stable array: both spellings of the tag are in use in the catalog
+const BESTSELLER_TAGS = ["bestseller", "best seller"];
 
 const Index = () => {
   const siteUrl = "https://desivae.com";
@@ -47,18 +51,15 @@ const Index = () => {
             <PromoBanners />
           </div>
         </div>
-        <HomeProductTabs />
+        <PopularCategories />
+        <TaggedProductSection title="Bestsellers" tags={BESTSELLER_TAGS} badge="Best Seller" />
         <OffersDeals />
-        <TaggedProductSection
-          tag="bestseller"
-          title="Bestseller"
-          variant="showcase"
-          panelLabelTop="BEST"
-          panelLabelBottom="Sellers"
-        />
-
-
-        
+        <TaggedProductSection title="New Arrivals" />
+        <TaggedProductSection title="Mega Saver Packs" tag="mega saver packs" />
+        <CategorySections />
+        <TopBrands />
+        <TaggedProductSection title="Featured Products" tag="featured" />
+        <TestimonialsSection />
         <BlogSection />
         {/* '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         

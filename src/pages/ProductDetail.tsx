@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Truck, Shield, Minus, Plus, ChevronRight, ShoppingCart, X, ChevronLeft, Loader2, RotateCcw, BadgeCheck,
+  Truck, Shield, Minus, Plus, ChevronRight, ShoppingCart, X, ChevronLeft, Loader2, RotateCcw, BadgeCheck, MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -867,21 +867,30 @@ export default function ProductDetail() {
                 </AccordionItem>
               </Accordion>
 
-              <div className="grid grid-cols-4 gap-2 text-center">
+              {/* Trust badges: one swipeable row on phones/tablets, five columns on desktop */}
+              <ul
+                aria-label="Why shop with Desivae"
+                className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
+              >
                 {([
-                  [BadgeCheck, "Authentic products"],
-                  [Truck, "Ships from India"],
-                  [Shield, "SSL-secured payments"],
-                  [RotateCcw, "Easy returns"],
-                ] as const).map(([Icon, label]) => (
-                  <div key={label}>
-                    <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#5a4fcf]/40 text-[#5a4fcf]">
-                      <Icon className="h-5 w-5" />
+                  [BadgeCheck, "100% Authentic", "Genuine brand products"],
+                  [Truck, "Ships from India", "Tracked delivery to your door"],
+                  [Shield, "Secure checkout", "SSL-encrypted payments"],
+                  [RotateCcw, "Easy returns", "Help within 7 days"],
+                  [MessageCircle, "Real support", "Chat with our team"],
+                ] as const).map(([Icon, title, sub]) => (
+                  <li
+                    key={title}
+                    className="flex w-[8.5rem] shrink-0 snap-start flex-col items-center rounded-xl border border-[#5a4fcf]/15 bg-gradient-to-b from-[#5a4fcf]/[0.06] to-transparent px-2 py-3 text-center transition-colors hover:border-[#5a4fcf]/40 lg:w-auto"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#5a4fcf] to-[#7b6ff0] text-white shadow-[0_6px_14px_-6px_#5a4fcf]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{label}</p>
-                  </div>
+                    <p className="mt-2 text-xs font-semibold leading-tight text-foreground">{title}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{sub}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
 

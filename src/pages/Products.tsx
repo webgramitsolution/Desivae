@@ -40,6 +40,7 @@ interface Category {
   slug: string;
   banner_image: string | null;
   image_url: string | null;
+  description?: string | null;
 }
 
 function FilterSidebar({
@@ -158,10 +159,13 @@ export default function Products() {
   const [sortBy, setSortBy] = useState("featured");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  // Top-level and sub-categories, so a sub-category slug in the URL filters too
+  const [allCategories, setAllCategories] = useState<(Category & { parent_id: string | null })[]>([]);
+  const brandId = searchParams.get("brand");
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [isLoading, setIsLoading] = useState(true);
-  const [categoryBanner, setCategoryBanner] = useState<{ name: string; banner_image: string | null; image_url?: string | null } | null>(null);
+  const [categoryBanner, setCategoryBanner] = useState<{ name: string; banner_image: string | null; image_url?: string | null; description?: string | null } | null>(null);
   const [subCategories, setSubCategories] = useState<Category[]>([]);
 
   const buyerType: "guest" | "shop" | "retail" = !user ? "guest" : role === "shop" ? "shop" : role === "retail" ? "retail" : "guest";
@@ -214,12 +218,14 @@ export default function Products() {
     const fetchCategories = async () => {
       const { data } = await supabase
         .from("categories")
-        .select("id, name, slug, banner_image, image_url")
+        .select("id, name, slug, banner_image, image_url, description, parent_id")
         .eq("is_active", true)
-        .is("parent_id", null)
         .order("sort_order");
-      
-      if (data) setCategories(data);
+
+      if (data) {
+        setAllCategories(data);
+        setCategories(data.filter((c) => !c.parent_id));
+      }
     };
     fetchCategories();
   }, []);
@@ -227,17 +233,18 @@ export default function Products() {
   // Fetch category banner and sub-categories when a category is selected
   useEffect(() => {
     const fetchCategoryDetails = async () => {
-      if (!selectedCategory || categories.length === 0) {
+      if (!selectedCategory || allCategories.length === 0) {
         setCategoryBanner(null);
         setSubCategories([]);
         return;
       }
-      const match = categories.find(c => c.slug === selectedCategory || c.id === selectedCategory);
+      const match = allCategories.find(c => c.slug === selectedCategory || c.id === selectedCategory);
       if (match) {
         setCategoryBanner({
           name: match.name,
           banner_image: match.banner_image,
           image_url: match.image_url,
+          description: match.description ?? null,
         });
 
         const { data: subCats } = await supabase
@@ -253,7 +260,7 @@ export default function Products() {
       }
     };
     fetchCategoryDetails();
-  }, [selectedCategory, categories]);
+  }, [selectedCategory, allCategories]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -280,13 +287,18 @@ export default function Products() {
 
       // Filter by category slug or id
       if (selectedCategory) {
-        const categoryMatch = categories.find(
+        const categoryMatch = allCategories.find(
           c => c.slug === selectedCategory || c.id === selectedCategory
         );
         if (categoryMatch) {
-          query = query.eq("category_id", categoryMatch.id);
+          // A parent category also lists the products of its sub-categories
+          query = query.in("category_id", [
+            categoryMatch.id,
+            ...allCategories.filter((c) => c.parent_id === categoryMatch.id).map((c) => c.id),
+          ]);
         }
       }
+      if (brandId) query = query.eq("brand_id", brandId);
 
       // Search filter
       if (searchQuery) {
@@ -302,7 +314,7 @@ export default function Products() {
     };
 
     fetchProducts();
-  }, [selectedCategory, searchQuery, categories]);
+  }, [selectedCategory, searchQuery, allCategories, brandId]);
 
   // Sort products
   const sortedProducts = [...products].sort((a, b) => {
@@ -347,11 +359,33 @@ export default function Products() {
       />
       <Header />
       <main className="pt-4 pb-10 sm:pb-12 overflow-x-clip">
-        <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 overflow-x-clip">
+        <div className="container mx-auto px-3 sm:px-4 overflow-x-clip">
           {/* Category Banner */}
-          {(categoryBanner?.banner_image || categoryBanner?.image_url) && selectedCategory ? (
-            <div className="relative h-[150px] sm:h-[200px] md:h-[250px] rounded-lg overflow-hidden mb-6">
-              <SignedImage src={categoryBanner.banner_image || categoryBanner.image_url} alt={categoryBanner.name} className="w-full h-full object-cover" />
+          {selectedCategory && categoryBanner ? (
+            // Category hero: text on the left, the category picture filling the right half
+            <div className="mb-6 grid overflow-hidden rounded-lg bg-accent/10 md:grid-cols-2">
+              <div className="order-2 flex flex-col justify-center p-5 sm:p-8 md:order-1 lg:p-12">
+                <p className="text-xs font-semibold uppercase tracking-wider text-accent">Shop by category</p>
+                <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl">{categoryBanner.name}</h1>
+                <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
+                  {categoryBanner.description?.trim() ||
+                    `Explore our ${categoryBanner.name} collection, shipped to the USA, UK, Canada and Australia.`}
+                </p>
+                {!isLoading && (
+                  <p className="mt-4 text-sm font-semibold text-foreground">
+                    {products.length} {products.length === 1 ? "product" : "products"}
+                  </p>
+                )}
+              </div>
+              {(categoryBanner.banner_image || categoryBanner.image_url) && (
+                <div className="order-1 h-[180px] sm:h-[240px] md:order-2 md:h-[320px]">
+                  <SignedImage
+                    src={categoryBanner.banner_image || categoryBanner.image_url}
+                    alt={categoryBanner.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
             </div>
           ) : !selectedCategory ? (
             <motion.div

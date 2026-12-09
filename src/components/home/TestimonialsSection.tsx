@@ -11,6 +11,8 @@ interface Review {
   review_text: string | null;
 }
 
+const CARD = "shrink-0 snap-start w-[85%] sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] rounded-lg bg-white p-4 shadow-sm";
+
 export function TestimonialsSection() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,70 +49,42 @@ export function TestimonialsSection() {
     if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft, behavior: "smooth" });
   }, [active]);
 
+  if (!loading && reviews.length === 0) return null;
+
   return (
-    <section className="py-8 sm:py-10 bg-[#ffffff]">
+    <section className="py-4 sm:py-6">
       <div className="container mx-auto px-3 sm:px-4">
-        <SectionHeading title="What Our Customers Say" />
-
-        {loading ? (
-          <div className="flex gap-3 sm:gap-4 overflow-hidden">
-            {[...Array(4)].map((_, i) => (
-              <div
-                key={i}
-                className="shrink-0 w-[85%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] rounded-xl border border-border bg-card p-4 space-y-2"
-              >
-                <Skeleton className="h-3.5 w-24" />
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-5/6" />
-                <Skeleton className="h-3 w-2/3" />
-                <Skeleton className="h-3.5 w-28 mt-3" />
-              </div>
-            ))}
-          </div>
-        ) : reviews.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-card/50 py-10 text-center">
-            <p className="text-sm font-medium text-foreground">No reviews yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">Customer reviews will show up here.</p>
-          </div>
-        ) : (
-          <>
-        <div
-          ref={railRef}
-          className="flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {reviews.map((r) => (
-            <article
-              key={r.id}
-              className="relative shrink-0 snap-start w-[85%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] rounded-xl border border-border bg-card p-4 shadow-sm"
-            >
-              <Quote className="absolute top-3 right-3 h-6 w-6 text-accent/15" />
-              <div className="flex items-center gap-0.5 mb-2">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-3.5 w-3.5 ${i < r.rating ? "fill-accent text-accent" : "text-muted-foreground/30"}`}
-                  />
+        <SectionHeading title="Customer Reviews" />
+        <div className="rounded-lg bg-accent/10 p-2 sm:p-4">
+          <div
+            ref={railRef}
+            className="flex gap-2 sm:gap-4 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {loading
+              ? [...Array(3)].map((_, i) => (
+                  <div key={i} className={`${CARD} space-y-2`}>
+                    <Skeleton className="h-3 w-full" />
+                    <Skeleton className="h-3 w-5/6" />
+                    <Skeleton className="h-3 w-2/3" />
+                    <Skeleton className="mt-4 h-4 w-28" />
+                  </div>
+                ))
+              : reviews.map((r) => (
+                  <article key={r.id} className={`${CARD} flex flex-col`}>
+                    <Quote className="mb-2 h-6 w-6 fill-accent/40 text-accent/40" />
+                    <p className="flex-grow text-sm leading-relaxed text-foreground line-clamp-5">{r.review_text}</p>
+                    <div className="mt-4 border-t border-border pt-3">
+                      <p className="text-sm font-bold text-foreground">{r.reviewer_name}</p>
+                      <div className="mt-1 flex items-center gap-0.5" aria-label={`Rated ${r.rating} out of 5`}>
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-[#f5a623] text-[#f5a623]" : "fill-muted text-muted"}`} />
+                        ))}
+                      </div>
+                    </div>
+                  </article>
                 ))}
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed line-clamp-5">{r.review_text}</p>
-              <p className="mt-3 text-sm font-semibold text-foreground">{r.reviewer_name}</p>
-            </article>
-          ))}
+          </div>
         </div>
-
-        <div className="mt-4 flex items-center justify-center gap-2">
-          {reviews.map((r, i) => (
-            <button
-              key={r.id}
-              type="button"
-              aria-label={`Show review ${i + 1}`}
-              onClick={() => setActive(i)}
-              className={`h-2 rounded-full transition-all ${active === i ? "w-5 bg-accent" : "w-2 bg-muted-foreground/30"}`}
-            />
-          ))}
-        </div>
-          </>
-        )}
       </div>
     </section>
   );
