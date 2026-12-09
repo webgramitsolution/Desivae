@@ -109,7 +109,7 @@ export function Header() {
                    </div>
 
                   {/* Mobile Nav: categories */}
-                  <nav className="flex-1 p-3 overflow-y-auto">
+                  <nav className="flex-1 p-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                      <p className="px-3 text-xs font-semibold text-foreground uppercase mb-2">Categories</p>
                     <div className="divide-y divide-border border-y border-border">
                       {categories.map((cat) => (

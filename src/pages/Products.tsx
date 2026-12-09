@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { CategoryCircle } from "@/components/home/PromoBanners";
 import { CategoryBanner, type BannerSlide } from "@/components/products/CategoryBanner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -394,6 +395,25 @@ export default function Products() {
             </div>
           ) : null}
 
+          {/* Sub-categories: under the banner, same purple strip of round pictures as the home page (centred when they all fit) */}
+          {subCategories.length > 0 && (
+            <nav
+              aria-label="Sub-categories"
+              className="-mx-3 mb-6 flex snap-x snap-mandatory gap-2 overflow-x-auto bg-promo-category px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-4 sm:gap-4 sm:px-4 sm:py-4 lg:gap-5 [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto"
+            >
+              {subCategories.map((sub, i) => (
+                <Link
+                  key={sub.id}
+                  to={`/products?category=${sub.slug}`}
+                  aria-label={sub.name}
+                  className="group block w-[calc((100%-1rem)/3)] shrink-0 snap-start sm:w-[118px] lg:w-[150px]"
+                >
+                  <CategoryCircle name={sub.name} imageUrl={(sub as { image_url?: string | null }).image_url ?? null} eager={i < 5} />
+                </Link>
+              ))}
+            </nav>
+          )}
+
           {/* Visible page heading so crawlers, screen readers and shoppers all get the page name,
               even when the mobile banner is showing (no visible category h1). */}
           {!selectedCategory && (
@@ -403,31 +423,6 @@ export default function Products() {
           )}
 
           {/* Sub-categories */}
-          {subCategories.length > 0 && (
-            <div className="mb-6">
-              <h2 className="text-base font-semibold text-foreground mb-3">ALL CATEGORIES ({subCategories.length})</h2>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                {subCategories.map(sub => (
-                  <Link
-                    key={sub.id}
-                    to={`/products?category=${sub.slug}`}
-                    className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-md transition-all group"
-                  >
-                    {(sub as any).image_url && (
-                      <div className="aspect-[4/3] overflow-hidden">
-                        <SignedImage src={(sub as any).image_url} alt={sub.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                      </div>
-                    )}
-                    <div className="p-2 text-center">
-                      <span className="text-xs sm:text-sm font-medium text-foreground">{sub.name}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Active Filters (search only — category badge hidden) */}
           {searchQuery && (
             <div className="flex flex-wrap gap-2 mb-4">

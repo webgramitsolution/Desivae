@@ -58,6 +58,25 @@ function CategoryRibbon({ title }: { title: string }) {
   );
 }
 
+/** Round category picture with its ribbon label; used on the home page and for sub-categories on category pages. */
+export function CategoryCircle({ name, label, imageUrl, eager = false }: { name: string; label?: string | null; imageUrl: string | null; eager?: boolean }) {
+  return (
+    <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
+      <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#a89cf0] bg-white shadow-[0_2px_8px_rgb(90_75_199/0.12)]">
+        <SignedImage
+          src={imageUrl}
+          alt={name}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          sizes="(max-width: 639px) 30vw, (max-width: 1023px) 118px, 9vw"
+          className="h-full w-full object-cover object-center"
+        />
+      </div>
+      <CategoryRibbon title={label?.trim() || name} />
+    </div>
+  );
+}
+
 export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
   const [categories, setCategories] = useState<HomeCategory[]>([]);
   const [hasOverflow, setHasOverflow] = useState(false);
@@ -166,19 +185,7 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
               ariaLabel={category.name}
               className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[170px]`}
             >
-              <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
-                <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#a89cf0] bg-white shadow-[0_2px_8px_rgb(90_75_199/0.12)]">
-                <SignedImage
-                  src={category.image_url}
-                  alt={category.name}
-                  loading={i < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                  sizes="(max-width: 639px) 20vw, (max-width: 1023px) 118px, 9vw"
-                  className="h-full w-full object-cover object-center"
-                />
-                </div>
-                <CategoryRibbon title={category.ribbon_label?.trim() || category.name} />
-              </div>
+              <CategoryCircle name={category.name} label={category.ribbon_label} imageUrl={category.image_url} eager={i < 2} />
             </CardLink>
           ))}
         </div>
