@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format, formatDistanceToNowStrict } from "date-fns";
-import { ArrowLeft, Bot, Download, Headphones, Loader2, MessageSquare, Mic, Phone, Search, Send, Smile, Ticket } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Bot, Download, Headphones, Loader2, MessageSquare, Mic, Phone, Search, Send, Smile, Ticket } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -128,12 +128,19 @@ export default function AdminChat() {
 
   const since = Date.now() - days * 86400000;
   const inPeriod = useMemo(() => conversations.filter((c) => new Date(c.created_at).getTime() >= since), [conversations, since]);
-  const rated = inPeriod.filter((c) => c.rating != null);
+  // The period before this one, for the trend under each number
+  const prevPeriod = useMemo(() => conversations.filter((c) => { const t = new Date(c.created_at).getTime(); return t < since && t >= since - days * 86400000; }), [conversations, since, days]);
+  const happy = (list: SupportConversation[]) => { const r = list.filter((c) => c.rating != null); return r.length ? Math.round((r.filter((c) => (c.rating ?? 0) >= 4).length / r.length) * 100) : null; };
+  const change = (now: number, before: number) => (before ? Math.round(((now - before) / before) * 100) : now ? 100 : 0);
+  const count = (list: SupportConversation[], test: (c: SupportConversation) => boolean) => list.filter(test).length;
+  const isVoice = (c: SupportConversation) => c.channel === "voice";
+  const isTicket = (c: SupportConversation) => c.ticket_no != null;
+  const satisfaction = happy(inPeriod), satisfactionBefore = happy(prevPeriod);
   const stats = [
-    { icon: MessageSquare, label: "Live Chats", value: conversations.filter(isLive).length, tone: "text-blue-600 bg-blue-50" },
-    { icon: Phone, label: "Voice Chats", value: inPeriod.filter((c) => c.channel === "voice").length, tone: "text-emerald-600 bg-emerald-50" },
-    { icon: Ticket, label: "Open Tickets", value: conversations.filter((c) => c.ticket_no != null && c.status !== "resolved").length, tone: "text-amber-600 bg-amber-50" },
-    { icon: Smile, label: "Satisfaction", value: rated.length ? `${Math.round((rated.filter((c) => (c.rating ?? 0) >= 4).length / rated.length) * 100)}%` : "–", tone: "text-violet-600 bg-violet-50" },
+    { icon: MessageSquare, label: "Live Chats", value: conversations.filter(isLive).length, trend: change(count(inPeriod, (c) => !isVoice(c)), count(prevPeriod, (c) => !isVoice(c))), unit: "%", tone: "text-blue-600 bg-blue-50" },
+    { icon: Phone, label: "Voice Calls", value: count(inPeriod, isVoice), trend: change(count(inPeriod, isVoice), count(prevPeriod, isVoice)), unit: "%", tone: "text-emerald-600 bg-emerald-50" },
+    { icon: Ticket, label: "Open Tickets", value: conversations.filter((c) => isTicket(c) && c.status !== "resolved").length, trend: change(count(inPeriod, isTicket), count(prevPeriod, isTicket)), unit: "%", tone: "text-amber-600 bg-amber-50" },
+    { icon: Smile, label: "Customer Satisfaction", value: satisfaction == null ? "–" : `${satisfaction}%`, trend: satisfaction == null || satisfactionBefore == null ? 0 : satisfaction - satisfactionBefore, unit: " pts", tone: "text-violet-600 bg-violet-50" },
   ];
 
   const visible = useMemo(() => {
@@ -179,12 +186,15 @@ export default function AdminChat() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(({ icon: Icon, label, value, tone }) => (
+        {stats.map(({ icon: Icon, label, value, trend, unit, tone }) => (
           <div key={label} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
             <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-lg", tone)}><Icon className="h-5 w-5" /></span>
             <span>
               <span className="block text-xs text-muted-foreground">{label}</span>
               <span className="block text-xl font-semibold leading-tight">{value}</span>
+              <span title={`Compared with the previous ${days} days`} className={cn("flex items-center gap-0.5 text-[11px] font-medium", trend > 0 ? "text-emerald-600" : trend < 0 ? "text-red-600" : "text-muted-foreground")}>
+                {trend > 0 ? <ArrowUp className="h-3 w-3" /> : trend < 0 ? <ArrowDown className="h-3 w-3" /> : null}{Math.abs(trend)}{unit}
+              </span>
             </span>
           </div>
         ))}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Globe, Headphones, Mic, MicOff, Minus, PhoneOff, Settings, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Headphones, Mic, MicOff, Minus, PhoneOff, Settings, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
@@ -36,7 +36,6 @@ const MORE = [
 ] as const;
 const WAVE = [6, 12, 20, 14, 26, 18, 30, 16, 24, 12, 20, 8];
 
-const LANG_KEY = "desivae-support-lang";
 const time = (ts: number) => new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 let seq = 0;
@@ -57,10 +56,6 @@ export function SupportWidget() {
   const [conv, setConv] = useState<Conv | null>(null);
   const [unread, setUnread] = useState(0);
   const [menu, setMenu] = useState(false);
-  const [setting, setSetting] = useState<"auto" | Lang>(() => {
-    const saved = typeof localStorage === "undefined" ? null : localStorage.getItem(LANG_KEY);
-    return isLang(saved) ? saved : "auto";
-  });
   // Voice call
   const [phase, setPhase] = useState<"listening" | "thinking" | "speaking" | "paused">("paused");
   const [heard, setHeard] = useState("");
@@ -73,9 +68,8 @@ export function SupportWidget() {
     const l = typeof navigator === "undefined" ? "en" : navigator.language.slice(0, 2).toLowerCase();
     return isLang(l) ? l : "en";
   })();
-  // In auto mode the language follows what the customer last wrote or said
-  const [autoLang, setAutoLang] = useState<Lang>(deviceLang);
-  const lang: Lang = setting === "auto" ? autoLang : setting;
+  // The language follows what the customer last wrote or said
+  const [lang, setLang] = useState<Lang>(deviceLang);
 
   const localeOf = useCallback(
     (l: Lang) => (l === "en" ? (country === "GB" ? "en-GB" : country === "AU" ? "en-AU" : "en-US") : LANGS.find((x) => x.code === l)!.speech),
@@ -83,8 +77,8 @@ export function SupportWidget() {
   );
 
   // Latest values for callbacks that outlive a render (speech events, timers)
-  const live = useRef({ lang, setting, conv, userId, view, micOff, speakerOff, open, seconds });
-  live.current = { lang, setting, conv, userId, view, micOff, speakerOff, open, seconds };
+  const live = useRef({ lang, conv, userId, view, micOff, speakerOff, open, seconds });
+  live.current = { lang, conv, userId, view, micOff, speakerOff, open, seconds };
   const stopListening = useRef<() => void>(() => {});
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   const lastSeen = useRef<string>(new Date(0).toISOString());
@@ -182,9 +176,9 @@ export function SupportWidget() {
     async (raw: string, auto = true, onSpoken?: () => void) => {
       const text = raw.trim();
       if (!text) return onSpoken?.();
-      const { setting: s, lang: preferred, conv: c, userId: uid } = live.current;
-      const l = s === "auto" && auto ? detectLang(text, preferred) : preferred;
-      if (s === "auto" && auto && l !== preferred) setAutoLang(l);
+      const { lang: preferred, conv: c, userId: uid } = live.current;
+      const l = auto ? detectLang(text, preferred) : preferred;
+      if (l !== preferred) setLang(l);
       add({ from: "me", text });
       save(text, false);
       if (c?.needs_agent && !/^talk to an agent$/i.test(text)) return onSpoken?.(); // a person answers from here on
@@ -359,15 +353,6 @@ export function SupportWidget() {
     if (phase === "speaking") { stopSpeaking(); hear(); } else if (micOff) toggleMic();
   };
 
-  const changeLang = (v: string) => {
-    const next = v === "auto" ? "auto" : isLang(v) ? v : "auto";
-    setSetting(next);
-    if (next === "auto") localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, next);
-    live.current.setting = next;
-    if (next !== "auto") live.current.lang = next;
-    if (view === "voice" && !micOff) { stopSpeaking(); hear(); }
-  };
-
   const close = () => {
     setOpen(false);
     if (!conv?.needs_agent) { setMessages([]); setConv(null); live.current.conv = null; }
@@ -376,16 +361,6 @@ export function SupportWidget() {
   if (pathname.startsWith("/admin") || ["/login", "/signup", "/onboarding"].includes(pathname)) return null;
 
   const loginHref = `/login?next=${encodeURIComponent(pathname + search)}`;
-  const langSelect = (
-    <label className="flex items-center gap-2 rounded-full border border-[#e7e5f5] bg-white px-3 py-1.5 text-sm text-[#1b1740]">
-      <Globe className="h-4 w-4 text-[#5a4fcf]" aria-hidden="true" />
-      <span className="sr-only">Language</span>
-      <select value={setting} onChange={(e) => changeLang(e.target.value)} className="max-w-[9.5rem] bg-transparent text-sm font-medium outline-none">
-        <option value="auto">All Languages</option>
-        {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-      </select>
-    </label>
-  );
   const newChat = () => {
     setMenu(false);
     if (conv?.needs_agent && conv.status !== "resolved") return;
@@ -452,13 +427,6 @@ export function SupportWidget() {
           </div>
           <p className="mt-3 min-h-[2.5rem] max-w-full text-sm text-[#5f5a7a]">{voiceNote || heard || messages.at(-1)?.text.split("\n")[0]}</p>
 
-          <div className="mt-2 w-full rounded-xl bg-[#f3f1fb] px-4 py-3 text-left">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-[#1b1740]">Language: {setting === "auto" ? "Auto-Detect" : LANGS.find((l) => l.code === setting)?.label}</span>
-              {langSelect}
-            </div>
-            <p className="mt-1 text-xs text-[#5f5a7a]">English / हिंदी / தமிழ் / తెలుగు + More</p>
-          </div>
           {conv?.needs_agent && <p className="mt-2 text-xs text-[#5f5a7a]">Ticket #{conv.ticket_no}: what you say is sent to our support team as text.</p>}
 
           <div className="mt-auto grid w-full grid-cols-3 gap-2 pt-6 text-xs font-medium text-[#1b1740]">
@@ -479,10 +447,11 @@ export function SupportWidget() {
       ) : (
         <>
           <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4">
-            <div className="relative mx-auto w-fit">
-              <img src="/cdn/support-center-hero.webp" alt="desivae support" width={112} height={112} className="h-28 w-28 rounded-full bg-[#ebe7ff] object-cover object-[78%_center] ring-4 ring-[#ebe7ff]" />
-              <p className="absolute -right-16 bottom-0 flex items-center gap-1.5 text-sm font-medium text-[#1b1740]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#30a46c]" /> Online
+            <div className="relative -mx-4 -mt-4 flex h-44 items-end justify-center overflow-hidden bg-gradient-to-b from-[#e4defd] to-[#f6f4ff]">
+              <span aria-hidden="true" className="absolute left-1/2 top-6 h-32 w-32 -translate-x-1/2 rounded-full bg-white/60" />
+              <img src="/cdn/support-agent.webp" alt="desivae support agent" width={201} height={200} className="relative h-40 w-auto" />
+              <p className="absolute bottom-3 right-4 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#1b1740] shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-[#30a46c]" /> Online
               </p>
             </div>
             {conv?.needs_agent && (
@@ -586,7 +555,6 @@ export function SupportWidget() {
               <button type="submit" disabled={!input.trim()} aria-label="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#5a4fcf] text-white disabled:opacity-50"><ChevronRight className="h-6 w-6" /></button>
             </div>
             <div className="mt-3 flex items-center justify-center gap-3">
-              {langSelect}
               <button type="button" onClick={() => setMenu((v) => !v)} aria-label="More options" aria-expanded={menu} className="grid h-9 w-9 place-items-center rounded-full text-[#5a4fcf] hover:bg-[#f3f1fb]"><Settings className="h-5 w-5" /></button>
             </div>
             {menu && (
