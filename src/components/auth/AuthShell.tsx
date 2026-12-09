@@ -1,4 +1,4 @@
-﻿import { Suspense, useEffect, type ReactNode } from "react";
+﻿import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Heart, ShieldCheck, Truck } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
@@ -14,7 +14,22 @@ const PERKS = [
 
 const BRAND = "hsl(var(--accent))";
 
-function Tabs({ mode }: { mode: "login" | "signup" }) {
+function Tabs({ mode, phone = false }: { mode: "login" | "signup"; phone?: boolean }) {
+  if (phone) {
+    const tab = (active: boolean) =>
+      `relative z-10 flex-1 rounded-full py-3 text-center text-base font-medium transition-colors duration-300 ${active ? "text-white" : "text-[#2a2550]"}`;
+    return (
+      <div className="relative flex w-full rounded-full bg-[#f3f1fb] p-1.5">
+        <Link to="/login" className={tab(mode === "login")}>Login</Link>
+        <Link to="/signup" className={tab(mode === "signup")}>Signup</Link>
+        <div
+          aria-hidden="true"
+          className="absolute bottom-1.5 top-1.5 w-[calc(50%-6px)] rounded-full shadow-[0_8px_20px_-8px_hsl(var(--accent))] transition-all duration-300 ease-out"
+          style={{ left: mode === "login" ? "6px" : "50%", backgroundColor: BRAND }}
+        />
+      </div>
+    );
+  }
   return (
     <div className="flex bg-[#F5F5F5] p-1 rounded-full mb-8 relative w-full border border-gray-100">
       <Link
@@ -66,6 +81,17 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
 
   const isMobile = useIsMobile();
 
+  // Phone sheet follows its content height so the banner above grows/shrinks smoothly
+  const sheetInner = useRef<HTMLDivElement>(null);
+  const [sheetHeight, setSheetHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const el = sheetInner.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSheetHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isMobile]);
+
   // Both auth pages stay app-like: the banner stays fixed, only the form sheet scrolls.
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -77,36 +103,32 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
 
   if (isMobile) {
     return (
-      <div className="phone-auth-shell fixed inset-0 flex flex-col overflow-hidden">
-        {/* Brand banner: logo (links home) and a short welcome line, no photo */}
-        <div className="signup-phone-banner">
-          <Link to="/" aria-label="Go to desivae home" className="signup-phone-banner-logo">
-            <img
-              src="/cdn/desivae-logo-transparent.png"
-              alt="desivae"
-              width={56}
-              height={56}
-              loading="eager"
-              decoding="sync"
-              className="h-14 w-14 object-contain"
-            />
+      // Fixed to the screen: nothing scrolls or bounces (the sheet only scrolls on very short screens)
+      <div className="phone-auth-shell fixed inset-0 flex touch-manipulation flex-col overflow-hidden overscroll-none">
+        {/* Brand banner: soft circles and the logo tile (links home) */}
+        <div className="relative flex min-h-[140px] flex-1 touch-none items-center justify-center overflow-hidden pb-8">
+          <span aria-hidden="true" className="absolute -left-24 -top-28 h-72 w-72 rounded-full bg-white/[0.07]" />
+          <span aria-hidden="true" className="absolute -right-24 top-4 h-64 w-64 rounded-full bg-white/[0.07]" />
+          <span aria-hidden="true" className="absolute -bottom-20 right-6 h-48 w-48 rounded-full bg-white/[0.05]" />
+          <Link
+            to="/"
+            aria-label="Go to desivae home"
+            className="relative grid h-[100px] w-[100px] place-items-center rounded-[28px] bg-white shadow-[0_16px_32px_-12px_rgba(20,10,80,0.5)]"
+          >
+            <img src="/cdn/desivae-logo-transparent.png" alt="desivae" width={80} height={80} loading="eager" decoding="sync" className="h-20 w-20 object-contain" />
           </Link>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">
-            {mode === "login" ? "Welcome back" : "Create your account"}
-          </h1>
-          <p className="mt-1 text-sm text-white/80">
-            {mode === "login" ? "Sign in to track orders and check out faster" : "Save addresses, track orders and check out faster"}
-          </p>
+          <h1 className="sr-only">{mode === "login" ? "Login" : "Create your account"}</h1>
         </div>
 
-        {/* White sheet with form */}
+        {/* White sheet: as tall as its form (no empty space under the button), height glides when the tab changes */}
         <div
-          className={`flex-1 bg-white rounded-t-[28px] px-5 pt-6 pb-24 shadow-[0_-12px_40px_rgba(0,0,0,0.18)] min-h-0 overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden`}
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          className="-mt-8 max-h-[calc(100dvh-140px)] shrink-0 overflow-y-auto overflow-x-hidden overscroll-none rounded-t-[36px] bg-white [&::-webkit-scrollbar]:hidden"
+          style={{ height: sheetHeight, scrollbarWidth: "none", transition: "height 300ms cubic-bezier(0.22, 1, 0.36, 1)" }}
         >
-          <Tabs mode={mode} />
-          <div className="bg-white rounded-2xl p-4">{children}</div>
-
+          <div ref={sheetInner} className="px-6 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-6">
+            <Tabs mode={mode} phone />
+            <div className="phone-auth-form mt-6">{children}</div>
+          </div>
         </div>
       </div>
     );

@@ -344,9 +344,9 @@ export default function Checkout() {
         <Header />
         <main className="pb-20">
           <div className="container mx-auto px-4 pt-4 text-center">
-            <h1 className="text-2xl font-bold mb-4">Please Login</h1>
-            <p className="text-muted-foreground mb-6">You need to be logged in to checkout.</p>
-            <Button onClick={() => navigate("/login")}>Login</Button>
+            <h1 className="text-2xl font-bold mb-4">Login to checkout</h1>
+            <p className="text-muted-foreground mb-6">Your cart is saved. Log in or sign up to place your order.</p>
+            <Button onClick={() => navigate("/login?next=/checkout")}>Login</Button>
           </div>
         </main>
         <Footer />

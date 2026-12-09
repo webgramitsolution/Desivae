@@ -8,10 +8,13 @@ import { Mail, Lock, Eye, EyeOff, User, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { SEOHead } from "@/components/SEOHead";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Signup() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  // Phones get the short form (name, email, password; the eye toggle replaces "confirm password")
+  const isPhone = useIsMobile();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +29,7 @@ export default function Signup() {
       toast({ title: "Error", description: "Password must be at least 6 characters.", variant: "destructive" });
       return;
     }
-    if (password !== confirmPassword) {
+    if (!isPhone && password !== confirmPassword) {
       toast({ title: "Error", description: "Passwords do not match.", variant: "destructive" });
       return;
     }
@@ -59,7 +62,7 @@ export default function Signup() {
   return (
     <>
       <SEOHead title="Create Account" description="Create your desivae account to start shopping." />
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+      <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -83,13 +86,13 @@ export default function Signup() {
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="password" type={showPassword ? "text" : "password"} placeholder="Password" className="h-11 pl-10 pr-10" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                <Input id="password" type={showPassword ? "text" : "password"} placeholder="Your password" className="h-11 pl-10 pr-10" value={password} onChange={(event) => setPassword(event.target.value)} required />
                 <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
-            <div className="space-y-2">
+            {!isPhone && <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirm Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -98,15 +101,17 @@ export default function Signup() {
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-            </div>
+            </div>}
           </div>
 
           <Button type="submit" className="h-12 w-full text-base font-semibold" disabled={isLoading}>
-            {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Creating Account...</> : "Create Account"}
+            {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Creating Account...</> : isPhone ? "Signup" : "Create Account"}
           </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Already have an account? <Link to="/login" className="text-accent hover:underline">Sign in</Link>
-          </p>
+          {!isPhone && (
+            <p className="text-center text-sm text-muted-foreground">
+              Already have an account? <Link to="/login" className="text-accent hover:underline">Sign in</Link>
+            </p>
+          )}
         </form>
       </motion.div>
     </>

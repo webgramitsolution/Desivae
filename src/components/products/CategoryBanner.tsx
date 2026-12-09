@@ -159,7 +159,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
                       </p>
                     </>
                   )}
-                  <p className="mt-2 line-clamp-1 hidden max-w-md text-sm text-[#4d4a61] md:block lg:text-base">{slide.subtitle}</p>
+                  <p className="mt-2 line-clamp-2 hidden max-w-md text-sm text-[#4d4a61] [text-wrap:balance] md:block lg:text-base">{slide.subtitle}</p>
                   {coupon && (
                     <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-[#17132c]/50 bg-white/60 px-2 py-1 text-[10px] font-semibold text-[#17132c] sm:mt-3 sm:px-3 sm:text-sm">
                       Use Code:

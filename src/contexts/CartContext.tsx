@@ -58,6 +58,56 @@ const CART_SELECT = `
   variation:product_variations(id, size, color, guest_price, retail_price, shop_price, shop_moq, retail_moq)
 `;
 
+const PRODUCT_COLS = "id, name, guest_price, retail_price, shop_price, shop_moq, retail_moq, images, gst_percentage, gst_enabled, gst_pricing_mode";
+const VARIATION_COLS = "id, size, color, guest_price, retail_price, shop_price, shop_moq, retail_moq";
+
+// Signed-out shoppers keep their cart in this browser; it moves into their account when they log in (at checkout)
+const GUEST_KEY = "desivae-guest-cart";
+type GuestLine = { product_id: string; variation_id: string | null; quantity: number };
+const guestId = (l: Pick<GuestLine, "product_id" | "variation_id">) => `guest:${l.product_id}:${l.variation_id ?? ""}`;
+
+function readGuest(): GuestLine[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(GUEST_KEY) || "[]");
+    return Array.isArray(v)
+      ? v.filter((l): l is GuestLine => !!l && typeof l.product_id === "string" && Number(l.quantity) > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeGuest(lines: GuestLine[]) {
+  if (lines.length) localStorage.setItem(GUEST_KEY, JSON.stringify(lines));
+  else localStorage.removeItem(GUEST_KEY);
+}
+
+/** Guest lines with their live product/variation prices, in the same shape as account cart rows. */
+async function loadGuestItems(lines: GuestLine[]): Promise<CartItem[]> {
+  if (!lines.length) return [];
+  const productIds = [...new Set(lines.map((l) => l.product_id))];
+  const variationIds = [...new Set(lines.map((l) => l.variation_id).filter((id): id is string => !!id))];
+  const { data: products } = await supabase.from("products").select(PRODUCT_COLS).in("id", productIds);
+  const { data: variations } = variationIds.length
+    ? await supabase.from("product_variations").select(VARIATION_COLS).in("id", variationIds)
+    : { data: [] };
+  const productMap = new Map(((products ?? []) as unknown as NonNullable<CartItem["product"]>[]).map((p) => [p.id, p]));
+  const variationMap = new Map(((variations ?? []) as unknown as NonNullable<CartItem["variation"]>[]).map((v) => [v.id, v]));
+  return lines
+    .filter((l) => productMap.has(l.product_id))
+    .map((l) => {
+      const variation = l.variation_id ? variationMap.get(l.variation_id) : undefined;
+      return {
+        id: guestId(l),
+        product_id: l.product_id,
+        variation_id: l.variation_id,
+        quantity: l.quantity,
+        product: productMap.get(l.product_id)!,
+        ...(variation ? { variation } : {}),
+      };
+    });
+}
+
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -69,7 +119,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const buyerType = "guest";
 
   const fetchCart = useCallback(async () => {
-    if (!user) { setItems([]); return; }
+    if (!user) {
+      try {
+        setItems(await loadGuestItems(readGuest()));
+      } catch (error) {
+        console.error("Error loading guest cart:", error);
+      }
+      return;
+    }
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -87,6 +144,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   useEffect(() => { fetchCart(); }, [fetchCart]);
+
+  // On login, move the browser (guest) cart into the account cart, adding to any matching rows
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    const lines = readGuest();
+    if (!lines.length) return;
+    writeGuest([]); // cleared first so a second run can't add the same lines twice
+    (async () => {
+      try {
+        const { data: existing, error } = await supabase
+          .from("cart_items")
+          .select("id, product_id, variation_id, quantity")
+          .eq("user_id", userId);
+        if (error) throw error;
+        for (const line of lines) {
+          const row = existing?.find((r) => r.product_id === line.product_id && (r.variation_id ?? null) === line.variation_id);
+          const { error: writeError } = row
+            ? await supabase.from("cart_items").update({ quantity: row.quantity + line.quantity }).eq("id", row.id)
+            : await supabase.from("cart_items").insert({ user_id: userId, ...line });
+          if (writeError) console.error("Error moving a guest cart item:", writeError);
+        }
+      } catch (error) {
+        console.error("Error moving guest cart:", error);
+        writeGuest(lines); // keep it for the next try
+      }
+      await fetchCart();
+    })();
+  }, [userId, fetchCart]);
 
   // Keep the cart in sync in real time (other tabs/devices, background price changes)
   useEffect(() => {
@@ -109,8 +195,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addToCart = async (productId: string, quantity: number, variationId?: string | null) => {
     if (!user) {
-      toast({ title: "Login Required", description: "Please login to add items to your cart.", variant: "destructive" });
-      return false;
+      try {
+        const lines = readGuest();
+        const line = lines.find((l) => l.product_id === productId && l.variation_id === (variationId || null));
+        if (line) line.quantity += quantity;
+        else lines.push({ product_id: productId, variation_id: variationId || null, quantity });
+        writeGuest(lines);
+        toast(line ? { title: "Cart Updated", description: "Item quantity updated." } : { title: "Added to Cart", description: "Item has been added to your cart." });
+        setItems(await loadGuestItems(lines));
+        return true;
+      } catch (error) {
+        console.error("Error adding to guest cart:", error);
+        toast({ title: "Error", description: "Failed to add item to cart.", variant: "destructive" });
+        return false;
+      }
     }
     try {
       const existingItem = items.find(item => item.product_id === productId && item.variation_id === (variationId || null));
@@ -145,6 +243,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const updateQuantity = async (itemId: string, quantity: number) => {
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, quantity } : item));
+    if (itemId.startsWith("guest:")) {
+      writeGuest(readGuest().map((l) => (guestId(l) === itemId ? { ...l, quantity } : l)));
+      return true;
+    }
     try {
       const { error } = await supabase.from("cart_items").update({ quantity }).eq("id", itemId);
       if (error) { await fetchCart(); throw error; }
@@ -160,6 +262,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const removedItem = items.find(item => item.id === itemId);
     setItems(prev => prev.filter(item => item.id !== itemId));
     toast({ title: "Removed", description: "Item removed from cart." });
+    if (itemId.startsWith("guest:")) {
+      writeGuest(readGuest().filter((l) => guestId(l) !== itemId));
+      return true;
+    }
     try {
       const { error } = await supabase.from("cart_items").delete().eq("id", itemId);
       if (error) { if (removedItem) setItems(prev => [...prev, removedItem]); throw error; }
@@ -172,7 +278,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const clearCart = async () => {
-    if (!user) return;
+    if (!user) { writeGuest([]); setItems([]); return; }
     setItems([]);
     try {
       const { error } = await supabase.from("cart_items").delete().eq("user_id", user.id);

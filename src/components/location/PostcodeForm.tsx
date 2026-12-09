@@ -35,10 +35,11 @@ async function lookupPlace(country: CountryCode, key: string) {
   };
 }
 
-export function PostcodeForm({ onSaved }: { onSaved?: () => void }) {
+export function PostcodeForm({ onSaved, variant = "popover" }: { onSaved?: () => void; variant?: "popover" | "sheet" }) {
   const { country, location, saveLocation } = useDeliveryLocation();
   const saved = location?.countryCode === country ? location : null;
-  const [value, setValue] = useState(saved?.pincode ?? "");
+  // The phone sheet shows the saved place above, so its field starts empty
+  const [value, setValue] = useState(variant === "sheet" ? "" : saved?.pincode ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const hint = HINTS[country];
@@ -70,6 +71,43 @@ export function PostcodeForm({ onSaved }: { onSaved?: () => void }) {
     });
     onSaved?.();
   };
+
+  // Phone bottom sheet: current location box, then the postcode field with the button inside it
+  if (variant === "sheet") {
+    return (
+      <form onSubmit={submit}>
+        <p className="text-sm font-medium text-foreground">Your Location:</p>
+        <div className="mt-2 truncate rounded-xl bg-[#f6f6fb] px-3.5 py-2.5 text-sm text-muted-foreground">
+          {saved
+            ? `${saved.city}${saved.state ? `, ${saved.state}` : ""} ${saved.pincode}, ${saved.countryName}`
+            : `${COUNTRIES[country].name} · No ${hint.label.toLowerCase()} added`}
+        </div>
+
+        <label htmlFor="postcode-sheet" className="mt-5 block text-sm font-medium text-foreground">
+          Enter {hint.label.toLowerCase()} to check delivery information
+        </label>
+        <div className="mt-2 flex h-12 items-center gap-2 rounded-xl border border-[#e3e2ef] bg-white pl-3 pr-1 focus-within:border-[#5a4fcf]">
+          <MapPin className="h-4 w-4 shrink-0 text-[#5a4fcf]" />
+          <input
+            id="postcode-sheet"
+            value={value}
+            onChange={(e) => { setValue(e.target.value.slice(0, 10)); setError(""); }}
+            placeholder={hint.placeholder}
+            autoComplete="postal-code"
+            className="h-full min-w-0 flex-1 bg-transparent text-[15px] uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground/70"
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex h-10 min-w-[5.5rem] shrink-0 items-center justify-center rounded-lg bg-[#5a4fcf]/10 px-3 text-sm font-semibold uppercase tracking-wide text-[#5a4fcf] transition-colors hover:bg-[#5a4fcf]/15 disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update"}
+          </button>
+        </div>
+        {error && <p className="mt-2 text-xs text-destructive" role="alert">{error}</p>}
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={submit} className="space-y-2">
