@@ -777,6 +777,9 @@
 }
 
 
+/* Footer logo: the dark-grey-on-white artwork turned light (leaf stays green), white dropped against the dark footer. */
+.footer-logo-light { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+
 /* Photo-free brand panel shared by the auth pages and the phone menu banner. */
 .phone-auth-shell {
   /* Site brand colour with a soft highlight; no photo behind the banner */

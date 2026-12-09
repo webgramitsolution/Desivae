@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Mail, Phone, Linkedin, Facebook, X as XIcon, Truck, ShieldCheck, BadgeCheck, Headphones } from "lucide-react";
+import { Mail, Phone, Linkedin, Facebook, X as XIcon, Truck, ShieldCheck, Wallet, CreditCard, Headphones } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -22,11 +22,13 @@ const supportLinks = [
   { label: "Contact Sales", href: "/chat" },
 ];
 
+// The store-wide promises (this replaces the separate trust strip that used to sit above the footer)
 const perks = [
-  [BadgeCheck, "100% authentic", "Genuine brand products"],
-  [Truck, "Tracked delivery", "USA, UK, Canada & Australia"],
-  [ShieldCheck, "Secure checkout", "SSL-encrypted payments"],
-  [Headphones, "Real support", "Chat with our team"],
+  [Wallet, "Great Value", "Popular brands and a wide range at the best prices"],
+  [Truck, "Worldwide Delivery", "Tracked shipping to the USA, UK, Canada & Australia"],
+  [CreditCard, "Secure Payment", "SSL-encrypted, trusted payment partners"],
+  [ShieldCheck, "Buyer Protection", "A smooth, protected shopping experience"],
+  [Headphones, "365 Days Help Desk", "Chat with our team any day"],
 ] as const;
 
 type FooterLink = { label: string; href: string };
@@ -72,10 +74,8 @@ export function Footer() {
 
   const brand = (
     <>
-      <span className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]">
-        <img src={FOOTER_LOGO_URL} alt="desivae" className="h-10 w-auto object-contain" />
-      </span>
-      <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/65">{ABOUT}</p>
+      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-14 w-auto object-contain" />
+      <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/65">{ABOUT}</p>
       {(contact.email || contact.phone) && (
         <ul className="mt-5 space-y-2.5 text-sm text-white/80">
           {contact.email && (
@@ -124,9 +124,9 @@ export function Footer() {
 
       <div className="container mx-auto px-4">
         {/* Why shop with us */}
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-white/10 py-8 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-white/10 py-8 md:grid-cols-3 lg:grid-cols-5">
           {perks.map(([Icon, title, sub]) => (
-            <li key={title} className="flex items-center gap-3">
+            <li key={title} className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
                 <Icon className="h-5 w-5 text-[#a89cf0]" aria-hidden="true" />
               </span>

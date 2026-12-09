@@ -11,7 +11,6 @@ import { CategorySections, PopularCategories, TopBrands } from "@/components/hom
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { BlogSection } from "@/components/home/BlogSection";
 
-import { TrustSection } from "@/components/home/TrustSection";
 
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { ResponsiveDebug } from "@/components/debug/ResponsiveDebug";
@@ -67,7 +66,6 @@ const Index = () => {
                                             still opning buyer dashboard why please fix it. */}
         
       </main>
-      <TrustSection />
       <Footer />
     </div>
   );
