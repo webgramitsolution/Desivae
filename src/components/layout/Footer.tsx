@@ -184,9 +184,9 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 md:max-lg:max-w-[90%] md:max-lg:px-0 pb-5 pt-3 text-xs text-white/55 sm:flex-row md:py-5">
-          <p>© {new Date().getFullYear()} desivae International Private Limited. All rights reserved.</p>
-          <p>Ships to USA · UK · Canada · Australia</p>
+        <div className="container mx-auto flex flex-col items-center justify-between gap-1.5 px-4 text-center md:max-lg:max-w-[90%] md:max-lg:px-0 pb-5 pt-3 text-xs text-white/55 sm:flex-row md:py-5">
+          <p>© {new Date().getFullYear()} desivae. All rights reserved.</p>
+          <p>Development by: <span className="font-medium text-white/80">Webgram IT Solution</span></p>
         </div>
       </div>
     </footer>
