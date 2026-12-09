@@ -38,7 +38,7 @@ const PWADiagnosticsPage = lazy(() => import("./pages/PWADiagnostics"));
 const SEOChecklist = lazy(() => import("./pages/SEOChecklist"));
 
 const BambooVsCottonGuide = lazy(() => import("./pages/guides/BambooVsCottonTowels"));
-const VoiceAssistant = lazy(() => import("./components/voice/VoiceAssistant").then(m => ({ default: m.VoiceAssistant })));
+const SupportWidget = lazy(() => import("./components/support/SupportWidget").then(m => ({ default: m.SupportWidget })));
 
 
 // Admin child pages load inside the persistent layout's Suspense boundary.
@@ -168,7 +168,7 @@ const App = () => (
           
           <BottomNavigation />
           <PWAInstallPrompt />
-          <Suspense fallback={null}><VoiceAssistant /></Suspense>
+          <Suspense fallback={null}><SupportWidget /></Suspense>
         </BrowserRouter>
 
       </TooltipProvider>

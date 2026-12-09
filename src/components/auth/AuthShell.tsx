@@ -125,7 +125,7 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
           className="-mt-8 max-h-[calc(100dvh-140px)] shrink-0 overflow-y-auto overflow-x-hidden overscroll-none rounded-t-[36px] bg-white [&::-webkit-scrollbar]:hidden"
           style={{ height: sheetHeight, scrollbarWidth: "none", transition: "height 300ms cubic-bezier(0.22, 1, 0.36, 1)" }}
         >
-          <div ref={sheetInner} className="px-6 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-6">
+          <div ref={sheetInner} className="px-5 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-6">
             <Tabs mode={mode} phone />
             <div className="phone-auth-form mt-6">{children}</div>
           </div>
@@ -138,34 +138,38 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
     <div className="fixed inset-0 flex flex-col bg-white overflow-hidden">
       <Header />
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 min-h-0">
-        {/* Left — tabbed form */}
-        <div className="flex items-start justify-center px-5 sm:px-5 md:px-5 lg:px-5 py-6 md:py-8 bg-white overflow-y-auto min-h-0 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          <div className="w-full max-w-2xl mt-5">
+        {/* Left — tabbed form, centred in the column (scrolls only if the window is very short) */}
+        <div className="flex min-h-0 flex-col overflow-y-auto bg-white px-4 py-8 lg:px-6 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: "none" }}>
+          <div className="m-auto w-full max-w-lg">
             <Tabs mode={mode} />
-            <div className="bg-white rounded-2xl px-4 pb-4">{children}</div>
-
+            <div className="bg-white pb-4">{children}</div>
           </div>
         </div>
 
-        {/* Right: brand panel */}
-        <div className="phone-auth-shell hidden md:flex flex-col justify-center px-10 lg:px-16 text-white">
-          <h2 className="text-3xl lg:text-4xl font-bold tracking-tight">
-            {mode === "login" ? "Welcome back" : "Create your account"}
-          </h2>
-          <p className="mt-2 max-w-md text-white/80">Authentic Indian products, delivered to your door.</p>
-          <ul className="mt-8 space-y-5">
-            {PERKS.map(([Icon, title, sub]) => (
-              <li key={title} className="flex items-center gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block font-semibold">{title}</span>
-                  <span className="block text-sm text-white/75">{sub}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+        {/* Right: light, minimal brand panel */}
+        <div className="relative hidden min-h-0 overflow-hidden border-l border-[#ecebf7] bg-[#f7f6ff] md:flex md:flex-col md:justify-center md:px-10 lg:px-16">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#5a4fcf]/[0.07]" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-[40px] border-[#5a4fcf]/[0.05]" />
+          <div className="relative max-w-md">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5a4fcf]">desivae</span>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1b1740] lg:text-4xl">
+              {mode === "login" ? "Welcome back" : "Create your account"}
+            </h2>
+            <p className="mt-2 text-[#5f5a7a]">Authentic Indian products, delivered to your door.</p>
+            <ul className="mt-10 divide-y divide-[#e7e5f5]">
+              {PERKS.map(([Icon, title, sub]) => (
+                <li key={title} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#5a4fcf] shadow-[0_4px_12px_-6px_rgba(90,79,207,0.35)] ring-1 ring-[#ecebf7]">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-[#1b1740]">{title}</span>
+                    <span className="block text-sm text-[#6b6788]">{sub}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </div>

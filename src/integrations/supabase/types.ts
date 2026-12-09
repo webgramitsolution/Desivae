@@ -238,6 +238,15 @@ export type Database = {
           buyer_id: string
           created_at: string
           id: string
+          channel: string
+          language: string | null
+          needs_agent: boolean
+          priority: string
+          rating: number | null
+          resolved_at: string | null
+          status: string
+          ticket_no: number | null
+          voice_seconds: number
           is_read: boolean | null
           last_message_at: string
           subject: string | null
@@ -247,6 +256,15 @@ export type Database = {
           buyer_id: string
           created_at?: string
           id?: string
+          channel?: string
+          language?: string | null
+          needs_agent?: boolean
+          priority?: string
+          rating?: number | null
+          resolved_at?: string | null
+          status?: string
+          ticket_no?: number | null
+          voice_seconds?: number
           is_read?: boolean | null
           last_message_at?: string
           subject?: string | null
@@ -256,6 +274,15 @@ export type Database = {
           buyer_id?: string
           created_at?: string
           id?: string
+          channel?: string
+          language?: string | null
+          needs_agent?: boolean
+          priority?: string
+          rating?: number | null
+          resolved_at?: string | null
+          status?: string
+          ticket_no?: number | null
+          voice_seconds?: number
           is_read?: boolean | null
           last_message_at?: string
           subject?: string | null
@@ -267,6 +294,8 @@ export type Database = {
           conversation_id: string | null
           created_at: string
           id: string
+          is_bot: boolean
+          is_voice: boolean
           is_read: boolean | null
           message: string
           sender_id: string
@@ -275,6 +304,8 @@ export type Database = {
           conversation_id?: string | null
           created_at?: string
           id?: string
+          is_bot?: boolean
+          is_voice?: boolean
           is_read?: boolean | null
           message: string
           sender_id: string
@@ -283,6 +314,8 @@ export type Database = {
           conversation_id?: string | null
           created_at?: string
           id?: string
+          is_bot?: boolean
+          is_voice?: boolean
           is_read?: boolean | null
           message?: string
           sender_id?: string

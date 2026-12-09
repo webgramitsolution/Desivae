@@ -52,7 +52,7 @@ const menuItems = [
   { icon: Star, label: "Reviews", href: "/admin/reviews" },
   { icon: Newspaper, label: "Blog", href: "/admin/blog" },
   { icon: PanelTop, label: "Custom Tabs", href: "/admin/custom-tabs" },
-  { icon: MessageSquare, label: "Chat", href: "/admin/chat" },
+  { icon: MessageSquare, label: "Chat Support", href: "/admin/chat" },
   { icon: Inbox, label: "Contact Inquiries", href: "/admin/contact-inquiries" },
     
    { icon: Bell, label: "Notifications", href: "/admin/notifications" },

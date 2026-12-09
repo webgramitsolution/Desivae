@@ -549,14 +549,14 @@ export default function Checkout() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="gstNumber">GST Number (Optional)</Label>
+                      <Label htmlFor="gstNumber">GST/VAT Number (Optional)</Label>
                       <Input
                         id="gstNumber"
                         name="gstNumber"
-                        placeholder="For GST invoice"
+                        placeholder="For GST/VAT invoice"
                         defaultValue={profile?.gst_number || ""}
                       />
-                      <p className="text-xs text-muted-foreground">Enter GST number for a GST-compliant invoice</p>
+                      <p className="text-xs text-muted-foreground">Enter your GST/VAT number to show it on the invoice</p>
                     </div>
 
 
@@ -687,7 +687,7 @@ export default function Checkout() {
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">
-                          GST{(() => {
+                          GST/VAT{(() => {
                             const rates = Array.from(new Set(items.filter(i => (i.product as any)?.gst_enabled !== false && Number((i.product as any)?.gst_percentage ?? 0) > 0).map(i => Number((i.product as any)?.gst_percentage ?? 0))));
                             if (rates.length === 1) return ` (${rates[0]}%)`;
                             if (subtotal > 0) return ` (~${Math.round((tax / subtotal) * 100)}%)`;

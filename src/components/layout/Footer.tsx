@@ -122,14 +122,15 @@ export function Footer() {
         <div className="absolute -bottom-48 right-0 h-96 w-96 rounded-full bg-[#7b6ff0]/15 blur-3xl" />
       </div>
 
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 md:max-lg:max-w-[90%] md:max-lg:px-0">
         {/* Why shop with us */}
         {/* Phones: one swipeable row of compact pills; tablet/desktop: grid with descriptions */}
-        <ul className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto border-b border-white/10 px-4 py-4 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-x-4 md:gap-y-5 md:overflow-visible md:px-0 md:py-8 lg:grid-cols-5">
-          {perks.map(([Icon, title, sub]) => (
+        <ul className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto border-b border-white/10 px-4 py-4 md:mx-0 md:grid md:snap-none md:grid-cols-4 md:gap-x-4 md:gap-y-5 md:overflow-visible md:px-0 md:py-8 lg:grid-cols-5">
+          {perks.map(([Icon, title, sub], i) => (
             <li
               key={title}
-              className="flex shrink-0 snap-start items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1.5 ring-1 ring-white/10 md:items-start md:gap-3 md:rounded-none md:bg-transparent md:p-0 md:ring-0"
+              // Tablets show four in one row: the first is left out there only
+              className={`flex shrink-0 snap-start items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1.5 ring-1 ring-white/10 md:items-start md:gap-3 md:rounded-none md:bg-transparent md:p-0 md:ring-0${i === 0 ? " md:max-lg:hidden" : ""}`}
             >
               <span className="flex shrink-0 items-center justify-center md:h-11 md:w-11 md:rounded-xl md:bg-white/[0.06] md:ring-1 md:ring-white/10">
                 <Icon className="h-3.5 w-3.5 text-[#a89cf0] md:h-5 md:w-5" aria-hidden="true" />
@@ -164,13 +165,13 @@ export function Footer() {
         </div>
 
         {/* Tablet and desktop */}
-        <div className="hidden gap-10 py-14 md:grid md:grid-cols-[1.4fr_1fr_1fr] lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
-          <div>{brand}</div>
-          <nav aria-label="Categories" className="md:col-span-2 lg:col-span-1">
+        <div className="hidden gap-x-8 gap-y-10 py-10 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-14 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
+          <div className="md:col-span-3 lg:col-span-1">{brand}</div>
+          <nav aria-label="Categories">
             <h4 className={HEADING}>Categories</h4>
             <LinkList links={categoryLinks} columns />
           </nav>
-          <nav aria-label="Policy" className="md:col-start-2 lg:col-start-auto">
+          <nav aria-label="Policy">
             <h4 className={HEADING}>Policy</h4>
             <LinkList links={policyLinks} />
           </nav>
@@ -181,8 +182,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="md:border-t md:border-white/10">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 pb-5 pt-2 text-xs text-white/55 sm:flex-row md:py-5">
+      <div className="border-t border-white/10">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 md:max-lg:max-w-[90%] md:max-lg:px-0 pb-5 pt-3 text-xs text-white/55 sm:flex-row md:py-5">
           <p>© {new Date().getFullYear()} desivae International Private Limited. All rights reserved.</p>
           <p>Ships to USA · UK · Canada · Australia</p>
         </div>

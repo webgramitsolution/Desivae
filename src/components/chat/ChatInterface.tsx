@@ -22,6 +22,7 @@ interface Message {
   id: string;
   conversation_id: string | null;
   sender_id: string;
+  is_bot?: boolean;
   message: string;
   is_read: boolean | null;
   created_at: string;
@@ -341,7 +342,7 @@ export function ChatInterface() {
               <div className="space-y-3 sm:space-y-4">
                 <AnimatePresence initial={false}>
                   {messages.map((msg) => {
-                    const isOwn = msg.sender_id === user.id;
+                    const isOwn = msg.sender_id === user.id && !msg.is_bot;
                     return (
                       <motion.div
                         key={msg.id}

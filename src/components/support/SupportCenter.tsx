@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,6 +80,68 @@ const contactOptions = [
   { icon: Phone, title: "Phone Support", label: "+91 75511 20242", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917551120242", tone: "bg-[#f5f3ff] text-[#5a4fcf]" },
   { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:info@webgramitsolution", tone: "bg-blue-50 text-blue-700" },
 ];
+
+/** Signed-in customers: creates a ticket the support team answers in the chat widget. */
+function TicketForm() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [ticketNo, setTicketNo] = useState<number | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || sending) return;
+    if (subject.trim().length < 3 || message.trim().length < 10) {
+      toast({ title: "Please add a subject and a few words about the problem", variant: "destructive" });
+      return;
+    }
+    setSending(true);
+    try {
+      const { data: ticket, error } = await supabase
+        .from("chat_conversations")
+        .insert({ buyer_id: user.id, subject: subject.trim().slice(0, 80), needs_agent: true, is_read: false })
+        .select("id, ticket_no")
+        .single();
+      if (error) throw error;
+      const { error: messageError } = await supabase.from("chat_messages").insert({ conversation_id: ticket.id, sender_id: user.id, message: message.trim() });
+      if (messageError) throw messageError;
+      setTicketNo(ticket.ticket_no);
+    } catch (err) {
+      console.error("Ticket error:", err);
+      toast({ title: "Ticket not created", description: "Please try again in a few minutes.", variant: "destructive" });
+    }
+    setSending(false);
+  };
+
+  if (ticketNo != null) {
+    return (
+      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-6 text-center">
+        <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-600" />
+        <h3 className="text-lg font-semibold text-foreground">Ticket #{ticketNo} created</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Our support team will reply in the support chat (the headset button at the bottom of the page).</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="ticket-subject" className="text-sm">Subject *</Label>
+        <Input id="ticket-subject" value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. Wrong item received" maxLength={80} />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="ticket-message" className="text-sm">Describe the problem *</Label>
+        <Textarea id="ticket-message" value={message} onChange={e => setMessage(e.target.value)} placeholder="Add your order number if you have one" rows={4} maxLength={2000} />
+      </div>
+      <Button type="submit" className="w-full bg-accent hover:bg-accent-hover sm:w-auto" disabled={sending}>
+        <Ticket className="mr-2 h-4 w-4" />
+        {sending ? "Creating..." : "Raise Ticket"}
+      </Button>
+    </form>
+  );
+}
 
 function ContactForm() {
   const { toast } = useToast();
@@ -243,9 +306,10 @@ const popularTopics = [
 ];
 
 const card = "rounded-xl border border-[#e7e5f4] bg-white p-4 sm:p-5";
-const title = "font-serif font-bold text-[#5a4fcf]";
+const title = "font-semibold tracking-tight text-[#1b1740]";
 
 export function SupportCenter({ openChat }: { openChat?: () => void }) {
+  const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("");
   const [showRequest, setShowRequest] = useState(false);
@@ -277,10 +341,10 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
   );
 
   const hero = (
-    <div className="relative isolate flex min-h-24 items-center overflow-hidden rounded-lg bg-[#ebe7ff] px-3 py-3 lg:min-h-36 lg:px-6 lg:py-4">
-      <img src="/cdn/support-center-hero.webp" alt="" className="absolute inset-y-0 left-0 -z-10 h-full w-2/5 object-cover object-[80%_center] lg:left-auto lg:right-0 lg:w-[34%]" />
-      <div className="ml-[36%] w-[64%] rounded-md bg-[#f5f3ff]/90 p-2 lg:ml-0 lg:w-[72%] lg:bg-transparent lg:p-0">
-        <div className="flex items-center gap-4"><Headphones aria-hidden className="hidden size-10 text-[#5a4fcf] lg:block" />
+    <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-xl bg-[#ebe7ff] px-3 py-4 lg:min-h-36 lg:px-6">
+      <img src="/cdn/support-center-hero.webp" alt="" className="absolute inset-y-0 left-0 -z-10 h-full w-[38%] object-cover object-[80%_center] lg:left-auto lg:right-0 lg:w-[34%]" />
+      <div className="ml-[40%] w-[60%] lg:ml-0 lg:w-[72%]">
+        <div className="flex items-center gap-3 lg:gap-4"><Headphones aria-hidden className="hidden size-10 text-[#5a4fcf] lg:block" />
           <div>{openChat ? <h2 className={`${title} text-lg lg:text-2xl`}>How can we help you?</h2> : <h1 id="support-hero-heading" className={`${title} text-lg lg:text-2xl`}>How can we help you?</h1>}
             <p className="mt-1 text-xs text-slate-600 lg:text-sm">Search for answers or browse our help topics.</p></div>
         </div>
@@ -294,12 +358,12 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
     {openChat && <h1 id="support-heading" className="sr-only">Support</h1>}
     {searchForm(true)}
     {!openChat && hero}
-    {!openChat && <div className="grid grid-cols-4 gap-2 lg:gap-3">
+    {!openChat && <div className="grid grid-cols-3 gap-2 lg:gap-3">
       {shortcuts.map(({ icon: Icon, title: name, label, body, to, topic: shortcut, tone }) => {
         const content = <><span className={`mb-2 inline-flex rounded-full p-2 ${tone}`}><Icon size={21} /></span>
           <span className={`block text-xs leading-tight lg:text-base ${title}`}>{name}</span><span className="mt-1 hidden text-sm text-slate-600 lg:block">{body}</span>
           <span className="mt-2 hidden items-center gap-1 text-sm font-semibold text-[#5a4fcf] lg:inline-flex">{label}<ArrowRight size={14} /></span></>;
-        const classes = "block rounded-lg border border-[#e7e5f4] bg-white px-1 py-3 text-center hover:border-[#a59ef0] lg:p-4 lg:text-left";
+        const classes = "block rounded-xl border border-[#e7e5f4] bg-white px-2 py-3 text-center hover:border-[#a59ef0] lg:p-4 lg:text-left";
         return to ? <Link className={classes} key={name} to={to}>{content}</Link> :
           <button className={classes} key={name} type="button" onClick={() => chooseTopic(shortcut ?? "")}>{content}</button>;
       })}
@@ -308,27 +372,27 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
     {openChat && <div className="lg:!mt-0">{hero}</div>}
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,27%)]">
       <div className="min-w-0 space-y-3">
-        <section className={card}><h2 className={`${title} text-xl`}>Popular Help Topics</h2>
+        <section className={card}><h2 className={`${title} text-base sm:text-xl`}>Popular Help Topics</h2>
           <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             {popularTopics.map(({ icon: Icon, name, topic: key, detail, tone }) => <button type="button" key={name}
               onClick={() => chooseTopic(topic === key ? "" : key)} aria-pressed={topic === key}
-              className="flex items-center gap-2 rounded-md border border-slate-100 p-2 text-left hover:bg-[#f5f3ff] aria-pressed:bg-[#ebe7ff]">
-              <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={18} /></span><span className="min-w-0 flex-1 text-xs font-semibold">{name}<span className="mt-0.5 block font-normal text-slate-600">{detail}</span></span><ChevronRight size={14} />
+              className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5 text-left hover:bg-[#f5f3ff] aria-pressed:bg-[#ebe7ff]">
+              <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={18} /></span><span className="min-w-0 flex-1 text-sm font-medium">{name}<span className="mt-0.5 block text-xs font-normal text-slate-600">{detail}</span></span><ChevronRight size={14} className="shrink-0 text-slate-400" />
             </button>)}
           </div>
         </section>
         <section ref={faq} className={card}><div className="flex flex-wrap items-center justify-between gap-1">
-          <h2 className={`${title} text-xl`}>{topic || "Frequently Asked Questions"}</h2>
-          <Button type="button" variant="link" className="text-[#5a4fcf]" onClick={() => { chooseTopic(""); setShowAll(true); }}>View All FAQs <ArrowRight size={14} className="ml-1" /></Button>
+          <h2 className={`${title} text-base sm:text-xl`}>{topic || "Frequently Asked Questions"}</h2>
+          <Button type="button" variant="link" className="h-auto p-0 text-sm text-[#5a4fcf]" onClick={() => { chooseTopic(""); setShowAll(true); }}>View All FAQs <ArrowRight size={14} className="ml-1" /></Button>
         </div>
           {visible.length ? <div role="region" aria-label="FAQ answers" tabIndex={0} className={`mt-2 rounded focus-visible:outline focus-visible:outline-[#5a4fcf] ${openChat ? "" : "lg:max-h-[min(52dvh,29rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"}`}><Accordion type="single" collapsible>
             {visible.map(faq => <AccordionItem key={faq.question} value={faq.question}>
-              <AccordionTrigger className="justify-start gap-2 py-3 text-left [&>svg:last-child]:hidden"><Plus aria-hidden size={16} className="shrink-0" />{faq.question}</AccordionTrigger><AccordionContent>{faq.answer}</AccordionContent>
+              <AccordionTrigger className="justify-start gap-2 py-3 text-left text-sm font-medium hover:no-underline [&>svg:last-child]:hidden"><Plus aria-hidden size={16} className="shrink-0" />{faq.question}</AccordionTrigger><AccordionContent>{faq.answer}</AccordionContent>
             </AccordionItem>)}
           </Accordion></div> : <p className="mt-3 text-sm text-muted-foreground">No matching answers. Try another search or contact support.</p>}
         </section>
       </div>
-      <aside className={`${card} lg:sticky lg:self-start ${openChat ? "lg:top-4" : "lg:top-40"}`}><h2 className={`${title} text-xl`}>Contact Us</h2>
+      <aside className={`${card} lg:sticky lg:self-start ${openChat ? "lg:top-4" : "lg:top-40"}`}><h2 className={`${title} text-base sm:text-xl`}>Contact Us</h2>
         <p className="mt-1 text-sm text-muted-foreground">Get in touch with our support team.</p>
         <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
           {contactOptions.map(({ icon: Icon, title: name, label, mobile, description, action, tone }) =>
@@ -340,13 +404,13 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
             </a>)}
         </div>
         <div className="my-3 hidden items-center gap-2 text-xs text-slate-500 lg:flex"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
-        <Button type="button" className="mt-3 w-full gap-2 bg-[#5a4fcf] px-2 text-xs text-white hover:bg-[#4a40b8] lg:mt-0" onClick={() => setShowRequest(true)}><Ticket size={16} />Raise a Support Request</Button>
+        <Button type="button" className="mt-3 w-full gap-2 bg-[#5a4fcf] px-2 text-xs text-white hover:bg-[#4a40b8] lg:mt-0" onClick={() => setShowRequest(true)}><Ticket size={16} />Raise a Ticket</Button>
         <Link to="/chat" onClick={event => { if (openChat) { event.preventDefault(); openChat(); } }} className="mt-2 block text-center text-xs text-[#5a4fcf] underline">Start Live Chat</Link>
       </aside>
       <Dialog open={showRequest} onOpenChange={setShowRequest}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader><DialogTitle className={title}>Raise a Support Request</DialogTitle></DialogHeader>
-          <ContactForm />
+          <DialogHeader><DialogTitle className={title}>{user ? "Raise a Ticket" : "Raise a Support Request"}</DialogTitle></DialogHeader>
+          {user ? <TicketForm key={String(showRequest)} /> : <ContactForm />}
         </DialogContent>
       </Dialog>
     </div>

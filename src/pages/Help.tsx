@@ -5,11 +5,11 @@ import { SupportCenter, faqCategories } from "@/components/support/SupportCenter
 
 export default function Help() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#fcf7f0]">
+    <div className="min-h-screen overflow-x-clip bg-[#f7f6ff]">
       <SEOHead title="Help & FAQ" description="Find answers about desivae orders, delivery, payments and returns."
         jsonLd={SchemaGenerators.faqPage(faqCategories.flatMap(category => category.faqs))} />
       <Header />
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-9"><SupportCenter /></main>
+      <main className="mx-auto max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:py-9"><SupportCenter /></main>
       <Footer />
     </div>
   );
