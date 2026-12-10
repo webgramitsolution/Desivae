@@ -6,7 +6,6 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { PromoBanners } from "@/components/home/PromoBanners";
 import { TaggedProductSection } from "@/components/home/TaggedProductSection";
 
-import { TopBrands } from "@/components/home/CategorySections";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { BlogSection } from "@/components/home/BlogSection";
 
@@ -50,10 +49,8 @@ const Index = () => {
           </div>
         </div>
         <TaggedProductSection title="Bestsellers" tags={BESTSELLER_TAGS} badge="Best Seller" />
-        {/* Hidden for now: <OffersDeals />, <TaggedProductSection title="New Arrivals" />, <CategorySections /> (Food etc.) */}
+        {/* Hidden for now: <OffersDeals />, <TaggedProductSection title="New Arrivals" />, <CategorySections /> (Food etc.), <TopBrands />, <TaggedProductSection title="Featured Products" tag="featured" /> */}
         <TaggedProductSection title="Mega Saver Packs" tag="mega saver packs" />
-        <TopBrands />
-        <TaggedProductSection title="Featured Products" tag="featured" />
         <TestimonialsSection />
         <BlogSection />
         {/* '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
