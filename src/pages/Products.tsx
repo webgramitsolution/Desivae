@@ -399,6 +399,7 @@ export default function Products() {
           {subCategories.length > 0 && (
             <nav
               aria-label="Sub-categories"
+              style={{ "--n": Math.min(subCategories.length, 12) } as React.CSSProperties}
               className="-mx-3 mb-6 flex snap-x snap-mandatory gap-2 overflow-x-auto bg-promo-category px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-4 sm:gap-4 sm:px-4 sm:py-4 lg:gap-5 [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto"
             >
               {subCategories.map((sub, i) => (
@@ -406,7 +407,7 @@ export default function Products() {
                   key={sub.id}
                   to={`/products?category=${sub.slug}`}
                   aria-label={sub.name}
-                  className="group block w-[calc((100%-2rem)/5)] shrink-0 snap-start sm:w-[118px] lg:w-[150px]"
+                  className="group block w-[calc((100%-2rem)/5)] shrink-0 snap-start sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[170px]"
                 >
                   <CategoryCircle name={sub.name} imageUrl={(sub as { image_url?: string | null }).image_url ?? null} eager={i < 5} />
                 </Link>

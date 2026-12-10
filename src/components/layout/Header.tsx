@@ -1,11 +1,11 @@
 ﻿import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { 
   Menu, MessageSquare, LogOut, 
   LayoutDashboard, ChevronDown, ChevronRight,
-  LifeBuoy, UserRound, Heart, MapPin, X, Search
+  LifeBuoy, UserRound, Heart, X, Search
 } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 
@@ -20,8 +20,6 @@ const DEFAULT_LOGO_URL = "/cdn/desivae-logo-clear.webp";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
-import { PostcodeForm } from "@/components/location/PostcodeForm";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SignedImage } from "@/components/common/SignedImage";
 import {
   DropdownMenu,
@@ -267,11 +265,6 @@ export function Header() {
         </div>
       </div>
 
-      {/* Phones: delivery postcode row */}
-      <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 py-1 md:hidden">
-        <DeliverTo inline className="flex w-full py-0.5" />
-      </div>
-
       {/* Search bar: opens from the search icon. Categories live in the ☰ menu. */}
       {searchOpen && (
         <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 py-2">
@@ -279,69 +272,6 @@ export function Header() {
         </div>
       )}
     </header>
-  );
-}
-
-/** Shopping country picker: changes currency for every price on the site. */
-function DeliverTo({ className, inline = false }: { className?: string; inline?: boolean }) {
-  const { country, location } = useDeliveryLocation();
-  const [open, setOpen] = useState(false);
-  const saved = location?.countryCode === country ? location : null;
-  const trigger = (
-    <button type="button" className={cn("min-w-0 shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-foreground hover:bg-white/60", className)}>
-      <MapPin className="h-4 w-4 shrink-0" />
-      {inline ? (
-        <span className="min-w-0 truncate text-xs text-muted-foreground">
-          Deliver to <span className="font-semibold text-foreground">{saved ? saved.displayLabel : `${COUNTRIES[country].name} · Add postcode`}</span>
-        </span>
-      ) : (
-      <span className="min-w-0 leading-tight">
-        <span className="block max-w-[11rem] truncate text-[11px] text-muted-foreground">Deliver to {saved ? "" : COUNTRIES[country].name}</span>
-        <span className="block max-w-[11rem] truncate text-sm font-semibold">{saved ? saved.displayLabel : "Add postcode"}</span>
-      </span>
-      )}
-    </button>
-  );
-
-  // Phones: a sheet that slides up from the bottom
-  if (inline) {
-    return (
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>{trigger}</SheetTrigger>
-        <SheetContent
-          side="bottom"
-          aria-describedby={undefined}
-          className="max-h-[90dvh] overflow-y-auto rounded-t-[28px] border-0 bg-[#f6f6fb] p-0 pb-[max(1rem,env(safe-area-inset-bottom))] [&>button:last-child]:hidden"
-        >
-          {/* Tinted top: lavender + peach glow, soft rings, pin badge and title */}
-          <div className="relative overflow-hidden bg-[radial-gradient(circle_at_12%_18%,rgba(122,108,240,0.28),transparent_42%),radial-gradient(circle_at_88%_8%,rgba(255,176,120,0.30),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(90,79,207,0.12),transparent_60%),linear-gradient(180deg,#e9e6ff_0%,#f3f1ff_60%,#f6f6fb_100%)] px-6 pb-12 pt-7 text-center">
-            <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full border-[18px] border-white/70" />
-            <span aria-hidden="true" className="pointer-events-none absolute -right-12 top-6 h-40 w-40 rounded-full border-[14px] border-white/60" />
-            <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-3 h-24 w-24 -translate-x-1/2 rounded-full bg-white/50 blur-2xl" />
-            <SheetClose className="absolute right-4 top-4 z-10 grid h-7 w-7 place-items-center rounded-full bg-[#1f1d3a] text-white">
-              <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-              <span className="sr-only">Close</span>
-            </SheetClose>
-            <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white shadow-[0_8px_20px_-8px_rgba(90,79,207,0.55)]">
-              <MapPin className="h-6 w-6 text-white" fill="#5a4fcf" strokeWidth={1.75} />
-            </span>
-            <SheetTitle className="relative mt-3 text-base font-semibold text-foreground">Postcode Unlocks Deals &amp; Delivery</SheetTitle>
-          </div>
-          <div className="relative -mt-8 mx-4 rounded-2xl border border-[#ececf5] bg-white p-4">
-            <PostcodeForm variant="sheet" onSaved={() => setOpen(false)} />
-          </div>
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent align="start" collisionPadding={8} className="w-80">
-        <PostcodeForm onSaved={() => setOpen(false)} />
-      </PopoverContent>
-    </Popover>
   );
 }
 
