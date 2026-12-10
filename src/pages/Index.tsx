@@ -4,10 +4,9 @@ import { Footer } from "@/components/layout/Footer";
 import { SocialRail } from "@/components/layout/SocialRail";
 import { HeroSection } from "@/components/home/HeroSection";
 import { PromoBanners } from "@/components/home/PromoBanners";
-import { OffersDeals } from "@/components/home/OffersDeals";
 import { TaggedProductSection } from "@/components/home/TaggedProductSection";
 
-import { CategorySections, PopularCategories, TopBrands } from "@/components/home/CategorySections";
+import { TopBrands } from "@/components/home/CategorySections";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { BlogSection } from "@/components/home/BlogSection";
 
@@ -50,12 +49,9 @@ const Index = () => {
             <PromoBanners />
           </div>
         </div>
-        <PopularCategories />
         <TaggedProductSection title="Bestsellers" tags={BESTSELLER_TAGS} badge="Best Seller" />
-        <OffersDeals />
-        <TaggedProductSection title="New Arrivals" />
+        {/* Hidden for now: <OffersDeals />, <TaggedProductSection title="New Arrivals" />, <CategorySections /> (Food etc.) */}
         <TaggedProductSection title="Mega Saver Packs" tag="mega saver packs" />
-        <CategorySections />
         <TopBrands />
         <TaggedProductSection title="Featured Products" tag="featured" />
         <TestimonialsSection />

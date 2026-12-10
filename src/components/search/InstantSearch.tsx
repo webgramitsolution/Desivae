@@ -286,7 +286,7 @@ export function InstantSearch({ className, placeholder = "Search products...", o
           aria-autocomplete="list"
           aria-activedescendant={activeIndex >= 0 ? options[activeIndex]?.id : undefined}
           className="pl-3 pr-28 h-10 md:h-11 rounded-md bg-white border-[#5a4fcf]/70 focus-visible:ring-1 focus-visible:ring-[#5a4fcf] focus-visible:border-[#5a4fcf]"
-          autoFocus={false}
+          autoFocus={autoFocus}
           tabIndex={0}
           onBlur={() => {
             setTimeout(() => setShowResults(false), 200);

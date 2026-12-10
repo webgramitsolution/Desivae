@@ -5,7 +5,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { 
   Menu, MessageSquare, LogOut, 
   LayoutDashboard, ChevronDown, ChevronRight,
-  LifeBuoy, UserRound, Heart, MapPin, X
+  LifeBuoy, UserRound, Heart, MapPin, X, Search
 } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 
@@ -34,6 +34,7 @@ import {
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const categories = useMenuCategories();
   const [logoUrl, setLogoUrl] = useState("");
   const currentPath = useLocation().pathname;
@@ -81,7 +82,7 @@ export function Header() {
                 }
               }}
             >
-              <SheetTrigger asChild className="md:hidden">
+              <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="-ml-1.5 flex-shrink-0 h-9 w-9" aria-label="Open menu">
                   <Menu className="h-5 w-5" />
                 </Button>
@@ -187,18 +188,19 @@ export function Header() {
               />
             </Link>
 
-            <DeliverTo className="hidden md:flex" />
+            <div className="flex-1" />
 
-            {/* Search Bar - Desktop (center) */}
-            <div className="hidden md:flex flex-1 min-w-0">
-              <InstantSearch className="w-full" placeholder="Search for product, brand & more" />
-            </div>
-
-            {/* Spacer for mobile */}
-            <div className="md:hidden flex-1" />
-
-            {/* Country / currency, Account, Cart */}
+            {/* Search toggle, Country / currency, Account, Cart */}
             <div className="flex items-center gap-1 sm:gap-3">
+              <button
+                type="button"
+                aria-label={searchOpen ? "Close search" : "Search"}
+                aria-expanded={searchOpen}
+                onClick={() => setSearchOpen((o) => !o)}
+                className="flex h-10 items-center rounded-md px-1.5 text-foreground transition-colors hover:bg-white/60"
+              >
+                {searchOpen ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Search className="h-5 w-5" strokeWidth={1.75} />}
+              </button>
               <CountrySelect />
               <WishlistLink />
 
@@ -265,28 +267,17 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile search row */}
-      <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 pb-2 pt-1 md:hidden">
-        <DeliverTo inline className="mb-1 flex w-full py-0.5" />
-        <InstantSearch placeholder="Search for product, brand & more" />
+      {/* Phones: delivery postcode row */}
+      <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 py-1 md:hidden">
+        <DeliverTo inline className="flex w-full py-0.5" />
       </div>
 
-      {/* Bottom Header - category bar (laptop/desktop only; phones use the ☰ menu) */}
-      <div className="hidden border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)] md:block">
-        <div className="container mx-auto px-2 md:px-4">
-          <nav className="flex h-10 items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12 md:justify-center">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/products?category=${cat.slug}`}
-                className="px-3 py-1.5 text-sm transition-colors whitespace-nowrap hover:text-[#5a4fcf]"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </nav>
+      {/* Search bar: opens from the search icon. Categories live in the ☰ menu. */}
+      {searchOpen && (
+        <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 py-2">
+          <InstantSearch className="mx-auto max-w-2xl" placeholder="Search for product, brand & more" autoFocus onClose={() => setSearchOpen(false)} />
         </div>
-      </div>
+      )}
     </header>
   );
 }
