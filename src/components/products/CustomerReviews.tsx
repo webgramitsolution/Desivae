@@ -499,8 +499,8 @@ export function CustomerReviews({
                 : "No reviews yet"}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">Sort by:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="whitespace-nowrap text-xs text-muted-foreground">Sort by:</span>
             <Select
               value={sort}
               onValueChange={(v) => {

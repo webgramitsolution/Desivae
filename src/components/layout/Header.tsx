@@ -63,7 +63,7 @@ export function Header() {
       {/* Main Header - White/Card */}
       <div className="bg-[#e6e8ff]">
         <div className="container mx-auto px-3 sm:px-4">
-          <div className="flex items-center gap-2 sm:gap-5 h-14 sm:h-[72px]">
+          <div className="flex items-center gap-1 sm:gap-5 h-14 sm:h-[72px]">
             {/* Mobile Menu */}
             <Sheet 
               open={isOpen} 
@@ -189,7 +189,7 @@ export function Header() {
             <div className="flex-1" />
 
             {/* Search toggle, Country / currency, Account, Cart */}
-            <div className="flex items-center gap-1 sm:gap-3">
+            <div className="flex items-center gap-0.5 sm:gap-3">
               <button
                 type="button"
                 aria-label={searchOpen ? "Close search" : "Search"}
@@ -202,12 +202,12 @@ export function Header() {
               <CountrySelect />
               <WishlistLink />
 
-              {/* User Menu */}
+              {/* User Menu (hidden on phones: the bottom bar has Account, the ☰ menu has sign in / logout) */}
               {!isLoading && (
                 user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button aria-label="Account menu" className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
+                      <button aria-label="Account menu" className="hidden h-10 items-center sm:flex gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
                         <UserRound className="h-5 w-5" strokeWidth={1.75} />
                         <span className="hidden sm:inline">Account</span>
                         <ChevronDown className="hidden h-3.5 w-3.5 sm:block" />
@@ -251,7 +251,7 @@ export function Header() {
                   <Link
                     to="/login"
                     aria-label="Login or register"
-                    className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60"
+                    className="hidden h-10 items-center sm:flex gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60"
                   >
                     <UserRound className="h-5 w-5" strokeWidth={1.75} />
                     <span className="hidden sm:inline">Login</span>
@@ -299,7 +299,7 @@ function CountrySelect() {
         >
           <CountryFlag code={country} />
           <span>{current.short}<span className="hidden sm:inline">&nbsp;{current.symbol}</span></span>
-          <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
+          <ChevronDown className="hidden h-3.5 w-3.5 transition-transform sm:block group-data-[state=open]:rotate-180" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" collisionPadding={8} className="max-h-80 w-48 overflow-y-auto p-0">
