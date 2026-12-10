@@ -406,12 +406,12 @@ export function SupportWidget() {
       {products.map((p) => {
         const price = (p.guest_price ?? 0) > 0 ? p.guest_price! : p.retail_price ?? 0;
         return (
-          <Link key={p.id} to={`/product/${p.slug}`} onClick={() => setOpen(false)} className="w-28 shrink-0 rounded-xl bg-white p-2 ring-1 ring-[#e7e5f5]">
-            <div className="aspect-square overflow-hidden rounded-lg bg-[#f7f6ff]">
+          <Link key={p.id} to={`/product/${p.slug}`} onClick={() => setOpen(false)} className="w-28 shrink-0 rounded-xl bg-white p-2 ring-1 ring-[#eee6ec]">
+            <div className="aspect-square overflow-hidden rounded-lg bg-[#fbf8fa]">
               {p.images?.[0] && <SignedImage src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover" />}
             </div>
-            <p className="mt-1.5 line-clamp-2 text-[11px] font-medium leading-tight text-[#1b1740]">{p.name}</p>
-            {price > 0 && <p className="mt-0.5 text-[11px] font-semibold text-[#5a4fcf]">{formatPrice(price)}</p>}
+            <p className="mt-1.5 line-clamp-2 text-[11px] font-medium leading-tight text-[#2a0222]">{p.name}</p>
+            {price > 0 && <p className="mt-0.5 text-[11px] font-semibold text-[#4f0341]">{formatPrice(price)}</p>}
           </Link>
         );
       })}
@@ -432,7 +432,7 @@ export function SupportWidget() {
         type="button"
         onClick={() => { setOpen(true); setUnread(0); }}
         aria-label={unread ? `Open support chat, ${unread} new messages` : "Open support chat"}
-        className="fixed bottom-20 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#5a4fcf] text-white shadow-[0_10px_24px_-8px_rgba(90,79,207,0.7)] transition-transform hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#4f0341] text-white shadow-[0_10px_24px_-8px_rgba(79,3,65,0.7)] transition-transform hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
       >
         <Headphones className="h-6 w-6" />
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#e5484d] px-1 text-[11px] font-semibold">{unread}</span>}
@@ -443,9 +443,9 @@ export function SupportWidget() {
   return (
     <section
       aria-label="Customer support"
-      className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-white md:inset-auto md:bottom-6 md:right-6 md:h-[600px] md:max-h-[calc(100dvh-3rem)] md:w-[380px] md:rounded-2xl md:border md:border-[#e7e5f5] md:shadow-[0_24px_60px_-20px_rgba(27,23,64,0.35)]"
+      className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-white md:inset-auto md:bottom-6 md:right-6 md:h-[600px] md:max-h-[calc(100dvh-3rem)] md:w-[380px] md:rounded-2xl md:border md:border-[#eee6ec] md:shadow-[0_24px_60px_-20px_rgba(27,23,64,0.35)]"
     >
-      <header className="flex shrink-0 items-center gap-2 bg-[#5a4fcf] px-4 py-3 text-white">
+      <header className="flex shrink-0 items-center gap-2 bg-[#4f0341] px-4 py-3 text-white">
         {view === "voice" ? (
           <button type="button" onClick={endVoice} aria-label="Back to chat" className="-ml-1 grid h-8 w-8 place-items-center rounded-full hover:bg-white/15"><ArrowLeft className="h-5 w-5" /></button>
         ) : (
@@ -459,26 +459,26 @@ export function SupportWidget() {
       {view === "voice" ? (
         <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-white px-5 py-5 text-center [&>*]:shrink-0">
           <div className="flex w-full justify-center">
-            <span className="rounded-full bg-[#ebe7ff] px-5 py-1.5 text-base font-semibold tabular-nums text-[#1b1740]">{clock(seconds)}</span>
+            <span className="rounded-full bg-[#f3e8f0] px-5 py-1.5 text-base font-semibold tabular-nums text-[#2a0222]">{clock(seconds)}</span>
           </div>
 
           <button type="button" onClick={interrupt} aria-label={phase === "speaking" ? "Stop speaking and listen" : "Microphone"} className={cn("relative grid shrink-0 place-items-center rounded-full transition-all", voiceProducts ? "mt-2 h-20 w-20" : "mt-7 h-44 w-44")}>
-            <span className={cn("absolute inset-0 rounded-full bg-[#5a4fcf]/10", phase === "listening" && "animate-ping [animation-duration:1.8s]")} />
-            <span className="absolute inset-0 rounded-full bg-[#5a4fcf]/[0.07]" />
-            <span className={cn("absolute rounded-full bg-[#5a4fcf]/15", voiceProducts ? "inset-2" : "inset-5")} />
-            <span className={cn("relative grid place-items-center rounded-full text-white transition-all", voiceProducts ? "h-12 w-12" : "h-20 w-20", micOff ? "bg-[#8a85a6]" : "bg-[#5a4fcf]")}>
+            <span className={cn("absolute inset-0 rounded-full bg-[#4f0341]/10", phase === "listening" && "animate-ping [animation-duration:1.8s]")} />
+            <span className="absolute inset-0 rounded-full bg-[#4f0341]/[0.07]" />
+            <span className={cn("absolute rounded-full bg-[#4f0341]/15", voiceProducts ? "inset-2" : "inset-5")} />
+            <span className={cn("relative grid place-items-center rounded-full text-white transition-all", voiceProducts ? "h-12 w-12" : "h-20 w-20", micOff ? "bg-[#8a85a6]" : "bg-[#4f0341]")}>
               {micOff ? <MicOff className={voiceProducts ? "h-5 w-5" : "h-8 w-8"} /> : phase === "speaking" ? <Volume2 className={voiceProducts ? "h-5 w-5" : "h-8 w-8"} /> : <Mic className={voiceProducts ? "h-5 w-5" : "h-8 w-8"} />}
             </span>
           </button>
 
-          <p className={cn("text-base font-semibold text-[#1b1740]", voiceProducts ? "mt-2" : "mt-5")} aria-live="polite">
+          <p className={cn("text-base font-semibold text-[#2a0222]", voiceProducts ? "mt-2" : "mt-5")} aria-live="polite">
             {micOff ? "Microphone off" : phase === "listening" ? "Listening..." : phase === "speaking" ? "Speaking..." : phase === "thinking" ? "One moment..." : "Paused"}
           </p>
           <div className={cn("flex items-center gap-1", voiceProducts ? "mt-1 h-5" : "mt-3 h-8")} aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
               <span
                 key={i}
-                className={cn("w-1 rounded-full bg-[#5a4fcf]", phase === "listening" || phase === "speaking" ? "animate-pulse" : "opacity-30")}
+                className={cn("w-1 rounded-full bg-[#4f0341]", phase === "listening" || phase === "speaking" ? "animate-pulse" : "opacity-30")}
                 style={{ height: `${voiceProducts ? 4 + ((i * 7) % 5) * 3 : 8 + ((i * 7) % 5) * 5}px`, animationDelay: `${(i % 6) * 120}ms` }}
               />
             ))}
@@ -486,20 +486,20 @@ export function SupportWidget() {
           {voiceNote && <p className="mt-2 text-xs text-[#b4441b]">{voiceNote}</p>}
           {heard && phase !== "speaking" && <p className="mt-3 max-w-full text-sm italic text-[#5f5a7a]">“{heard}”</p>}
           {lastBot && (phase === "speaking" || !heard) && (
-            <p className="mt-3 line-clamp-4 max-w-full whitespace-pre-line text-[15px] text-[#1b1740]" aria-live="polite">{lastBot.text}</p>
+            <p className="mt-3 line-clamp-4 max-w-full whitespace-pre-line text-[15px] text-[#2a0222]" aria-live="polite">{lastBot.text}</p>
           )}
           {noVoice && phase !== "listening" && <p className="mt-1 text-xs text-[#5f5a7a]">This device has no voice for this language, so the reply is shown here.</p>}
           {voiceProducts && productRow(voiceProducts)}
 
           {conv?.needs_agent && <p className="mt-2 text-xs text-[#5f5a7a]">Ticket #{conv.ticket_no}: what you say is sent to our support team as text.</p>}
 
-          <div className="mt-auto grid w-full grid-cols-3 gap-2 pt-6 text-xs font-medium text-[#1b1740]">
+          <div className="mt-auto grid w-full grid-cols-3 gap-2 pt-6 text-xs font-medium text-[#2a0222]">
             <button type="button" onClick={toggleMic} disabled={!canListen} className="flex flex-col items-center gap-1.5 disabled:opacity-40">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f3f1fb]">{micOff ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f9f5f8]">{micOff ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</span>
               {micOff ? "Unmute" : "Mute"}
             </button>
             <button type="button" onClick={toggleSpeaker} className="flex flex-col items-center gap-1.5">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f3f1fb]">{speakerOff ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f9f5f8]">{speakerOff ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</span>
               Speaker
             </button>
             <button type="button" onClick={endVoice} className="flex flex-col items-center gap-1.5">
@@ -511,10 +511,16 @@ export function SupportWidget() {
       ) : (
         <>
           <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4">
-            <div className="relative -mx-4 -mt-4 flex h-44 items-end justify-center overflow-hidden bg-gradient-to-b from-[#e4defd] to-[#f6f4ff]">
-              <span aria-hidden="true" className="absolute left-1/2 top-6 h-32 w-32 -translate-x-1/2 rounded-full bg-white/60" />
-              <img src="/cdn/support-agent.webp" alt="desivae support agent" width={201} height={200} className="relative h-40 w-auto" />
-              <p className="absolute bottom-3 right-4 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#1b1740] shadow-sm">
+            {/* Photo-free welcome strip: brand mark, a line of help text and the online badge */}
+            <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-black/10 bg-[#f9f9f9] px-4 py-5">
+              <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-full bg-primary text-white">
+                <Headphones className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-['Jost',system-ui,sans-serif] text-lg leading-none tracking-[0.06em] text-black" aria-label="desivae">DЄSIVAЄ.</span>
+                <span className="mt-1.5 block text-xs text-black/70">Orders, delivery, returns and coupons — ask us anything.</span>
+              </span>
+              <p className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-black ring-1 ring-black/10">
                 <span className="h-2 w-2 rounded-full bg-[#30a46c]" /> Online
               </p>
             </div>
@@ -522,27 +528,27 @@ export function SupportWidget() {
               <p className="text-center text-xs text-[#5f5a7a]">Ticket #{conv.ticket_no} · {conv.status === "resolved" ? "Resolved" : "With our support team"}</p>
             )}
 
-            <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-md bg-[#f3f1fb] px-4 py-2.5 text-[15px] text-[#1b1740]">{reply(lang, "greet")}</p>
+            <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-md bg-[#f9f5f8] px-4 py-2.5 text-[15px] text-[#2a0222]">{reply(lang, "greet")}</p>
 
             <button
               type="button"
               onClick={startVoice}
               disabled={!canListen}
-              className="flex w-full items-center gap-3 rounded-2xl bg-[#ebe7ff] p-3.5 text-left transition-colors hover:bg-[#e2ddff] disabled:opacity-60"
+              className="flex w-full items-center gap-3 rounded-2xl bg-[#f3e8f0] p-3.5 text-left transition-colors hover:bg-[#f0e2ec] disabled:opacity-60"
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#5a4fcf] text-white"><Mic className="h-5 w-5" /></span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#4f0341] text-white"><Mic className="h-5 w-5" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-[#1b1740]">Tap to speak</span>
+                <span className="block text-[15px] font-semibold text-[#2a0222]">Tap to speak</span>
                 <span className="block text-xs text-[#5f5a7a]">{canListen ? "(Voice Chat)" : "Voice chat is not supported in this browser"}</span>
               </span>
               <span className="flex h-8 items-center gap-[3px]" aria-hidden="true">
-                {WAVE.map((h, i) => <span key={i} className="w-[3px] rounded-full bg-[#5a4fcf]/60" style={{ height: h }} />)}
+                {WAVE.map((h, i) => <span key={i} className="w-[3px] rounded-full bg-[#4f0341]/60" style={{ height: h }} />)}
               </span>
             </button>
 
             <div className="grid grid-cols-3 gap-2">
               {CHIPS.map(([label, message]) => (
-                <button key={label} type="button" onClick={() => void send(message, false)} className="rounded-xl border border-[#e7e5f5] bg-white px-1 py-2 text-[13px] font-medium text-[#1b1740] hover:border-[#5a4fcf]">
+                <button key={label} type="button" onClick={() => void send(message, false)} className="rounded-xl border border-[#eee6ec] bg-white px-1 py-2 text-[13px] font-medium text-[#2a0222] hover:border-[#4f0341]">
                   {label}
                 </button>
               ))}
@@ -550,18 +556,18 @@ export function SupportWidget() {
 
             {messages.map((m) => (
               <div key={m.id} className={cn("flex flex-col", m.from === "me" ? "items-end" : "items-start")}>
-                {m.from === "agent" && <span className="mb-0.5 text-[11px] font-medium text-[#5a4fcf]">Support agent</span>}
-                <p className={cn("max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "rounded-tr-md bg-[#5a4fcf] text-white" : "rounded-tl-md bg-[#f3f1fb] text-[#1b1740]")}>
+                {m.from === "agent" && <span className="mb-0.5 text-[11px] font-medium text-[#4f0341]">Support agent</span>}
+                <p className={cn("max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "rounded-tr-md bg-[#4f0341] text-white" : "rounded-tl-md bg-[#f9f5f8] text-[#2a0222]")}>
                   {m.text}
                 </p>
                 {m.products && productRow(m.products)}
                 {m.actions && (
                   <div className="mt-2 flex gap-2">
                     {m.actions.includes("agent") && !conv?.needs_agent && (
-                      <button type="button" onClick={() => void send("Talk to an agent", false)} className="rounded-full bg-[#5a4fcf] px-3 py-1.5 text-xs font-medium text-white">Talk to Agent</button>
+                      <button type="button" onClick={() => void send("Talk to an agent", false)} className="rounded-full bg-[#4f0341] px-3 py-1.5 text-xs font-medium text-white">Talk to Agent</button>
                     )}
                     {m.actions.includes("login") && !userId && (
-                      <Link to={loginHref} onClick={() => setOpen(false)} className="rounded-full bg-[#5a4fcf] px-3 py-1.5 text-xs font-medium text-white">Log in</Link>
+                      <Link to={loginHref} onClick={() => setOpen(false)} className="rounded-full bg-[#4f0341] px-3 py-1.5 text-xs font-medium text-white">Log in</Link>
                     )}
                   </div>
                 )}
@@ -570,18 +576,18 @@ export function SupportWidget() {
             ))}
 
             {typing && (
-              <p className="flex w-fit gap-1 rounded-2xl rounded-tl-md bg-[#f3f1fb] px-4 py-3" aria-label="Typing">
+              <p className="flex w-fit gap-1 rounded-2xl rounded-tl-md bg-[#f9f5f8] px-4 py-3" aria-label="Typing">
                 {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8a85a6]" style={{ animationDelay: `${i * 150}ms` }} />)}
               </p>
             )}
 
             {conv?.status === "resolved" && (
-              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#f3f1fb] px-3.5 py-2.5 text-sm text-[#1b1740]">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#f9f5f8] px-3.5 py-2.5 text-sm text-[#2a0222]">
                 {conv.rating ? "Thank you for your feedback." : "Was this chat helpful?"}
                 {!conv.rating && (
                   <span className="flex gap-2">
-                    <button type="button" onClick={() => void rate(5)} aria-label="Yes, helpful" className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[#e7e5f5] hover:text-[#30a46c]"><ThumbsUp className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => void rate(1)} aria-label="No, not helpful" className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[#e7e5f5] hover:text-[#e5484d]"><ThumbsDown className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => void rate(5)} aria-label="Yes, helpful" className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[#eee6ec] hover:text-[#30a46c]"><ThumbsUp className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => void rate(1)} aria-label="No, not helpful" className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[#eee6ec] hover:text-[#e5484d]"><ThumbsDown className="h-4 w-4" /></button>
                   </span>
                 )}
               </div>
@@ -599,19 +605,19 @@ export function SupportWidget() {
                 placeholder="Type a message..."
                 maxLength={1000}
                 aria-label="Message"
-                className="h-12 min-w-0 flex-1 rounded-xl border border-[#e7e5f5] bg-white px-4 text-[15px] outline-none focus:border-[#5a4fcf]"
+                className="h-12 min-w-0 flex-1 rounded-xl border border-[#eee6ec] bg-white px-4 text-[15px] outline-none focus:border-[#4f0341]"
               />
-              <button type="submit" disabled={!input.trim()} aria-label="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#5a4fcf] text-white disabled:opacity-50"><ChevronRight className="h-6 w-6" /></button>
+              <button type="submit" disabled={!input.trim()} aria-label="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#4f0341] text-white disabled:opacity-50"><ChevronRight className="h-6 w-6" /></button>
             </div>
             <div className="mt-3 flex items-center justify-center gap-3">
-              <button type="button" onClick={() => setMenu((v) => !v)} aria-label="More options" aria-expanded={menu} className="grid h-9 w-9 place-items-center rounded-full text-[#5a4fcf] hover:bg-[#f3f1fb]"><Settings className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setMenu((v) => !v)} aria-label="More options" aria-expanded={menu} className="grid h-9 w-9 place-items-center rounded-full text-[#4f0341] hover:bg-[#f9f5f8]"><Settings className="h-5 w-5" /></button>
             </div>
             {menu && (
-              <div className="absolute bottom-14 right-4 z-10 w-52 overflow-hidden rounded-xl border border-[#e7e5f5] bg-white py-1 text-sm shadow-[0_12px_30px_-12px_rgba(27,23,64,0.35)]">
+              <div className="absolute bottom-14 right-4 z-10 w-52 overflow-hidden rounded-xl border border-[#eee6ec] bg-white py-1 text-sm shadow-[0_12px_30px_-12px_rgba(27,23,64,0.35)]">
                 {MORE.map(([label, message]) => (
-                  <button key={label} type="button" onClick={() => { setMenu(false); void send(message, false); }} className="block w-full px-3.5 py-2 text-left text-[#1b1740] hover:bg-[#f3f1fb]">{label}</button>
+                  <button key={label} type="button" onClick={() => { setMenu(false); void send(message, false); }} className="block w-full px-3.5 py-2 text-left text-[#2a0222] hover:bg-[#f9f5f8]">{label}</button>
                 ))}
-                <button type="button" onClick={newChat} className="block w-full border-t border-[#e7e5f5] px-3.5 py-2 text-left text-[#1b1740] hover:bg-[#f3f1fb]">Start new chat</button>
+                <button type="button" onClick={newChat} className="block w-full border-t border-[#eee6ec] px-3.5 py-2 text-left text-[#2a0222] hover:bg-[#f9f5f8]">Start new chat</button>
               </div>
             )}
           </form>

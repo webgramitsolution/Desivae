@@ -1,11 +1,11 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { 
   Menu, MessageSquare, LogOut, 
   LayoutDashboard, ChevronDown, ChevronRight,
-  LifeBuoy, UserRound, Heart, X, Search
+  LifeBuoy, UserRound, Heart, X, Search, ArrowRight
 } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 
@@ -16,11 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { InstantSearch } from "@/components/search/InstantSearch";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
-const DEFAULT_LOGO_URL = "/cdn/desivae-logo-clear.webp";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
-import { SignedImage } from "@/components/common/SignedImage";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +30,7 @@ import {
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const categories = useMenuCategories();
   const [logoUrl, setLogoUrl] = useState("");
   const currentPath = useLocation().pathname;
@@ -55,15 +53,19 @@ export function Header() {
   // Location detection removed per request
 
   return (
-    <header className="sticky top-0 left-0 right-0 z-50 bg-card shadow-sm">
+    <header className="sticky top-0 left-0 right-0 z-50 bg-white shadow-[0_0_10px_rgba(0,0,0,0.2)]">
 
-      {/* Top Announcement Header */}
-      <AnnouncementBar />
+      {/* Top bar: tagline left, one static line in the centre, shopping country right */}
+      <div className="flex h-7 items-center gap-3 bg-primary px-3 text-white sm:px-5">
+        <span className="hidden flex-1 text-[10px] font-semibold uppercase tracking-[1.2px] md:block">Shipped from India</span>
+        <span className="min-w-0 flex-1 truncate text-xs md:flex-none md:text-center">Authentic Indian products, delivered worldwide</span>
+        <span className="flex justify-end md:flex-1"><CountrySelect /></span>
+      </div>
 
       {/* Main Header - White/Card */}
-      <div className="bg-[#e6e8ff]">
-        <div className="container mx-auto px-3 sm:px-4">
-          <div className="flex items-center gap-1 sm:gap-5 h-14 sm:h-[72px]">
+      <div className="bg-white">
+        <div className="px-3 sm:px-5">
+          <div className="flex items-center gap-1 sm:gap-4 h-14 lg:h-[56px]">
             {/* Mobile Menu */}
             <Sheet 
               open={isOpen} 
@@ -81,125 +83,111 @@ export function Header() {
               }}
             >
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="-ml-1.5 flex-shrink-0 h-9 w-9" aria-label="Open menu">
+                <Button variant="ghost" size="icon" className="-ml-1.5 flex-shrink-0 h-9 w-9 lg:hidden" aria-label="Open menu">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] bg-card p-0 text-foreground">
-                <div className="flex flex-col h-full">
-                  {/* Menu banner: brand panel with the logo, links to all products */}
-                  <Link
-                    to="/products"
-                    onClick={() => setIsOpen(false)}
-                    className="phone-auth-shell flex items-center gap-3 px-4 py-5 text-white"
-                  >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-md">
-                      <img src="/cdn/desivae-logo-clear.webp" alt="" className="h-9 w-9 object-contain" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-base font-bold leading-tight">Shop desivae</span>
-                      <span className="block text-xs text-white/80">Authentic Indian products, delivered worldwide</span>
-                    </span>
-                  </Link>
+              <SheetContent side="left" className="w-[300px] max-w-[85vw] border-0 bg-white p-0 text-black">
+                <div className="flex h-full flex-col">
+                  {/* Wordmark; the sheet's own close button sits top right */}
+                  <div className="flex h-14 flex-shrink-0 items-center border-b border-black/10 px-5">
+                    <Link to="/" onClick={() => setIsOpen(false)} aria-label="desivae home" className="font-['Jost',system-ui,sans-serif] text-[21px] leading-none tracking-[0.06em] text-black">
+                      <span aria-hidden="true">DЄSIVAЄ.</span>
+                    </Link>
+                  </div>
 
-                {/* Mobile Search */}
-                   <div className="p-3 border-b border-border bg-card">
-                     <InstantSearch className="[&_input]:bg-card [&_input]:text-foreground [&_input::placeholder]:text-muted-foreground" onClose={() => setIsOpen(false)} autoFocus={false} mobileMenuOpen={isOpen} />
-                   </div>
-
-                  {/* Mobile Nav: categories */}
-                  <nav className="flex-1 p-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                     <p className="px-3 text-xs font-semibold text-foreground uppercase mb-2">Categories</p>
-                    <div className="divide-y divide-border border-y border-border">
+                  {/* Categories, then help */}
+                  <nav className="flex-1 overflow-y-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div className="divide-y divide-black/10 border-b border-black/10">
+                      <Link to="/products" onClick={() => setIsOpen(false)} className="flex items-center justify-between py-3.5 text-[12px] font-semibold uppercase tracking-[1.2px] text-black">
+                        Shop all
+                        <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                      </Link>
                       {categories.map((cat) => (
-                        <Link
-                          key={cat.id}
-                          to={`/products?category=${cat.slug}`}
-                          onClick={() => setIsOpen(false)}
-                           className="group flex items-center justify-between px-3 py-3 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground"
-                        >
+                        <Link key={cat.id} to={`/products?category=${cat.slug}`} onClick={() => setIsOpen(false)} className="flex items-center justify-between py-3.5 text-[12px] font-semibold uppercase tracking-[1.2px] text-black">
                           {cat.name}
-                           <ChevronRight className="h-4 w-4 text-foreground transition-colors group-hover:text-accent-foreground group-active:text-accent-foreground" />
+                          <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
                         </Link>
                       ))}
                     </div>
-
-
-                     <p className="px-3 mt-4 text-xs font-semibold text-foreground uppercase mb-2">Support</p>
-                    <div className="divide-y divide-border border-y border-border">
-                      <Link
-                        to="/help"
-                        onClick={() => setIsOpen(false)}
-                         className="group flex items-center justify-between px-3 py-3 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground"
-                      >
-                        <span className="flex items-center gap-2">
-                           <LifeBuoy className="h-4 w-4 text-accent transition-colors group-hover:text-accent-foreground group-active:text-accent-foreground" /> Help &amp; FAQ
-                        </span>
-                         <ChevronRight className="h-4 w-4 text-foreground transition-colors group-hover:text-accent-foreground group-active:text-accent-foreground" />
-                      </Link>
+                    <div className="space-y-4 py-5 text-sm">
+                      <Link to="/wishlist" onClick={() => setIsOpen(false)} className="block">Wishlist</Link>
+                      <Link to="/help" onClick={() => setIsOpen(false)} className="block">Help &amp; FAQ</Link>
+                      <Link to="/about-us" onClick={() => setIsOpen(false)} className="block">About us</Link>
                     </div>
                   </nav>
 
-
-                  {/* Mobile Footer */}
-                  <div className="p-3 border-t border-border bg-secondary/30">
+                  {/* Account footer: phones only (the header has no account button there); larger screens use the header */}
+                  <div className="flex-shrink-0 space-y-2 border-t border-black/10 bg-[#f9f9f9] p-5 sm:hidden">
                     {user ? (
-                      <div className="space-y-2">
-                        <Link to={role === "admin" ? "/admin" : "/dashboard"} onClick={() => setIsOpen(false)}>
-                          <Button variant="outline" className="w-full justify-start gap-2 h-9 text-sm">
-                            <LayoutDashboard className="h-4 w-4" />
-                            {role === "admin" ? "Admin Panel" : "My Dashboard"}
-                          </Button>
+                      <>
+                        <Link to={role === "admin" ? "/admin" : "/dashboard"} onClick={() => setIsOpen(false)} className="flex h-11 w-full items-center justify-center rounded-full text-[11px] font-semibold uppercase tracking-[1.2px] transition-colors bg-primary text-white">
+                          {role === "admin" ? "Admin panel" : "My account"}
                         </Link>
-                        <Button onClick={() => { setIsOpen(false); navigate("/"); signOut(); }} variant="destructive" className="w-full h-9 text-sm">
-                          <LogOut className="h-4 w-4 mr-2" />
-                          Logout
-                        </Button>
-                      </div>
+                        <button type="button" onClick={() => { setIsOpen(false); navigate("/"); signOut(); }} className="flex h-11 w-full items-center justify-center rounded-full text-[11px] font-semibold uppercase tracking-[1.2px] transition-colors border-2 border-black text-black">
+                          Log out
+                        </button>
+                      </>
                     ) : (
-                      <Link to="/login" onClick={() => setIsOpen(false)}>
-                        <Button className="w-full bg-accent hover:bg-accent-hover h-9 text-sm">
-                          Sign In / Register
-                        </Button>
-                      </Link>
+                      <>
+                        <Link to="/login" onClick={() => setIsOpen(false)} className="flex h-11 w-full items-center justify-center rounded-full text-[11px] font-semibold uppercase tracking-[1.2px] transition-colors bg-primary text-white">
+                          Sign in
+                        </Link>
+                        <Link to="/signup" onClick={() => setIsOpen(false)} className="flex h-11 w-full items-center justify-center rounded-full text-[11px] font-semibold uppercase tracking-[1.2px] transition-colors border-2 border-black text-black">
+                          Create account
+                        </Link>
+                      </>
                     )}
                   </div>
                 </div>
               </SheetContent>
             </Sheet>
 
-            {/* Logo - left */}
-            <Link to="/" className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-              {/* Mobile (phone) logo */}
-              <SignedImage
-                src={DEFAULT_LOGO_URL}
-                alt="desivae"
-                data-keep-src="true"
-                className="h-7 w-auto object-contain mix-blend-multiply sm:hidden"
-              />
-              {/* Desktop & tablet logo */}
-              <img
-                src={DEFAULT_LOGO_URL}
-                alt="desivae"
-                data-keep-src="true"
-                className="hidden h-10 w-auto object-contain mix-blend-multiply sm:block"
-              />
+            {/* Logo: text wordmark */}
+            <Link to="/" aria-label="desivae home" className="flex-shrink-0 font-['Jost',system-ui,sans-serif] text-[21px] font-normal leading-none tracking-[0.06em] text-black lg:text-[31px]">
+              {/* Rounded E (Є) gives the wordmark its look; the link label carries the real name */}
+              <span aria-hidden="true">DЄSIVAЄ.</span>
             </Link>
 
-            <div className="flex-1" />
+            {/* Desktop: categories inline in the header; smaller screens use the ☰ menu */}
+            <nav ref={navRef} aria-label="Categories" className="hidden min-w-0 flex-1 items-stretch self-stretch overflow-x-auto pl-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex">
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/products?category=${cat.slug}`}
+                  className="flex items-center whitespace-nowrap border-b-2 border-transparent px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-[1.2px] text-black transition-colors hover:border-black xl:px-2.5"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </nav>
+            <button
+              type="button"
+              aria-label="More categories"
+              onClick={() => {
+                const nav = navRef.current;
+                if (!nav) return;
+                // At the end, go back to the start
+                const atEnd = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4;
+                nav.scrollTo({ left: atEnd ? 0 : nav.scrollLeft + nav.clientWidth * 0.7, behavior: "smooth" });
+              }}
+              className="hidden h-10 w-8 flex-shrink-0 items-center justify-center text-black transition-opacity hover:opacity-60 lg:flex"
+            >
+              <ArrowRight className="h-5 w-5" strokeWidth={1.5} />
+            </button>
+            <div className="flex-1 lg:hidden" />
 
-            {/* Search toggle, Country / currency, Account, Cart */}
-            <div className="flex items-center gap-0.5 sm:gap-3">
+            {/* Search toggle, Country / currency, Account, Cart (icons only) */}
+            <div className="flex flex-shrink-0 items-center gap-0.5 sm:gap-1.5">
               <button
                 type="button"
                 aria-label={searchOpen ? "Close search" : "Search"}
                 aria-expanded={searchOpen}
                 onClick={() => setSearchOpen((o) => !o)}
-                className="flex h-10 items-center rounded-md px-1.5 text-foreground transition-colors hover:bg-white/60"
+                className="flex h-10 w-9 items-center justify-center text-black transition-opacity hover:opacity-60"
               >
-                {searchOpen ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Search className="h-5 w-5" strokeWidth={1.75} />}
+                <Search className="h-6 w-6" strokeWidth={1.5} />
               </button>
-              <CountrySelect />
               <WishlistLink />
 
               {/* User Menu (hidden on phones: the bottom bar has Account, the ☰ menu has sign in / logout) */}
@@ -207,10 +195,8 @@ export function Header() {
                 user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button aria-label="Account menu" className="hidden h-10 items-center sm:flex gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
-                        <UserRound className="h-5 w-5" strokeWidth={1.75} />
-                        <span className="hidden sm:inline">Account</span>
-                        <ChevronDown className="hidden h-3.5 w-3.5 sm:block" />
+                      <button aria-label="Account menu" className="hidden sm:flex h-10 w-9 items-center justify-center text-black transition-opacity hover:opacity-60">
+                        <UserRound className="h-6 w-6" strokeWidth={1.5} />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-52">
@@ -251,10 +237,9 @@ export function Header() {
                   <Link
                     to="/login"
                     aria-label="Login or register"
-                    className="hidden h-10 items-center sm:flex gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60"
+                    className="hidden sm:flex h-10 w-9 items-center justify-center text-black transition-opacity hover:opacity-60"
                   >
-                    <UserRound className="h-5 w-5" strokeWidth={1.75} />
-                    <span className="hidden sm:inline">Login</span>
+                    <UserRound className="h-6 w-6" strokeWidth={1.5} />
                   </Link>
                 )
               )}
@@ -265,10 +250,19 @@ export function Header() {
         </div>
       </div>
 
-      {/* Search bar: opens from the search icon. Categories live in the ☰ menu. */}
+      {/* Search panel: opens from the search icon; big pill field with its own close button */}
       {searchOpen && (
-        <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 py-2">
-          <InstantSearch className="mx-auto max-w-2xl" placeholder="Search for product, brand & more" autoFocus onClose={() => setSearchOpen(false)} />
+        <div className="flex items-center gap-2 bg-[#f9f9f9] px-3 py-3 sm:gap-4 sm:px-[30px] sm:py-4">
+          <InstantSearch
+            className="min-w-0 flex-1 [&_input]:!h-12 [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-white [&_input]:!ring-0 [&_input]:!ring-offset-0 [&_input]:!pl-5 [&_input]:!text-lg [&_input]:!shadow-none sm:[&_input]:!h-[58px] sm:[&_input]:!pl-6 sm:[&_input]:!text-[28px] lg:[&_input]:!text-4xl"
+            placeholder="Find a product"
+            staticPlaceholder
+            autoFocus
+            onClose={() => setSearchOpen(false)}
+          />
+          <button type="button" aria-label="Close search" onClick={() => setSearchOpen(false)} className="flex h-10 w-10 flex-shrink-0 items-center justify-center text-black transition-opacity hover:opacity-60">
+            <X className="h-7 w-7" strokeWidth={1.5} />
+          </button>
         </div>
       )}
     </header>
@@ -278,10 +272,10 @@ export function Header() {
 function WishlistLink() {
   const count = useWishlist().ids.length;
   return (
-    <Link to="/wishlist" aria-label={`Wishlist, ${count} items`} className="relative flex h-10 items-center rounded-md px-1.5 text-foreground transition-colors hover:bg-white/60">
-      <Heart className="h-5 w-5" strokeWidth={1.75} />
+    <Link to="/wishlist" aria-label={`Wishlist, ${count} items`} className="relative flex h-10 w-9 items-center justify-center text-black transition-opacity hover:opacity-60">
+      <Heart className="h-6 w-6" strokeWidth={1.5} />
       {count > 0 && (
-        <span className="absolute -right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#5a4fcf] px-1 text-[10px] font-semibold text-white">{count}</span>
+        <span className="absolute -right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#4f0341] px-1 text-[10px] font-semibold text-white">{count}</span>
       )}
     </Link>
   );
@@ -295,14 +289,13 @@ function CountrySelect() {
       <DropdownMenuTrigger asChild>
         <button
           aria-label={`Shopping in ${current.name}. Change country`}
-          className="group flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1 text-sm font-semibold text-foreground transition-colors hover:bg-white/60 sm:gap-1.5 sm:px-1.5"
+          className="group flex h-7 shrink-0 items-center gap-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[1.2px] text-white transition-opacity hover:opacity-80"
         >
-          <CountryFlag code={country} />
-          <span>{current.short}<span className="hidden sm:inline">&nbsp;{current.symbol}</span></span>
-          <ChevronDown className="hidden h-3.5 w-3.5 transition-transform sm:block group-data-[state=open]:rotate-180" />
+          <span>{current.short}/{current.currency}</span>
+          <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]:rotate-180" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" collisionPadding={8} className="max-h-80 w-48 overflow-y-auto p-0">
+      <DropdownMenuContent align="end" collisionPadding={8} className="max-h-80 w-48 overflow-y-auto p-0">
         {(Object.keys(COUNTRIES) as CountryCode[]).map((code) => (
           <DropdownMenuItem
             key={code}

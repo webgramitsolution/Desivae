@@ -27,6 +27,8 @@ interface InstantSearchProps {
   onClose?: () => void;
   autoFocus?: boolean;
   mobileMenuOpen?: boolean;
+  /** Show the placeholder as given instead of the typing animation. */
+  staticPlaceholder?: boolean;
 }
 
 const SR: any =
@@ -72,7 +74,7 @@ function useTypingPlaceholder(fallback: string) {
   return text;
 }
 
-export function InstantSearch({ className, placeholder = "Search products...", onClose, autoFocus = false, mobileMenuOpen }: InstantSearchProps) {
+export function InstantSearch({ className, placeholder = "Search products...", onClose, autoFocus = false, mobileMenuOpen, staticPlaceholder = false }: InstantSearchProps) {
   const typedPlaceholder = useTypingPlaceholder(placeholder);
   useEffect(() => {
     const handleVoiceSearch = () => {
@@ -278,14 +280,14 @@ export function InstantSearch({ className, placeholder = "Search products...", o
             if (query.length > 0) setShowResults(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder={typedPlaceholder}
+          placeholder={staticPlaceholder ? placeholder : typedPlaceholder}
           aria-label={placeholder}
           role="combobox"
           aria-expanded={showResults}
           aria-controls="instant-search-listbox"
           aria-autocomplete="list"
           aria-activedescendant={activeIndex >= 0 ? options[activeIndex]?.id : undefined}
-          className="pl-3 pr-28 h-10 md:h-11 rounded-md bg-white border-[#5a4fcf]/70 focus-visible:ring-1 focus-visible:ring-[#5a4fcf] focus-visible:border-[#5a4fcf]"
+          className="pl-3 pr-28 h-10 md:h-11 rounded-md bg-white border-[#4f0341]/70 focus-visible:ring-1 focus-visible:ring-[#4f0341] focus-visible:border-[#4f0341]"
           autoFocus={autoFocus}
           tabIndex={0}
           onBlur={() => {
@@ -320,7 +322,7 @@ export function InstantSearch({ className, placeholder = "Search products...", o
             type="button"
             onClick={() => query.trim() && handleViewAll()}
             aria-label="Search"
-            className="flex h-8 w-9 items-center justify-center rounded-md bg-[#5a4fcf] text-white transition-colors hover:bg-[#4a3fbf]"
+            className="flex h-8 w-9 items-center justify-center rounded-md bg-[#4f0341] text-white transition-colors hover:bg-[#3a0230]"
           >
             <Search className="h-4 w-4" />
           </button>

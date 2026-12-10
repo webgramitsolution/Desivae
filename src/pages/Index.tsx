@@ -23,7 +23,7 @@ const Index = () => {
   const jsonLd = [
     SchemaGenerators.website("desivae", siteUrl),
     SchemaGenerators.localBusiness({
-      name: "desivae - A Divine Taste",
+      name: "desivae",
       url: siteUrl,
     }),
   ];
@@ -32,15 +32,15 @@ const Index = () => {
     <div className="min-h-screen bg-background relative">
       <ResponsiveDebug />
       <SEOHead
-        title="desivae — A Divine Taste | Temple Prasad & Devotional Offerings"
-        description="desivae delivers blessed temple prasad, mithai, dry fruit prasad and pooja samagri — devotional offerings crafted with purity and delivered with care across India."
-        keywords="desivae, temple prasad, mithai, dry fruit prasad, pooja samagri, devotional offerings, India"
+        title="desivae | Authentic Indian Food, Fashion & Pooja Essentials"
+        description="Shop authentic Indian food and snacks, clothing, beauty, home decor and pooja essentials at desivae. Shipped from India to the USA, UK, Canada and Australia."
+        keywords="desivae, Indian products online, Indian snacks, Indian sweets, Indian clothing, bridal wear, ayurvedic skincare, pooja essentials, home decor, Indian store USA, Indian store UK, Indian store Canada, Indian store Australia"
         jsonLd={jsonLd}
       />
       <Header />
       <SocialRail />
       <main className="pt-0">
-        <h1 className="sr-only">desivae: Blessed Temple Prasad & Devotional Offerings</h1>
+        <h1 className="sr-only">desivae: authentic Indian food, fashion, beauty, home and pooja essentials</h1>
         {/* Phones show the category circles above the hero; larger screens below it */}
         <div className="flex flex-col">
           <HeroSection onFetchStatus={noop} />

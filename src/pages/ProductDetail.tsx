@@ -642,7 +642,7 @@ export default function ProductDetail() {
                     onClick={() => setSelectedImage(img)}
                     className={cn(
                       "h-20 w-20 shrink-0 overflow-hidden rounded-md border bg-white transition-colors",
-                      idx === imgIndex ? "border-[#5a4fcf] ring-1 ring-[#5a4fcf]" : "border-border hover:border-[#5a4fcf]/60"
+                      idx === imgIndex ? "border-[#4f0341] ring-1 ring-[#4f0341]" : "border-border hover:border-[#4f0341]/60"
                     )}
                   >
                     <SignedImage src={img} alt="" className="h-full w-full object-contain" />
@@ -691,7 +691,7 @@ export default function ProductDetail() {
                     </button>
                     <div className="mt-2 flex justify-center gap-1.5 sm:hidden" aria-hidden="true">
                       {productImages.map((_, idx) => (
-                        <span key={idx} className={cn("h-1.5 w-1.5 rounded-full", idx === imgIndex ? "bg-[#5a4fcf]" : "bg-border")} />
+                        <span key={idx} className={cn("h-1.5 w-1.5 rounded-full", idx === imgIndex ? "bg-[#4f0341]" : "bg-border")} />
                       ))}
                     </div>
                   </>
@@ -705,7 +705,7 @@ export default function ProductDetail() {
                 {product.brand && (
                   <Link
                     to={`/products?search=${encodeURIComponent(product.brand.name)}`}
-                    className="block text-sm text-[#5a4fcf] hover:underline"
+                    className="block text-sm text-[#4f0341] hover:underline"
                   >
                     Visit the {product.brand.name} Products
                   </Link>
@@ -753,10 +753,10 @@ export default function ProductDetail() {
                             className={cn(
                               "min-w-[56px] rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                               isSelected
-                                ? "border-[#5a4fcf] bg-[#5a4fcf] text-white"
+                                ? "border-[#4f0341] bg-[#4f0341] text-white"
                                 : available
-                                  ? "border-border bg-white text-foreground hover:border-[#5a4fcf]"
-                                  : "border-dashed border-border bg-white text-muted-foreground/70 hover:border-[#5a4fcf]"
+                                  ? "border-border bg-white text-foreground hover:border-[#4f0341]"
+                                  : "border-dashed border-border bg-white text-muted-foreground/70 hover:border-[#4f0341]"
                             )}
                           >
                             {value}
@@ -801,7 +801,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={handleAddToCartClick}
                   disabled={buyDisabled}
-                  className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-[#3d5c16] text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#33500f] disabled:opacity-60"
+                  className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-[#4f0341] text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#3a0230] disabled:opacity-60"
                 >
                   {isAddingToCart ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                   {isAddingToCart ? "Adding..." : cartQtyForSelection > 0 ? `Add to cart (${cartQtyForSelection} in cart)` : "Add to cart"}
@@ -836,7 +836,7 @@ export default function ProductDetail() {
                   <button
                     type="button"
                     onClick={() => setAboutOpen((open) => !open)}
-                    className="mt-1 text-sm font-medium text-[#5a4fcf] hover:underline"
+                    className="mt-1 text-sm font-medium text-[#4f0341] hover:underline"
                   >
                     {aboutOpen ? "Read Less" : "Read More..."}
                   </button>
@@ -882,10 +882,10 @@ export default function ProductDetail() {
               >
                 {TRUST_BADGES.map(([icon, text]) => (
                   <li key={text} className="flex w-[29%] shrink-0 snap-start flex-col items-center text-center sm:w-auto">
-                    <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#5a4fcf]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#4f0341]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       {icon}
                     </svg>
-                    <p className="mt-2 text-xs leading-snug text-[#1b1740] sm:text-[13px]">{text}</p>
+                    <p className="mt-2 text-xs leading-snug text-[#2a0222] sm:text-[13px]">{text}</p>
                   </li>
                 ))}
               </ul>
@@ -1028,7 +1028,7 @@ export default function ProductDetail() {
             type="button"
             onClick={handleAddToCartClick}
             disabled={buyDisabled}
-            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#3d5c16] px-5 text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#33500f] disabled:opacity-60 sm:px-8"
+            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#4f0341] px-5 text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#3a0230] disabled:opacity-60 sm:px-8"
           >
             {isAddingToCart ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
             Add to cart

@@ -68,7 +68,7 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4">
         <div>
           <div className="flex items-center gap-3 p-3 pb-5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#5a4fcf] font-semibold text-white">{initials}</span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#4f0341] font-semibold text-white">{initials}</span>
             <div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="truncate text-xs text-muted-foreground">{user?.email}</p></div>
           </div>
           <ul className="space-y-1">
@@ -77,15 +77,15 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
               const baseClass = cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
                 isActive
-                  ? "bg-[#ebe7ff] font-semibold text-[#5a4fcf] hover:bg-[#ebe7ff] hover:text-[#5a4fcf]"
-                  : "text-slate-700 hover:bg-[#f5f3ff] hover:text-[#5a4fcf]"
+                  ? "bg-[#f3e8f0] font-semibold text-[#4f0341] hover:bg-[#f3e8f0] hover:text-[#4f0341]"
+                  : "text-slate-700 hover:bg-[#faf5f9] hover:text-[#4f0341]"
               );
               const inner = (
                 <>
                   <div className="relative">
                     <item.icon className="h-5 w-5 flex-shrink-0" />
                     {item.tab === 'chat' && unreadCount > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#5a4fcf] text-[10px] font-bold text-white">
+                      <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#4f0341] text-[10px] font-bold text-white">
                         {unreadCount}
                       </span>
                     )}
@@ -111,7 +111,7 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
         <Button
           variant="ghost"
           onClick={signOut}
-          className="w-full justify-start gap-3 text-[#5a4fcf] hover:bg-[#f5f3ff] hover:text-[#5a4fcf]"
+          className="w-full justify-start gap-3 text-[#4f0341] hover:bg-[#faf5f9] hover:text-[#4f0341]"
         >
           <LogOut className="h-5 w-5 flex-shrink-0" />
           <span className="text-sm font-medium">Logout</span>

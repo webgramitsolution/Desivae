@@ -86,8 +86,8 @@ export function PostcodeForm({ onSaved, variant = "popover" }: { onSaved?: () =>
         <label htmlFor="postcode-sheet" className="mt-5 block text-sm font-medium text-foreground">
           Enter {hint.label.toLowerCase()} to check delivery information
         </label>
-        <div className="mt-2 flex h-12 items-center gap-2 rounded-xl border border-[#e3e2ef] bg-white pl-3 pr-1 focus-within:border-[#5a4fcf]">
-          <MapPin className="h-4 w-4 shrink-0 text-[#5a4fcf]" />
+        <div className="mt-2 flex h-12 items-center gap-2 rounded-xl border border-[#e3e2ef] bg-white pl-3 pr-1 focus-within:border-[#4f0341]">
+          <MapPin className="h-4 w-4 shrink-0 text-[#4f0341]" />
           <input
             id="postcode-sheet"
             value={value}
@@ -99,7 +99,7 @@ export function PostcodeForm({ onSaved, variant = "popover" }: { onSaved?: () =>
           <button
             type="submit"
             disabled={busy}
-            className="flex h-10 min-w-[5.5rem] shrink-0 items-center justify-center rounded-lg bg-[#5a4fcf]/10 px-3 text-sm font-semibold uppercase tracking-wide text-[#5a4fcf] transition-colors hover:bg-[#5a4fcf]/15 disabled:opacity-60"
+            className="flex h-10 min-w-[5.5rem] shrink-0 items-center justify-center rounded-lg bg-[#4f0341]/10 px-3 text-sm font-semibold uppercase tracking-wide text-[#4f0341] transition-colors hover:bg-[#4f0341]/15 disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update"}
           </button>
@@ -115,7 +115,7 @@ export function PostcodeForm({ onSaved, variant = "popover" }: { onSaved?: () =>
         <MapPin className="h-4 w-4" /> Delivery location
       </label>
       <div className="flex gap-2">
-        <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-white px-3 focus-within:border-[#5a4fcf]">
+        <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-white px-3 focus-within:border-[#4f0341]">
           <CountryFlag code={country} />
           <input
             id="postcode"
@@ -126,7 +126,7 @@ export function PostcodeForm({ onSaved, variant = "popover" }: { onSaved?: () =>
             className="h-full min-w-0 flex-1 bg-transparent text-sm uppercase outline-none placeholder:normal-case"
           />
         </div>
-        <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-md bg-[#5a4fcf] px-5 text-sm font-medium text-white hover:bg-[#4a40b8] disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-md bg-[#4f0341] px-5 text-sm font-medium text-white hover:bg-[#3a0230] disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Check"}
         </button>
       </div>

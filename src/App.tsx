@@ -11,6 +11,7 @@ import { SecurityHeaders } from "@/components/SecurityHeaders";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { CountryPrompt } from "@/components/location/CountryPrompt";
+import { OfferCard } from "@/components/offers/OfferCard";
 import { PWAInstallPrompt } from "@/pwa/PWAInstallPrompt";
 
 import { lazy, Suspense } from "react";
@@ -169,6 +170,7 @@ const App = () => (
           
           <BottomNavigation />
           <CountryPrompt />
+          <OfferCard />
           <PWAInstallPrompt />
           <Suspense fallback={null}><SupportWidget /></Suspense>
         </BrowserRouter>

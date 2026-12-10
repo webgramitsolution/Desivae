@@ -122,7 +122,7 @@ export async function generateGSTInvoice(data: InvoiceData): Promise<jsPDF> {
   const contentW = pw - 2 * m;
   let y = 0;
 
-  const brandColor: [number, number, number] = [30, 82, 130];
+  const brandColor: [number, number, number] = [79, 3, 65];
 
   const storeName = data.store_name || "desivae";
   const storeGSTIN = data.store_gstin || "";

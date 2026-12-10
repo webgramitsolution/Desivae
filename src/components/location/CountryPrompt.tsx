@@ -41,9 +41,9 @@ export function CountryPrompt() {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && finish(country)}>
       <DialogContent className="grid max-h-[92dvh] w-[calc(100%-2rem)] max-w-[768px] gap-0 overflow-y-auto rounded-none border-0 p-0 sm:grid-cols-2 sm:rounded-none">
-        <div className="relative h-40 overflow-hidden bg-[#e6e8ff] sm:h-auto sm:min-h-[485px]">
+        <div className="relative h-40 overflow-hidden bg-[#f9f9f9] sm:h-auto sm:min-h-[485px]">
           <img src={PROMPT_IMAGE} alt="" className="absolute inset-0 h-full w-full scale-150 object-cover sm:scale-125 sm:object-top" />
-          <img src="/cdn/desivae-logo-clear.webp" alt="desivae" className="absolute left-4 top-4 h-7 w-auto rounded bg-white/85 px-2 py-1 sm:left-6 sm:top-6 sm:h-9" />
+          <span className="absolute left-4 top-4 font-['Jost',system-ui,sans-serif] text-xl font-normal leading-none tracking-[0.1em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] sm:left-6 sm:top-6 sm:text-[26px]" aria-label="desivae">DЄSIVAЄ.</span>
         </div>
 
         <div className="flex flex-col justify-center px-6 py-8 sm:px-[60px] sm:py-12">
@@ -76,7 +76,7 @@ export function CountryPrompt() {
           <button
             type="button"
             onClick={() => finish(picked)}
-            className="mt-8 h-12 w-full rounded-full bg-[#5a4fcf] text-sm font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#4a40b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5a4fcf] focus-visible:ring-offset-2"
+            className="mt-8 h-12 w-full rounded-full bg-[#4f0341] text-sm font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#3a0230] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f0341] focus-visible:ring-offset-2"
           >
             Confirm
           </button>

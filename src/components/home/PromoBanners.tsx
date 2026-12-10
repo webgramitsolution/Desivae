@@ -50,19 +50,11 @@ function CardLink({
   );
 }
 
-function CategoryRibbon({ title }: { title: string }) {
-  return (
-    <div className="promo-category-ribbon" aria-hidden="true">
-      <span>{title}</span>
-    </div>
-  );
-}
-
-/** Round category picture with its ribbon label; used on the home page and for sub-categories on category pages. */
+/** Round category picture with its name underneath; used on the home page and for sub-categories on category pages. */
 export function CategoryCircle({ name, label, imageUrl, eager = false }: { name: string; label?: string | null; imageUrl: string | null; eager?: boolean }) {
   return (
-    <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
-      <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#a89cf0] bg-white shadow-[0_2px_8px_rgb(90_75_199/0.12)]">
+    <div>
+      <div className="aspect-square w-full overflow-hidden rounded-full bg-[#f9f9f9] transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
         <SignedImage
           src={imageUrl}
           alt={name}
@@ -72,7 +64,10 @@ export function CategoryCircle({ name, label, imageUrl, eager = false }: { name:
           className="h-full w-full object-cover object-center"
         />
       </div>
-      <CategoryRibbon title={label?.trim() || name} />
+      {/* Up to two lines, so long names are not cut off */}
+      <span aria-hidden="true" className="mt-2 line-clamp-2 block text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.6px] text-black sm:mt-3 sm:text-[11px] sm:tracking-[1.2px]">
+        {label?.trim() || name}
+      </span>
     </div>
   );
 }

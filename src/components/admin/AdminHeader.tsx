@@ -107,7 +107,7 @@ export function AdminHeader({ onMobileMenuToggle }: AdminHeaderProps) {
   };
 
   return (
-    <header className="h-12 bg-[#e6e8ff] border-b border-[#d6d8f5] flex items-center justify-between px-2 lg:px-4 sticky top-0 z-40">
+    <header className="h-12 bg-[#f9f9f9] border-b border-[#e6dbe3] flex items-center justify-between px-2 lg:px-4 sticky top-0 z-40">
       <Button variant="ghost" size="icon" className="lg:hidden h-8 w-8" onClick={onMobileMenuToggle}>
         <Menu className="h-4 w-4" />
       </Button>

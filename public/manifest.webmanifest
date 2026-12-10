@@ -1,14 +1,14 @@
 {
-  "name": "desivae — A Divine Taste",
+  "name": "desivae — Authentic Indian Products",
   "short_name": "desivae",
-  "description": "Shop desivae for temple prasad, mithai & sweets, dry fruit prasad, pooja samagri, and devotional offerings.",
+  "description": "Shop desivae for authentic Indian food, fashion, beauty, home and pooja essentials.",
   "start_url": "/?utm_source=pwa",
   "id": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#5a4fcf",
+  "theme_color": "#4f0341",
   "icons": [
     {
       "src": "/favicon.png?v=3",

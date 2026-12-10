@@ -49,18 +49,18 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 7%;
 
-    /* Brand purple #5246c0 */
-    --primary: 246 49% 51%;
+    /* Brand purple #4f0341 */
+    --primary: 311 93% 16%;
     --primary-foreground: 0 0% 100%;
     
     /* Lighter Navy for hover states */
-    --primary-light: 246 60% 62%;
-    --primary-dark: 246 49% 40%;
+    --primary-light: 311 50% 30%;
+    --primary-dark: 311 93% 11%;
 
-    /* Brand purple #5246c0 - CTAs & Actions */
-    --accent: 246 49% 51%;
+    /* Brand purple #4f0341 - CTAs & Actions */
+    --accent: 311 93% 16%;
     --accent-foreground: 0 0% 100%;
-    --accent-hover: 246 49% 43%;
+    --accent-hover: 311 93% 11%;
 
     /* Shop/Wholesale Green */
     --shop: 142 70% 35%;
@@ -91,33 +91,33 @@
     --coupon-code-surface: 0 0% 100%;
     --coupon-description: 55 87% 18%;
     --coupon-ink: 0 0% 3%;
-    --promo-category: 235 100% 95%;
-    --footer-background: 245 45% 18%;
+    --promo-category: 0 0% 100%;
+    --footer-background: 311 93% 13%;
     --footer-foreground: 250 100% 97%;
-    --footer-gold: 250 85% 85%;
-    --footer-divider: 245 35% 42%;
+    --footer-gold: 311 40% 85%;
+    --footer-divider: 311 40% 32%;
     --payment-blue: 200 96% 42%;
     --payment-blue-soft: 202 100% 97%;
     --payment-green: 151 91% 30%;
     --payment-green-soft: 145 62% 94%;
     --payment-gold: 38 92% 43%;
 
-    --brand-navy: 246 49% 51%;
-    --brand-navy-soft: 235 100% 95%;
+    --brand-navy: 311 93% 16%;
+    --brand-navy-soft: 0 0% 97.6%;
     --brand-red: var(--accent);
     --brand-green: 112 61% 39%;
     --brand-green-soft: 112 58% 95%;
 
     --border: 0 0% 93%;
     --input: 0 0% 87%;
-    --ring: 246 49% 51%;
+    --ring: 311 93% 16%;
 
     --radius: 0.5rem;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(246 49% 51%) 0%, hsl(246 49% 40%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(311 93% 16%) 0%, hsl(311 93% 11%) 100%);
     --gradient-accent: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--accent-hover)) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(246 49% 51%) 0%, hsl(246 60% 62%) 50%, hsl(246 49% 40%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(311 93% 16%) 0%, hsl(311 50% 30%) 50%, hsl(311 93% 11%) 100%);
     --gradient-shop: linear-gradient(135deg, hsl(142 70% 35%) 0%, hsl(142 70% 28%) 100%);
     --gradient-retail: linear-gradient(135deg, hsl(201 90% 45%) 0%, hsl(201 90% 38%) 100%);
 
@@ -130,13 +130,13 @@
     --shadow-card: 0 2px 8px -2px hsl(215 25% 15% / 0.08), 0 4px 16px -4px hsl(215 25% 15% / 0.12);
 
     /* Sidebar */
-    --sidebar-background: 246 49% 55%; /* #6156c5 */
+    --sidebar-background: 311 93% 16%; /* #6156c5 */
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 235 100% 95%; /* #e6e8ff */
-    --sidebar-primary-foreground: 246 49% 51%;
-    --sidebar-accent: 235 100% 95%; /* #e6e8ff */
-    --sidebar-accent-foreground: 246 49% 51%;
-    --sidebar-border: 246 45% 64%;
+    --sidebar-primary: 0 0% 97.6%; /* #f9f9f9 */
+    --sidebar-primary-foreground: 311 93% 16%;
+    --sidebar-accent: 0 0% 97.6%; /* #f9f9f9 */
+    --sidebar-accent-foreground: 311 93% 16%;
+    --sidebar-border: 311 40% 45%;
     --sidebar-ring: 0 0% 100%;
   }
 
@@ -217,7 +217,7 @@
     --sidebar-background: 215 30% 10%;
     --sidebar-foreground: 210 20% 95%;
     --sidebar-primary: 355 65% 48%;
-    --sidebar-primary-foreground: 246 49% 51%;
+    --sidebar-primary-foreground: 311 93% 16%;
     --sidebar-accent: 215 25% 18%;
     --sidebar-accent-foreground: 210 20% 95%;
     --sidebar-border: 215 20% 18%;
@@ -249,8 +249,8 @@
   /* Rounded purple pill across the lower part of the circle (ref) */
   .promo-category-ribbon {
     @apply pointer-events-none absolute inset-x-[6%] bottom-[13%] z-10 flex h-[21%] items-center justify-center rounded-md border border-white px-1 sm:rounded-[10px] sm:border-[1.5px];
-    background: #5a4bc7;
-    box-shadow: 0 3px 6px rgb(40 30 110 / 0.28);
+    background: #4f0341;
+    box-shadow: 0 3px 6px rgb(60 5 50 / 0.28);
     container-type: inline-size;
   }
 
@@ -641,7 +641,7 @@
 @keyframes hkcp-ring-spin { to { --hkcp-angle: 360deg; } }
 @keyframes hkcp-shine { 0% { transform: translateX(-140%) skewX(-18deg); } 55%,100% { transform: translateX(340%) skewX(-18deg); } }
 .hkcp {
-  --hkcp-navy:#1b1740; --hkcp-text:#4a5568; --hkcp-muted:#6b7280; --hkcp-blue:#5a4fcf; --hkcp-blue-bg:#f4f2fe;
+  --hkcp-navy:#2a0222; --hkcp-text:#4a5568; --hkcp-muted:#6b7280; --hkcp-blue:#4f0341; --hkcp-blue-bg:#f4f2fe;
   --hkcp-blue-soft:#e6e3fa; --hkcp-green:#1f9d55; --hkcp-green-bg:#eaf7ee; --hkcp-orange-soft:#efedfb; --hkcp-border:#e5e7eb; --hkcp-divider:#cfd8e6;
   container: hkcp / inline-size;
   --hkcp-head-gap: clamp(6px,1.3846cqi,18px); --hkcp-pill-gap: clamp(8px,2cqi,26px);
@@ -657,15 +657,15 @@
   font-size:clamp(10px,1.2308cqi,16px); transition:border-color .2s,background-color .2s,box-shadow .2s;
 }
 .hkcp-card.is-checked { --hkcp-card-bg:var(--hkcp-blue-bg); --hkcp-card-line:var(--hkcp-blue); }
-.hkcp-card:focus-visible { outline:0; box-shadow:0 0 0 4px rgba(90,79,207,.25); }
+.hkcp-card:focus-visible { outline:0; box-shadow:0 0 0 4px rgba(79,3,65,.25); }
 .hkcp-online {
-  --hkcp-ring-mid:#a59cf0; --hkcp-ring-peak:var(--hkcp-blue); --hkcp-shine:rgba(90,79,207,.14);
+  --hkcp-ring-mid:#b88aae; --hkcp-ring-peak:var(--hkcp-blue); --hkcp-shine:rgba(79,3,65,.14);
   border-color:transparent; overflow:hidden;
   background:linear-gradient(var(--hkcp-card-bg),var(--hkcp-card-bg)) padding-box,
     conic-gradient(from var(--hkcp-angle),var(--hkcp-card-line) 0 52%,var(--hkcp-ring-mid) 70%,var(--hkcp-ring-peak) 80%,var(--hkcp-ring-mid) 90%,var(--hkcp-card-line) 100%) border-box;
   animation:hkcp-ring-spin 3s linear infinite;
 }
-.hkcp-online.is-checked { --hkcp-ring-mid:#c9c3fa; --hkcp-ring-peak:#fff; --hkcp-shine:rgba(255,255,255,.5); }
+.hkcp-online.is-checked { --hkcp-ring-mid:#dcc3d6; --hkcp-ring-peak:#fff; --hkcp-shine:rgba(255,255,255,.5); }
 .hkcp-online::after { content:""; position:absolute; inset:0 auto 0 0; width:45%;
   background:linear-gradient(100deg,transparent 0%,var(--hkcp-shine) 50%,transparent 100%);
   transform:translateX(-140%) skewX(-18deg); animation:hkcp-shine 3.6s ease-in-out infinite; pointer-events:none; z-index:1; }
@@ -787,37 +787,38 @@
     radial-gradient(120% 90% at 100% 0%, hsl(0 0% 100% / .22), transparent 55%),
     linear-gradient(155deg, hsl(var(--accent)), hsl(var(--accent-hover)));
 }
-/* Phone login/signup form: tall rounded fields with the icon inside, big rounded button */
-.phone-auth-form label { font-size: 15px; font-weight: 500; color: #1b1740; }
-.phone-auth-form .relative > svg:first-child { left: 1rem; width: 1.25rem; height: 1.25rem; color: #4b4570; }
+/* Phone login/signup form: compact fields with the icon inside, pill button */
+.phone-auth-form label { font-size: 13px; font-weight: 500; color: #000; }
+.phone-auth-form .relative > svg:first-child { left: .75rem; width: 1.125rem; height: 1.125rem; color: #4b4570; }
 .phone-auth-form input {
-  height: 52px;
-  border-radius: 16px;
-  border: 1px solid #e6e3f5;
-  background: #fbfaff;
-  padding-left: 3rem;
-  font-size: 15px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #e2e2e2;
+  background: #fff;
+  padding-left: 2.5rem;
+  font-size: 14px;
 }
 .phone-auth-form input::placeholder { color: #8a85a6; }
 .phone-auth-form input:focus-visible { border-color: hsl(var(--accent)); box-shadow: 0 0 0 3px hsl(var(--accent) / .15); }
-.phone-auth-form .relative > button svg { width: 1.25rem; height: 1.25rem; color: #4b4570; }
+.phone-auth-form .relative > button svg { width: 1.125rem; height: 1.125rem; color: #4b4570; }
 .phone-auth-form button[type="submit"] {
-  height: 54px;
-  margin-top: .75rem;
-  border-radius: 16px;
+  height: 46px;
+  margin-top: .5rem;
+  border-radius: 9999px;
   background: hsl(var(--accent));
   color: #fff;
-  font-size: 17px;
-  font-weight: 500;
-  box-shadow: 0 12px 24px -12px hsl(var(--accent));
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
-/* Order success flow — Desivae purple and lavender */
+/* Order success flow — brand plum */
 .osf {
   --osf-maroon: var(--accent);
-  --osf-gold: 246 70% 80%;
-  --osf-rose: 258 62% 64%;
-  --osf-cream: 246 60% 98%;
+  --osf-gold: 311 35% 75%;
+  --osf-rose: 311 40% 45%;
+  --osf-cream: 311 30% 98%;
 }
 .osf .osf-title { font-weight: 700; font-size: 1.75rem; line-height: 1.2; color: hsl(var(--osf-maroon)); }
 .osf .osf-btn-primary { height: 2.75rem; border-radius: .5rem; font-weight: 600; font-size: .9rem; background: hsl(var(--osf-maroon)); color: hsl(var(--osf-cream)); box-shadow: 0 8px 18px -10px hsl(var(--osf-maroon)); transition: transform .2s, opacity .2s; }

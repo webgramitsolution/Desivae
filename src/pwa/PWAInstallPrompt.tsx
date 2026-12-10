@@ -117,7 +117,7 @@ export const PWAInstallPrompt = () => {
             </p>
             <p className="text-xs text-muted-foreground truncate">
               {(document.querySelector('meta[name="description"]') as HTMLMetaElement | null)?.content ||
-                "Shop desivae for premium temple prasad, mithai, pooja samagri & devotional offerings."}
+                "Shop desivae for authentic Indian food, fashion, beauty, home and pooja essentials."}
             </p>
           </div>
           <button

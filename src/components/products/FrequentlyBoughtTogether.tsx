@@ -113,7 +113,7 @@ export function FrequentlyBoughtTogether({ currentProduct, currentPrice, categor
             type="button"
             onClick={addSelected}
             disabled={adding || selected.length === 0}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#3d5c16] px-6 text-[15px] font-medium text-white hover:bg-[#33500f] disabled:opacity-60 sm:w-auto"
+            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#4f0341] px-6 text-[15px] font-medium text-white hover:bg-[#3a0230] disabled:opacity-60 sm:w-auto"
           >
             {adding && <Loader2 className="h-4 w-4 animate-spin" />}
             {done ? "Added to cart ✓" : selected.length === items.length ? `Add all ${items.length} to cart` : `Add ${selected.length} selected to cart`}
@@ -130,13 +130,13 @@ export function FrequentlyBoughtTogether({ currentProduct, currentPrice, categor
                 type="checkbox"
                 checked={checked.has(item.id)}
                 onChange={() => toggle(item.id)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#5a4fcf]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#4f0341]"
               />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 {i === 0 ? (
                   <span><span className="font-semibold">This item: </span>{item.name}</span>
                 ) : (
-                  <Link to={`/product/${item.slug}`} className="text-[#5a4fcf]">{item.name}</Link>
+                  <Link to={`/product/${item.slug}`} className="text-[#4f0341]">{item.name}</Link>
                 )}
                 <span className="ml-2 whitespace-nowrap font-semibold">{formatPrice(item.price)}</span>
                 {item.regular_price > item.price && (

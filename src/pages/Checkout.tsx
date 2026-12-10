@@ -380,13 +380,13 @@ export default function Checkout() {
       {steps.map(([Icon, label, id], index) => {
         const done = index < currentStep;
         const active = index === currentStep;
-        const circle = cn("grid h-10 w-10 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#1b1740] shadow-sm transition-colors sm:h-11 sm:w-11",
-          done && "border-[#5a4fcf] bg-[#e6e3fb] text-[#5a4fcf]",
-          active && "border-[#5a4fcf] bg-[#5a4fcf] text-white ring-4 ring-[#5a4fcf]/15");
-        const content = <><span className={circle}><Icon size={18} /></span><span className={cn((done || active) && "text-[#5a4fcf]")}>{label}</span></>;
-        return <li key={label} aria-current={active ? "step" : undefined} className={cn("relative flex flex-1 flex-col items-center text-xs font-semibold text-[#1b1740] before:absolute before:right-1/2 before:top-5 before:-z-10 before:h-0.5 before:w-full before:bg-[#d9d0f7] first:before:hidden sm:text-sm sm:before:top-[1.375rem]", (done || active) && "before:bg-[#5a4fcf]")}>
+        const circle = cn("grid h-10 w-10 place-items-center rounded-full border border-[#e3dcfa] bg-white text-[#2a0222] shadow-sm transition-colors sm:h-11 sm:w-11",
+          done && "border-[#4f0341] bg-[#e6e3fb] text-[#4f0341]",
+          active && "border-[#4f0341] bg-[#4f0341] text-white ring-4 ring-[#4f0341]/15");
+        const content = <><span className={circle}><Icon size={18} /></span><span className={cn((done || active) && "text-[#4f0341]")}>{label}</span></>;
+        return <li key={label} aria-current={active ? "step" : undefined} className={cn("relative flex flex-1 flex-col items-center text-xs font-semibold text-[#2a0222] before:absolute before:right-1/2 before:top-5 before:-z-10 before:h-0.5 before:w-full before:bg-[#e6d3e0] first:before:hidden sm:text-sm sm:before:top-[1.375rem]", (done || active) && "before:bg-[#4f0341]")}>
           {interactive
-            ? <button type="button" onClick={() => goToStep(index, id)} className="flex flex-col items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#5a4fcf]">{content}</button>
+            ? <button type="button" onClick={() => goToStep(index, id)} className="flex flex-col items-center gap-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#4f0341]">{content}</button>
             : <span className="flex flex-col items-center gap-1">{content}</span>}
         </li>;
       })}
@@ -495,16 +495,16 @@ export default function Checkout() {
           <img src="/cdn/checkout-hero-bag.webp" alt="" aria-hidden="true" className="absolute bottom-0 right-0 -z-10 hidden h-full w-auto [mask-image:linear-gradient(to_left,#000_70%,transparent)] xl:block" />
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <div className="flex items-center gap-3" aria-hidden="true">
-              <span className="h-px w-10 bg-[#cfc4f5] sm:w-16" />
+              <span className="h-px w-10 bg-[#dcc3d6] sm:w-16" />
               <svg viewBox="0 0 24 24" className="h-7 w-7 sm:h-8 sm:w-8">
-                <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#5a4fcf" />
+                <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#4f0341" />
                 <rect x="9" y="11" width="6" height="5" rx="1" fill="#fff" />
                 <path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" stroke="#fff" strokeWidth="1.4" fill="none" />
               </svg>
-              <span className="h-px w-10 bg-[#cfc4f5] sm:w-16" />
+              <span className="h-px w-10 bg-[#dcc3d6] sm:w-16" />
             </div>
-            <h1 className="mt-1 text-2xl font-bold leading-tight text-[#1b1740] sm:text-4xl">Secure <span className="text-[#5a4fcf]">Checkout</span></h1>
-            <p className="mt-1 text-xs text-[#2b2650] sm:text-sm">Your information is safe and secure with us</p>
+            <h1 className="mt-1 text-2xl font-bold leading-tight text-[#2a0222] sm:text-4xl">Secure <span className="text-[#4f0341]">Checkout</span></h1>
+            <p className="mt-1 text-xs text-[#2a0222] sm:text-sm">Your information is safe and secure with us</p>
             {renderSteps(true)}
           </div>
         </section>
@@ -525,10 +525,10 @@ export default function Checkout() {
                   <p className="mt-1 text-sm text-muted-foreground">Choose a saved address or enter your details below.</p>
                   <div className="mt-3 space-y-2">{[...savedAddresses].sort((left, right) => Number(right.isDefault) - Number(left.isDefault)).map(address =>
                     <div key={address.id} className="relative"><button type="button" aria-pressed={selectedAddress === address.id} onClick={() => fillAddress(address)}
-                      className="block w-full rounded-lg border p-3 pr-16 text-left text-sm hover:border-[#5a4fcf] aria-pressed:border-[#5a4fcf] aria-pressed:bg-[#e6e8ff]">
-                      <span className="font-semibold">{address.name}</span><span className="ml-2 rounded bg-[#e6e8ff] px-2 py-1 text-xs text-[#5a4fcf]">{address.type}</span>
+                      className="block w-full rounded-lg border p-3 pr-16 text-left text-sm hover:border-[#4f0341] aria-pressed:border-[#4f0341] aria-pressed:bg-[#f9f9f9]">
+                      <span className="font-semibold">{address.name}</span><span className="ml-2 rounded bg-[#f9f9f9] px-2 py-1 text-xs text-[#4f0341]">{address.type}</span>
                       <span className="mt-1 block">{address.street}, {address.city} {address.postalCode}</span><span className="block text-muted-foreground">{address.phone}</span>
-                    </button><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-2 text-[#5a4fcf]" onClick={() => setEditSelection({ address })}>Edit</Button></div>)}</div>
+                    </button><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-2 text-[#4f0341]" onClick={() => setEditSelection({ address })}>Edit</Button></div>)}</div>
                 </section>}
                 {/* Billing Address (Primary) */}
                 <div ref={addressRef} id="checkout-address" tabIndex={-1} className="space-y-4 outline-none">
@@ -719,12 +719,12 @@ export default function Checkout() {
               <div ref={summaryColumnRef} style={{ top: summaryTop }} className="min-w-0 space-y-4 md:sticky md:self-start">
 
                 <Card id="checkout-cart" tabIndex={-1} className="max-w-full overflow-hidden outline-none">
-                  <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#5a4fcf]" />Review Your Items</CardTitle></CardHeader>
+                  <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#4f0341]" />Review Your Items</CardTitle></CardHeader>
                   <CardContent className="space-y-2 px-4 sm:px-6">
                     {items.map(item => (
                       <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
                         {item.product?.images?.[0] && <img src={item.product.images[0]} alt="" className="h-14 w-14 rounded-md object-cover" loading="lazy" />}
-                        <div className="min-w-0 flex-1"><Link className="line-clamp-2 text-sm font-semibold hover:text-[#5a4fcf]" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
+                        <div className="min-w-0 flex-1"><Link className="line-clamp-2 text-sm font-semibold hover:text-[#4f0341]" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
                           <span className="text-sm text-muted-foreground">{formatPrice(getItemPrice(item))} each</span></div>
                         <div className="flex items-center rounded-md border">
                           <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Decrease quantity" disabled={updatingCart || isSubmitting || item.quantity <= Math.max(1, getItemMoq(item))} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity - 1))}><Minus size={15} /></Button>
@@ -816,7 +816,7 @@ export default function Checkout() {
                           <span className="hkcp-radio" aria-hidden="true" />
                           <span className="hkcp-head">
                             <span className="hkcp-avatar hkcp-avatar--blue">
-                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" fill="#5a4fcf"/><path d="M3 9.5h18" stroke="#fff" strokeWidth="1.6"/><rect x="14" y="12" width="5" height="3.5" rx="1.2" fill="#fff"/></svg>
+                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" fill="#4f0341"/><path d="M3 9.5h18" stroke="#fff" strokeWidth="1.6"/><rect x="14" y="12" width="5" height="3.5" rx="1.2" fill="#fff"/></svg>
                             </span>
                             <span className="hkcp-titlewrap">
                               <span className="hkcp-title">Pay with Stripe</span>
@@ -832,11 +832,11 @@ export default function Checkout() {
                                 <svg viewBox="0 0 64 22" aria-label="UPI" focusable="false"><text x="0" y="18" fontFamily="Arial Black, Arial, sans-serif" fontWeight="900" fontSize="20" fontStyle="italic" fill="#6b6b6b">UPI</text><path d="M49 2 56 11 49 20Z" fill="#f47f24" /><path d="M53 2 60 11 53 20Z" fill="#2f9e44" /></svg>
                               </span>
                               <span className="hkcp-chip">
-                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#5a4fcf"/><rect x="2" y="9" width="20" height="3" fill="#fff"/><rect x="5" y="14" width="6" height="2" rx="1" fill="#fff"/></svg>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#4f0341"/><rect x="2" y="9" width="20" height="3" fill="#fff"/><rect x="5" y="14" width="6" height="2" rx="1" fill="#fff"/></svg>
                                 <span><b>Cards</b><small>Credit / Debit</small></span>
                               </span>
                               <span className="hkcp-chip">
-                                <svg viewBox="0 0 24 24" fill="#5a4fcf" aria-hidden="true"><path d="M12 3 2.5 8v1.5h19V8L12 3ZM4.5 11h2v6h-2zM9 11h2v6H9zM13 11h2v6h-2zM17.5 11h2v6h-2z"/><rect x="2.5" y="18.5" width="19" height="2.5" rx="1"/></svg>
+                                <svg viewBox="0 0 24 24" fill="#4f0341" aria-hidden="true"><path d="M12 3 2.5 8v1.5h19V8L12 3ZM4.5 11h2v6h-2zM9 11h2v6H9zM13 11h2v6h-2zM17.5 11h2v6h-2z"/><rect x="2.5" y="18.5" width="19" height="2.5" rx="1"/></svg>
                                 <span><b>Net Banking</b></span>
                               </span>
                             </span>
@@ -856,7 +856,7 @@ export default function Checkout() {
                           <span className="hkcp-radio" aria-hidden="true" />
                           <span className="hkcp-head">
                             <span className="hkcp-avatar hkcp-avatar--orange">
-                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="10" height="8" rx="1.5" fill="#5a4fcf"/><path d="M12 3v3h4V3" stroke="#fff" strokeWidth="1.4"/><path d="M3 15c2-2 4-2.5 6.5-1.5L13 15c1 .4 1 2-.5 2H9M3 19.5c3 .5 6 .5 9 0l7-3.5c1-.5.4-2-.8-1.6L13 16" stroke="#5a4fcf" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="10" height="8" rx="1.5" fill="#4f0341"/><path d="M12 3v3h4V3" stroke="#fff" strokeWidth="1.4"/><path d="M3 15c2-2 4-2.5 6.5-1.5L13 15c1 .4 1 2-.5 2H9M3 19.5c3 .5 6 .5 9 0l7-3.5c1-.5.4-2-.8-1.6L13 16" stroke="#4f0341" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </span>
                             <span className="hkcp-titlewrap">
                               <span className="hkcp-title">Cash on Delivery</span>

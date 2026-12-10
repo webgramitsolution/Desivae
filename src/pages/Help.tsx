@@ -5,7 +5,7 @@ import { SupportCenter, faqCategories } from "@/components/support/SupportCenter
 
 export default function Help() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f7f6ff]">
+    <div className="min-h-screen overflow-x-clip bg-[#fbf8fa]">
       <SEOHead title="Help & FAQ" description="Find answers about desivae orders, delivery, payments and returns."
         jsonLd={SchemaGenerators.faqPage(faqCategories.flatMap(category => category.faqs))} />
       <Header />

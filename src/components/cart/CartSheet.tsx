@@ -50,14 +50,13 @@ export function CartSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button aria-label={`Open cart (${itemCount} ${itemCount === 1 ? "item" : "items"})`} className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
+        <button aria-label={`Open cart (${itemCount} ${itemCount === 1 ? "item" : "items"})`} className="flex h-10 w-9 items-center justify-center text-black transition-opacity hover:opacity-60">
           <span className="relative">
-            <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
-            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#5a4fcf] px-1 text-[10px] font-semibold leading-none text-white">
+            <ShoppingBag className="h-6 w-6" strokeWidth={1.5} />
+            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4f0341] px-1 text-[10px] font-semibold leading-none text-white">
               {itemCount}
             </span>
           </span>
-          <span className="hidden sm:inline">Cart</span>
         </button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md flex flex-col p-0 bg-card">

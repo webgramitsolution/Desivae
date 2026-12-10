@@ -12,23 +12,23 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { cn } from "@/lib/utils";
 
-const panel = "rounded-xl border border-[#e7e5f4] bg-white p-4 sm:p-5";
-const primary = "bg-[#5a4fcf] text-white hover:bg-[#4a40b8]";
-const heading = "font-serif font-bold text-[#5a4fcf]";
+const panel = "rounded-xl border border-[#eee6ec] bg-white p-4 sm:p-5";
+const primary = "bg-[#4f0341] text-white hover:bg-[#3a0230]";
+const heading = "font-serif font-bold text-[#4f0341]";
 const field = "h-10 w-full rounded-md border bg-white px-3 text-sm";
 
 /** Lavender page banner used by every account page: title + line on the left, artwork on the right. */
 export function AccountHero({ title, description, image, accentDescription = false }: {
   title: ReactNode; description: string; image: string; accentDescription?: boolean;
 }) {
-  return <section className="relative isolate flex min-h-[8.5rem] items-center overflow-hidden rounded-2xl border border-[#e7e5f4] bg-gradient-to-r from-[#f6f2ff] via-[#efe8fe] to-[#e9e0fd] px-5 py-6 sm:min-h-[11.5rem] sm:px-9">
+  return <section className="relative isolate flex min-h-[8.5rem] items-center overflow-hidden rounded-2xl border border-[#eee6ec] bg-gradient-to-r from-[#f6f2ff] via-[#f3e8f0] to-[#e9e0fd] px-5 py-6 sm:min-h-[11.5rem] sm:px-9">
     <div aria-hidden className="absolute inset-y-0 right-0 -z-10 w-[52%] sm:w-[54%]">
       <img src={image} alt="" fetchPriority="high" className="h-full w-full object-cover object-right" />
-      <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#efe8fe] to-transparent" />
+      <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#f3e8f0] to-transparent" />
     </div>
     <div className="max-w-[56%] sm:max-w-[48%]">
-      <h1 className="break-words font-serif text-2xl font-bold leading-tight text-[#5a4fcf] sm:text-[2rem]">{title}</h1>
-      <p className={cn("mt-2 text-sm sm:text-base", accentDescription ? "font-medium text-[#5a4fcf]" : "text-slate-600")}>{description}</p>
+      <h1 className="break-words font-serif text-2xl font-bold leading-tight text-[#4f0341] sm:text-[2rem]">{title}</h1>
+      <p className={cn("mt-2 text-sm sm:text-base", accentDescription ? "font-medium text-[#4f0341]" : "text-slate-600")}>{description}</p>
     </div>
   </section>;
 }
@@ -43,10 +43,10 @@ export function OrderProgress({ status, placedAt }: { status: string; placedAt?:
     {stages.map((stage, position) => <li key={stage} aria-current={position === index ? "step" : undefined}
       className="flex flex-1 items-center gap-2 text-xs sm:flex-col sm:items-start">
       <span className="flex items-center sm:w-full">
-        <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200", position <= index && "bg-[#5a4fcf] text-white")}>
+        <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200", position <= index && "bg-[#4f0341] text-white")}>
           {position <= index ? <Check size={13} /> : <span className="h-1 w-1 rounded-full bg-slate-500" />}
         </span>
-        {position < stages.length - 1 && <span className={cn("hidden h-px flex-1 bg-slate-200 sm:block", position < index && "bg-[#5a4fcf]")} />}
+        {position < stages.length - 1 && <span className={cn("hidden h-px flex-1 bg-slate-200 sm:block", position < index && "bg-[#4f0341]")} />}
       </span>
       <span>{stage}{position === 0 && placedAt && <time className="block text-[11px] text-muted-foreground" dateTime={placedAt}>{new Date(placedAt).toLocaleDateString("en-US", { day: "numeric", month: "short" })}</time>}</span>
     </li>)}
@@ -122,8 +122,8 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
     {!onSelect && !addresses.length && <p className={panel}>You haven’t saved a delivery address.</p>}
     {!onSelect && [...addresses].sort((a, b) => Number(b.isDefault) - Number(a.isDefault)).map(address => {
       const Icon = addressTypes[address.type];
-      return <article key={address.id} className={cn(panel, "flex flex-wrap items-start gap-3", address.isDefault && "border-[#a59ef0] bg-[#f5f3ff]")}>
-        <span className="rounded-full bg-[#ebe7ff] p-3 text-[#5a4fcf]"><Icon size={21} /></span>
+      return <article key={address.id} className={cn(panel, "flex flex-wrap items-start gap-3", address.isDefault && "border-[#b88aae] bg-[#faf5f9]")}>
+        <span className="rounded-full bg-[#f3e8f0] p-3 text-[#4f0341]"><Icon size={21} /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{address.type} {address.isDefault && <span className="ml-1 rounded bg-emerald-100 px-2 py-1 text-xs text-emerald-800">Default</span>}</h2>
           <p className="mt-1 text-sm">{address.name}</p><p className="text-sm">{[address.street, address.landmark, address.city, address.state, address.postalCode].filter(Boolean).join(", ")}</p>
@@ -136,12 +136,12 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
       </article>;
     })}
     <Dialog open={!!draft} onOpenChange={open => { if (!open && !saving) setDraft(null); }}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-xl border-[#e7e5f4] bg-white max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-3xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-xl border-[#eee6ec] bg-white max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-3xl">
         <DialogHeader><DialogTitle className={cn(heading, "text-2xl")}>{draft?.id ? "Edit Address" : "Add New Address"}</DialogTitle></DialogHeader>
         {draft && <form onSubmit={save} className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
-          <div className="grid grid-cols-3 content-start gap-2 sm:grid-cols-1 sm:border-r sm:border-[#e7e5f4] sm:pr-4">
+          <div className="grid grid-cols-3 content-start gap-2 sm:grid-cols-1 sm:border-r sm:border-[#eee6ec] sm:pr-4">
             {Object.entries(addressTypes).map(([type, Icon]) => <Button type="button" key={type} variant="outline" aria-pressed={draft.type === type}
-              className={cn("h-auto flex-col gap-1 py-3", draft.type === type && "border-[#5a4fcf] bg-[#f5f3ff] text-[#5a4fcf]")}
+              className={cn("h-auto flex-col gap-1 py-3", draft.type === type && "border-[#4f0341] bg-[#faf5f9] text-[#4f0341]")}
               onClick={() => setDraft({ ...draft, type: type as AccountAddress["type"] })}><Icon size={19} />{type}</Button>)}
           </div>
           <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2">
@@ -217,7 +217,7 @@ export function AccountReviews({ userId }: { userId: string }) {
       <div className="space-y-3">
         <div className="flex overflow-x-auto rounded-lg border bg-white p-1">
           {["All Reviews", "Published", "Pending"].map(tab => <Button key={tab} variant="ghost" aria-pressed={tab === filter}
-            className={cn("shrink-0 rounded-none border-b-2 border-transparent", tab === filter && "border-[#5a4fcf] text-[#5a4fcf]")} onClick={() => setFilter(tab)}>{tab} ({tab === "All Reviews" ? list.length : list.filter(review => !!review.is_approved === (tab === "Published")).length})</Button>)}
+            className={cn("shrink-0 rounded-none border-b-2 border-transparent", tab === filter && "border-[#4f0341] text-[#4f0341]")} onClick={() => setFilter(tab)}>{tab} ({tab === "All Reviews" ? list.length : list.filter(review => !!review.is_approved === (tab === "Published")).length})</Button>)}
         </div>
         {loadError && <p className={panel} role="alert">{loadError}</p>}
         {!loadError && (!reviews ? <p>Loading reviews…</p> : !visible.length && <p className={panel}>No reviews in this view.</p>)}
@@ -227,9 +227,9 @@ export function AccountReviews({ userId }: { userId: string }) {
           const thumbnail = review.products?.images?.[0];
           return <article className={cn(panel, "grid grid-cols-[auto_minmax(0,1fr)] gap-3 sm:gap-4")} key={review.id}>
           {productUrl && thumbnail ? <Link to={productUrl} aria-label={productName}><img className="h-20 w-20 rounded-lg object-cover sm:h-24 sm:w-24" src={thumbnail} alt="" loading="lazy" /></Link> :
-          <span aria-hidden className="grid h-20 w-20 place-items-center rounded-lg bg-[#f5f3ff] text-[#5a4fcf]"><Star size={21} /></span>}
+          <span aria-hidden className="grid h-20 w-20 place-items-center rounded-lg bg-[#faf5f9] text-[#4f0341]"><Star size={21} /></span>}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{productUrl ? <Link to={productUrl} className="hover:text-[#5a4fcf]">{productName}</Link> : productName}</h2><span className={cn("rounded px-2 py-1 text-xs", review.is_approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900")}>{review.is_approved ? "Published" : "Pending"}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{productUrl ? <Link to={productUrl} className="hover:text-[#4f0341]">{productName}</Link> : productName}</h2><span className={cn("rounded px-2 py-1 text-xs", review.is_approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900")}>{review.is_approved ? "Published" : "Pending"}</span></div>
             <p className="mt-1 text-xs text-muted-foreground"><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}</time></p>
             <p aria-label={`${review.rating} out of 5 stars`} className="my-1 flex text-amber-500">{[1, 2, 3, 4, 5].map(star => <Star key={star} size={16} fill={star <= review.rating ? "currentColor" : "none"} />)}</p>
             {review.review_title && <p className="font-medium">{review.review_title}</p>}<p className="text-sm text-muted-foreground">{review.review_text}</p>
@@ -246,7 +246,7 @@ export function AccountReviews({ userId }: { userId: string }) {
         <div className="mt-4 space-y-2">{[5, 4, 3, 2, 1].map(star => {
           const count = list.filter(review => review.rating === star).length;
           return <div key={star} className="grid grid-cols-[3rem_1fr_1rem] items-center gap-2 text-xs">
-            <span>{star} star</span><progress className="h-2 w-full overflow-hidden rounded [&::-webkit-progress-bar]:bg-[#ebe7ff] [&::-webkit-progress-value]:bg-[#5a4fcf]" value={count} max={list.length || 1} aria-label={`${star} star reviews`} /><span>{count}</span>
+            <span>{star} star</span><progress className="h-2 w-full overflow-hidden rounded [&::-webkit-progress-bar]:bg-[#f3e8f0] [&::-webkit-progress-value]:bg-[#4f0341]" value={count} max={list.length || 1} aria-label={`${star} star reviews`} /><span>{count}</span>
           </div>;
         })}</div></aside>
     </div>
@@ -305,12 +305,12 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
     <AccountHero title="Account Settings" description="Manage your profile, security and preferences." image="/cdn/account-settings-hero.webp" />
     <div className="flex overflow-x-auto rounded-xl border bg-white">
       {settingsTabs.map(([name, Icon]) => <Button key={name} variant="ghost" aria-pressed={tab === name} onClick={() => setTab(name)}
-        className={cn("h-auto flex-1 shrink-0 flex-col gap-1 rounded-none border-b-2 border-transparent p-3", tab === name && "border-[#5a4fcf] text-[#5a4fcf]")}><Icon size={19} />{name}</Button>)}
+        className={cn("h-auto flex-1 shrink-0 flex-col gap-1 rounded-none border-b-2 border-transparent p-3", tab === name && "border-[#4f0341] text-[#4f0341]")}><Icon size={19} />{name}</Button>)}
     </div>
     {tab === "Profile" && <>
       {profileContent}
       {preferencesForm}
-      <div className={cn(panel, "bg-[#ebe7ff]")}><h2 className={cn(heading, "text-xl")}>Delete Account</h2><p className="my-2 text-sm">Contact support to request account deletion.</p><Button variant="outline" onClick={openSupport}>Contact Support</Button></div>
+      <div className={cn(panel, "bg-[#f3e8f0]")}><h2 className={cn(heading, "text-xl")}>Delete Account</h2><p className="my-2 text-sm">Contact support to request account deletion.</p><Button variant="outline" onClick={openSupport}>Contact Support</Button></div>
     </>}
     {tab === "Security" && <div className={panel}><h2 className={cn(heading, "text-xl")}>Password</h2><ChangePassword /></div>}
     {tab === "Notifications" && <form className={cn(panel, "space-y-3")} onSubmit={savePreferences}>

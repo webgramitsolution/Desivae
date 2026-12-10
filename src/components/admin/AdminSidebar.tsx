@@ -127,7 +127,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
     >
       {/* Logo Area */}
       <div className={cn(
-        "h-12 flex items-center border-b border-[#d6d8f5] bg-[#e6e8ff]",
+        "h-12 flex items-center border-b border-[#e6dbe3] bg-[#f9f9f9]",
         collapsed ? "justify-center px-1.5 gap-1" : "justify-between px-3"
       )}>
         {!collapsed ? (

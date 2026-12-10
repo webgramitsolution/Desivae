@@ -98,7 +98,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
   useEffect(() => {
     let mounted = true;
     supabase.rpc("list_public_coupons" as never, { _category_id: couponCategoryId } as never).then(({ data }) => {
-      if (mounted) setCoupon(((Array.isArray(data) ? data : []) as Coupon[])[0] ?? null);
+      if (mounted) setCoupon(((Array.isArray(data) ? data : []) as Coupon[]).find((c) => Number(c.discount_value) > 0) ?? null);
     });
     return () => {
       mounted = false;
@@ -146,12 +146,12 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
             ) : (
               <div className="grid h-full grid-cols-[1.15fr_1fr]">
                 <div className="relative z-10 flex min-w-0 flex-col justify-center pl-4 pr-1 sm:pl-10 lg:pl-14">
-                  <p className="line-clamp-2 text-sm font-extrabold leading-tight tracking-tight text-[#17132c] sm:text-2xl lg:text-4xl">
+                  <p className="line-clamp-2 text-sm font-extrabold leading-tight tracking-tight text-[#1f011a] sm:text-2xl lg:text-4xl">
                     {slide.title}
                   </p>
                   {(couponOff || bestDeal >= 5) && (
                     <>
-                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#17132c] sm:mt-2.5 sm:text-xs">
+                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1f011a] sm:mt-2.5 sm:text-xs">
                         {couponOff ? "Flat" : "Up to"}
                       </p>
                       <p className="text-xl font-extrabold leading-none text-[#d0234f] sm:text-4xl lg:text-5xl">
@@ -161,9 +161,9 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
                   )}
                   <p className="mt-2 line-clamp-2 hidden max-w-md text-sm text-[#4d4a61] [text-wrap:balance] md:block lg:text-base">{slide.subtitle}</p>
                   {coupon && (
-                    <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-[#17132c]/50 bg-white/60 px-2 py-1 text-[10px] font-semibold text-[#17132c] sm:mt-3 sm:px-3 sm:text-sm">
+                    <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-[#1f011a]/50 bg-white/60 px-2 py-1 text-[10px] font-semibold text-[#1f011a] sm:mt-3 sm:px-3 sm:text-sm">
                       Use Code:
-                      <span className="rounded bg-[#5a4fcf] px-1.5 py-0.5 font-bold tracking-wide text-white sm:px-2">{coupon.code}</span>
+                      <span className="rounded bg-[#4f0341] px-1.5 py-0.5 font-bold tracking-wide text-white sm:px-2">{coupon.code}</span>
                     </span>
                   )}
                 </div>
@@ -199,7 +199,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
               aria-label={`Go to slide ${i + 1}`}
               aria-current={i === active}
               onClick={() => setActive(i)}
-              className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${i === active ? "bg-[#5a4fcf]" : "bg-white/70 hover:bg-white"}`}
+              className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${i === active ? "bg-[#4f0341]" : "bg-white/70 hover:bg-white"}`}
             />
           ))}
         </div>

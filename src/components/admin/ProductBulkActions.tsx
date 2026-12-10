@@ -133,7 +133,7 @@ export function ProductBulkActions({
 
   return (
     <>
-      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-[#5a4fcf]/30 bg-[#f3f1ff] p-3 shadow-sm">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-[#4f0341]/30 bg-[#f3f1ff] p-3 shadow-sm">
         <span className="mr-1 text-sm font-semibold">{count} selected</span>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => setStatus(true)}>
           <Eye className="mr-1.5 h-4 w-4" /> Activate

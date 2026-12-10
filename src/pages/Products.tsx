@@ -358,16 +358,16 @@ export default function Products() {
   return (
     <div className="min-h-screen bg-background overflow-x-clip">
       <SEOHead
-        title={categoryBanner?.name ? `${categoryBanner.name} — Buy Online at desivae` : "Shop desivae Offerings — Temple Prasad, Mithai & Pooja Samagri"}
+        title={categoryBanner?.name ? `${categoryBanner.name} — Buy Online at desivae` : "Shop All Indian Products Online | desivae"}
         description={categoryBanner?.name
-          ? `Shop from desivae. Premium quality, trusted brand, fast delivery across India. Best prices & exclusive offers.`
-          : "Shop desivae Offerings — Temple Prasad, Mithai & Pooja Samagri. Premium temple prasad, mithai & sweets, and pooja samagri accessories with fast delivery."}
-        keywords={`${categoryBanner?.name || "desivae"}, buy ${categoryBanner?.name || "offerings"} online, temple prasad, mithai & sweets, pooja samagri, India`}
+          ? `Shop ${categoryBanner.name} at desivae. Authentic Indian products shipped from India to the USA, UK, Canada and Australia.`
+          : "Shop authentic Indian food and snacks, clothing, beauty, home decor and pooja essentials at desivae. Shipped from India to the USA, UK, Canada and Australia."}
+        keywords={`${categoryBanner?.name || "desivae"}, buy ${categoryBanner?.name || "Indian products"} online, Indian store USA, UK, Canada, Australia`}
         jsonLd={[
           SchemaGenerators.collectionPage(
             categoryBanner?.name ? `${categoryBanner.name} — desivae` : "All Products — desivae",
             categoryBanner?.name
-              ? `Shop from desivae with fast delivery across India.`
+              ? `Shop from desivae, shipped from India to the USA, UK, Canada and Australia.`
               : "Browse the complete desivae catalogue of devotional offerings.",
             "https://desivae.com/products"
           ),
@@ -419,7 +419,7 @@ export default function Products() {
               even when the mobile banner is showing (no visible category h1). */}
           {!selectedCategory && (
             <h1 className="sr-only">
-              Shop desivae Offerings — Temple Prasad, Mithai & Pooja Samagri
+              Shop all authentic Indian products at desivae
             </h1>
           )}
 
