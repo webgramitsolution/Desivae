@@ -63,7 +63,7 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 
   return (
-    <aside aria-label="My account" className="flex h-full min-h-0 w-full flex-col border-r border-border bg-white shadow-sm text-foreground">
+    <aside aria-label="My account" className="flex h-full min-h-0 w-full flex-col border-r border-[#ececec] bg-[#f9f9f9] text-foreground">
       {/* Navigation */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4">
         <div>
@@ -77,8 +77,8 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
               const baseClass = cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
                 isActive
-                  ? "bg-[#f3e8f0] font-semibold text-[#4f0341] hover:bg-[#f3e8f0] hover:text-[#4f0341]"
-                  : "text-slate-700 hover:bg-[#faf5f9] hover:text-[#4f0341]"
+                  ? "bg-white font-semibold text-[#4f0341] shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-[#ececec] hover:bg-white hover:text-[#4f0341]"
+                  : "text-slate-700 hover:bg-white hover:text-[#4f0341]"
               );
               const inner = (
                 <>
@@ -111,7 +111,7 @@ export function BuyerSidebar({ activeTab, onTabChange }: BuyerSidebarProps) {
         <Button
           variant="ghost"
           onClick={signOut}
-          className="w-full justify-start gap-3 text-[#4f0341] hover:bg-[#faf5f9] hover:text-[#4f0341]"
+          className="w-full justify-start gap-3 text-[#4f0341] hover:bg-white hover:text-[#4f0341]"
         >
           <LogOut className="h-5 w-5 flex-shrink-0" />
           <span className="text-sm font-medium">Logout</span>

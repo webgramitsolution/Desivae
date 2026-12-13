@@ -12,19 +12,19 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { cn } from "@/lib/utils";
 
-const panel = "rounded-xl border border-[#eee6ec] bg-white p-4 sm:p-5";
+const panel = "rounded-xl border border-[#ececec] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5";
 const primary = "bg-[#4f0341] text-white hover:bg-[#3a0230]";
 const heading = "font-serif font-bold text-[#4f0341]";
 const field = "h-10 w-full rounded-md border bg-white px-3 text-sm";
 
-/** Lavender page banner used by every account page: title + line on the left, artwork on the right. */
+/** White page banner used by every account page: title + line on the left, artwork on the right. */
 export function AccountHero({ title, description, image, accentDescription = false }: {
   title: ReactNode; description: string; image: string; accentDescription?: boolean;
 }) {
-  return <section className="relative isolate flex min-h-[8.5rem] items-center overflow-hidden rounded-2xl border border-[#eee6ec] bg-gradient-to-r from-[#f6f2ff] via-[#f3e8f0] to-[#e9e0fd] px-5 py-6 sm:min-h-[11.5rem] sm:px-9">
+  return <section className="relative isolate flex min-h-[8.5rem] items-center overflow-hidden rounded-2xl border border-[#ececec] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] px-5 py-6 sm:min-h-[11.5rem] sm:px-9">
     <div aria-hidden className="absolute inset-y-0 right-0 -z-10 w-[52%] sm:w-[54%]">
       <img src={image} alt="" fetchPriority="high" className="h-full w-full object-cover object-right" />
-      <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#f3e8f0] to-transparent" />
+      <div className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white to-transparent" />
     </div>
     <div className="max-w-[56%] sm:max-w-[48%]">
       <h1 className="break-words font-serif text-2xl font-bold leading-tight text-[#4f0341] sm:text-[2rem]">{title}</h1>
@@ -122,8 +122,8 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
     {!onSelect && !addresses.length && <p className={panel}>You haven’t saved a delivery address.</p>}
     {!onSelect && [...addresses].sort((a, b) => Number(b.isDefault) - Number(a.isDefault)).map(address => {
       const Icon = addressTypes[address.type];
-      return <article key={address.id} className={cn(panel, "flex flex-wrap items-start gap-3", address.isDefault && "border-[#b88aae] bg-[#faf5f9]")}>
-        <span className="rounded-full bg-[#f3e8f0] p-3 text-[#4f0341]"><Icon size={21} /></span>
+      return <article key={address.id} className={cn(panel, "flex flex-wrap items-start gap-3", address.isDefault && "border-[#4f0341]/40")}>
+        <span className="rounded-full bg-[#f9f9f9] p-3 text-[#4f0341]"><Icon size={21} /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{address.type} {address.isDefault && <span className="ml-1 rounded bg-emerald-100 px-2 py-1 text-xs text-emerald-800">Default</span>}</h2>
           <p className="mt-1 text-sm">{address.name}</p><p className="text-sm">{[address.street, address.landmark, address.city, address.state, address.postalCode].filter(Boolean).join(", ")}</p>
@@ -136,12 +136,12 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
       </article>;
     })}
     <Dialog open={!!draft} onOpenChange={open => { if (!open && !saving) setDraft(null); }}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-xl border-[#eee6ec] bg-white max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-3xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-xl border-[#ececec] bg-white max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-3xl">
         <DialogHeader><DialogTitle className={cn(heading, "text-2xl")}>{draft?.id ? "Edit Address" : "Add New Address"}</DialogTitle></DialogHeader>
         {draft && <form onSubmit={save} className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
-          <div className="grid grid-cols-3 content-start gap-2 sm:grid-cols-1 sm:border-r sm:border-[#eee6ec] sm:pr-4">
+          <div className="grid grid-cols-3 content-start gap-2 sm:grid-cols-1 sm:border-r sm:border-[#ececec] sm:pr-4">
             {Object.entries(addressTypes).map(([type, Icon]) => <Button type="button" key={type} variant="outline" aria-pressed={draft.type === type}
-              className={cn("h-auto flex-col gap-1 py-3", draft.type === type && "border-[#4f0341] bg-[#faf5f9] text-[#4f0341]")}
+              className={cn("h-auto flex-col gap-1 py-3", draft.type === type && "border-[#4f0341] bg-[#f9f9f9] text-[#4f0341]")}
               onClick={() => setDraft({ ...draft, type: type as AccountAddress["type"] })}><Icon size={19} />{type}</Button>)}
           </div>
           <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2">
@@ -227,7 +227,7 @@ export function AccountReviews({ userId }: { userId: string }) {
           const thumbnail = review.products?.images?.[0];
           return <article className={cn(panel, "grid grid-cols-[auto_minmax(0,1fr)] gap-3 sm:gap-4")} key={review.id}>
           {productUrl && thumbnail ? <Link to={productUrl} aria-label={productName}><img className="h-20 w-20 rounded-lg object-cover sm:h-24 sm:w-24" src={thumbnail} alt="" loading="lazy" /></Link> :
-          <span aria-hidden className="grid h-20 w-20 place-items-center rounded-lg bg-[#faf5f9] text-[#4f0341]"><Star size={21} /></span>}
+          <span aria-hidden className="grid h-20 w-20 place-items-center rounded-lg bg-[#f9f9f9] text-[#4f0341]"><Star size={21} /></span>}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{productUrl ? <Link to={productUrl} className="hover:text-[#4f0341]">{productName}</Link> : productName}</h2><span className={cn("rounded px-2 py-1 text-xs", review.is_approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900")}>{review.is_approved ? "Published" : "Pending"}</span></div>
             <p className="mt-1 text-xs text-muted-foreground"><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}</time></p>
@@ -246,7 +246,7 @@ export function AccountReviews({ userId }: { userId: string }) {
         <div className="mt-4 space-y-2">{[5, 4, 3, 2, 1].map(star => {
           const count = list.filter(review => review.rating === star).length;
           return <div key={star} className="grid grid-cols-[3rem_1fr_1rem] items-center gap-2 text-xs">
-            <span>{star} star</span><progress className="h-2 w-full overflow-hidden rounded [&::-webkit-progress-bar]:bg-[#f3e8f0] [&::-webkit-progress-value]:bg-[#4f0341]" value={count} max={list.length || 1} aria-label={`${star} star reviews`} /><span>{count}</span>
+            <span>{star} star</span><progress className="h-2 w-full overflow-hidden rounded [&::-webkit-progress-bar]:bg-[#ececec] [&::-webkit-progress-value]:bg-[#4f0341]" value={count} max={list.length || 1} aria-label={`${star} star reviews`} /><span>{count}</span>
           </div>;
         })}</div></aside>
     </div>
@@ -310,7 +310,7 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
     {tab === "Profile" && <>
       {profileContent}
       {preferencesForm}
-      <div className={cn(panel, "bg-[#f3e8f0]")}><h2 className={cn(heading, "text-xl")}>Delete Account</h2><p className="my-2 text-sm">Contact support to request account deletion.</p><Button variant="outline" onClick={openSupport}>Contact Support</Button></div>
+      <div className={panel}><h2 className={cn(heading, "text-xl")}>Delete Account</h2><p className="my-2 text-sm">Contact support to request account deletion.</p><Button variant="outline" onClick={openSupport}>Contact Support</Button></div>
     </>}
     {tab === "Security" && <div className={panel}><h2 className={cn(heading, "text-xl")}>Password</h2><ChangePassword /></div>}
     {tab === "Notifications" && <form className={cn(panel, "space-y-3")} onSubmit={savePreferences}>
