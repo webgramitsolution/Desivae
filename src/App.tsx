@@ -18,6 +18,7 @@ import { lazy, Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Loader2 } from "lucide-react";
 import { RouteCanonical } from "./components/RouteCanonical";
+import { categoriesQuery, productsQuery } from "@/lib/catalog";
 
 // Homepage is eager; other pages retain code splitting.
 import Index from "./pages/Index";
@@ -83,6 +84,18 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Fetch the shop pages and the catalogue while the browser is idle, so the first click on a category opens at once.
+if (typeof window !== "undefined") {
+  const warm = () => {
+    void import("./pages/Products");
+    void import("./pages/ProductDetail");
+    void queryClient.prefetchQuery(categoriesQuery);
+    void queryClient.prefetchQuery(productsQuery);
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
+  else setTimeout(warm, 2500);
+}
 
 const RouteFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center">

@@ -1,5 +1,5 @@
 import { ImgHTMLAttributes, useEffect, useState } from "react";
-import { getSignedImageUrl, isProductBucketUrl } from "@/lib/signedImageUrls";
+import { getSignedImageUrl, needsSigning as mustSign } from "@/lib/signedImageUrls";
 
 type SignedImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   src?: string | null | undefined;
@@ -7,13 +7,13 @@ type SignedImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
 };
 
 export function SignedImage({ src, fallbackSrc = "/placeholder.svg", onError, style, ...props }: SignedImageProps) {
-  const needsSigning = isProductBucketUrl(src);
+  const needsSigning = mustSign(src);
   const [currentSrc, setCurrentSrc] = useState(needsSigning ? "" : src || fallbackSrc);
   const [triedSignedFallback, setTriedSignedFallback] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const signing = isProductBucketUrl(src);
+    const signing = mustSign(src);
     // Avoid rendering the unsigned (always-broken) private-bucket URL first —
     // that causes a broken-image flash on first paint (e.g. hero slider).
     setCurrentSrc(signing ? "" : src || fallbackSrc);
@@ -40,7 +40,7 @@ export function SignedImage({ src, fallbackSrc = "/placeholder.svg", onError, st
       decoding={props.decoding || "async"}
 
       onError={async (event) => {
-        if (!triedSignedFallback && isProductBucketUrl(src)) {
+        if (!triedSignedFallback && mustSign(src)) {
           setTriedSignedFallback(true);
           const signed = await getSignedImageUrl(src);
           if (signed && signed !== currentSrc) {

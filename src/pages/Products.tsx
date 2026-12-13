@@ -1,4 +1,6 @@
-﻿import { useState, useEffect, useMemo } from "react";
+﻿import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { categoriesQuery, productsQuery, type CatalogCategory } from "@/lib/catalog";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CategoryCircle } from "@/components/home/PromoBanners";
@@ -13,7 +15,6 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { SignedImage } from "@/components/common/SignedImage";
@@ -127,7 +128,7 @@ function FilterSidebar({
         <div className="space-y-1">
           <CategoryRow id="" label="All Products" />
           {categories.map((cat) => (
-            <CategoryRow key={cat.id} id={cat.id} label={cat.name} />
+            <CategoryRow key={cat.id} id={cat.slug} label={cat.name} />
           ))}
         </div>
       </div>
@@ -153,21 +154,55 @@ function FilterSidebar({
   );
 }
 
+const NO_CATEGORIES: CatalogCategory[] = [];
+
 export default function Products() {
   const { user, role } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("featured");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  // Top-level and sub-categories, so a sub-category slug in the URL filters too
-  const [allCategories, setAllCategories] = useState<(Category & { parent_id: string | null })[]>([]);
+  // Category and search live in the URL only, so a link, the back button and a refresh always show the same page.
   const brandId = searchParams.get("brand");
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
-  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
-  const [isLoading, setIsLoading] = useState(true);
-  const [categoryBanner, setCategoryBanner] = useState<{ id: string; name: string; banner_image: string | null; description: string | null; artSlug: string } | null>(null);
-  const [subCategories, setSubCategories] = useState<Category[]>([]);
+  const selectedCategory = searchParams.get("category") || "";
+  const searchQuery = searchParams.get("search") || "";
+  const { data: allCategories = NO_CATEGORIES, isLoading: categoriesLoading } = useQuery(categoriesQuery);
+  const { data: allProducts, isLoading: productsLoading } = useQuery(productsQuery);
+  const categories = useMemo(() => allCategories.filter((c) => !c.parent_id), [allCategories]);
+  const match = useMemo(
+    () => (selectedCategory ? allCategories.find((c) => c.slug === selectedCategory || c.id === selectedCategory) : undefined),
+    [selectedCategory, allCategories],
+  );
+  const subCategories = useMemo(() => (match ? allCategories.filter((c) => c.parent_id === match.id) : []), [match, allCategories]);
+  const categoryBanner = match
+    ? {
+        id: match.id,
+        name: match.name,
+        banner_image: match.banner_image,
+        description: match.description ?? null,
+        // A sub-category borrows its parent category artwork
+        artSlug: allCategories.find((c) => c.id === match.parent_id)?.slug || match.slug,
+      }
+    : null;
+  const isLoading = productsLoading || (!!selectedCategory && categoriesLoading);
+
+  const products = useMemo(() => {
+    // A parent category also lists the products of its sub-categories
+    const ids = match ? new Set([match.id, ...subCategories.map((c) => c.id)]) : null;
+    const q = searchQuery.trim().toLowerCase();
+    return (allProducts ?? []).filter(
+      (p) =>
+        (!ids || (p.category_id !== null && ids.has(p.category_id))) &&
+        (!brandId || p.brand_id === brandId) &&
+        (!q || p.name.toLowerCase().includes(q)),
+    );
+  }, [allProducts, match, subCategories, brandId, searchQuery]);
+
+  const setCategory = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set("category", value);
+    else next.delete("category");
+    setSearchParams(next);
+  };
 
   const buyerType: "guest" | "shop" | "retail" = !user ? "guest" : role === "shop" ? "shop" : role === "retail" ? "retail" : "guest";
 
@@ -212,132 +247,11 @@ export default function Products() {
     return [slideFor(match, artSlug), ...kids(match.id).slice(0, 3).map((k) => slideFor(k, artSlug))];
   }, [selectedCategory, allCategories]);
 
-  // Sync URL params
-  useEffect(() => {
-    const cat = searchParams.get("category");
-    const search = searchParams.get("search");
-    setSelectedCategory(cat || "");
-    setSearchQuery(search || "");
-  }, [searchParams]);
-
-
   const clearSearch = () => {
-    setSearchQuery("");
     const newParams = new URLSearchParams(searchParams);
     newParams.delete("search");
     setSearchParams(newParams);
   };
-
-  const clearCategory = () => {
-    setSelectedCategory("");
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete("category");
-    setSearchParams(newParams);
-  };
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      const { data } = await supabase
-        .from("categories")
-        .select("id, name, slug, banner_image, image_url, description, parent_id")
-        .eq("is_active", true)
-        .order("sort_order");
-
-      if (data) {
-        setAllCategories(data);
-        setCategories(data.filter((c) => !c.parent_id));
-      }
-    };
-    fetchCategories();
-  }, []);
-
-  // Fetch category banner and sub-categories when a category is selected
-  useEffect(() => {
-    const fetchCategoryDetails = async () => {
-      if (!selectedCategory || allCategories.length === 0) {
-        setCategoryBanner(null);
-        setSubCategories([]);
-        return;
-      }
-      const match = allCategories.find(c => c.slug === selectedCategory || c.id === selectedCategory);
-      if (match) {
-        setCategoryBanner({
-          id: match.id,
-          name: match.name,
-          banner_image: match.banner_image,
-          description: match.description ?? null,
-          // A sub-category borrows its parent category artwork
-          artSlug: allCategories.find((c) => c.id === match.parent_id)?.slug || match.slug,
-        });
-
-        const { data: subCats } = await supabase
-          .from("categories")
-          .select("id, name, slug, image_url")
-          .eq("parent_id", match.id)
-          .eq("is_active", true)
-          .order("sort_order");
-        setSubCategories((subCats || []) as any);
-      } else {
-        setCategoryBanner(null);
-        setSubCategories([]);
-      }
-    };
-    fetchCategoryDetails();
-  }, [selectedCategory, allCategories]);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setIsLoading(true);
-      let query = supabase
-        .from("products")
-        .select(`
-          id,
-          name,
-          slug,
-          short_description,
-          images,
-          guest_price,
-          retail_price,
-          shop_price,
-          regular_price,
-          shop_moq,
-          retail_moq,
-          has_variations,
-          category_id,
-          category:categories(id, name)
-        `)
-        .eq("is_active", true);
-
-      // Filter by category slug or id
-      if (selectedCategory) {
-        const categoryMatch = allCategories.find(
-          c => c.slug === selectedCategory || c.id === selectedCategory
-        );
-        if (categoryMatch) {
-          // A parent category also lists the products of its sub-categories
-          query = query.in("category_id", [
-            categoryMatch.id,
-            ...allCategories.filter((c) => c.parent_id === categoryMatch.id).map((c) => c.id),
-          ]);
-        }
-      }
-      if (brandId) query = query.eq("brand_id", brandId);
-
-      // Search filter
-      if (searchQuery) {
-        query = query.ilike("name", `%${searchQuery}%`);
-      }
-
-      const { data, error } = await query;
-
-      if (!error && data) {
-        setProducts(data as unknown as Product[]);
-      }
-      setIsLoading(false);
-    };
-
-    fetchProducts();
-  }, [selectedCategory, searchQuery, allCategories, brandId]);
 
   // Sort products
   const sortedProducts = [...products].sort((a, b) => {
@@ -447,7 +361,7 @@ export default function Products() {
                 <FilterSidebar 
                   categories={categories}
                   selectedCategory={selectedCategory}
-                  onCategoryChange={setSelectedCategory}
+                  onCategoryChange={setCategory}
                 />
               </div>
             </div>
@@ -486,7 +400,7 @@ export default function Products() {
                         <FilterSidebar
                           categories={categories}
                           selectedCategory={selectedCategory}
-                          onCategoryChange={setSelectedCategory}
+                          onCategoryChange={setCategory}
                           variant="sheet"
                         />
                       </div>
@@ -544,7 +458,7 @@ export default function Products() {
                   <Package className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
                   <h3 className="text-xl font-semibold text-foreground mb-2">No Products Found</h3>
                   <p className="text-muted-foreground mb-6">Try adjusting your filters or browse all products.</p>
-                  <Button onClick={() => setSelectedCategory("")} variant="outline">
+                  <Button onClick={() => setCategory("")} variant="outline">
                     Clear Filters
                   </Button>
                 </div>

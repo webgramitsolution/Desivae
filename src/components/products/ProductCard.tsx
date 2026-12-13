@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Star, Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { usePrice } from "@/contexts/DeliveryLocationContext";
@@ -35,6 +35,25 @@ interface ProductCardProps {
   badge?: string | undefined;
 }
 
+// Review stars are asked for once per product and remembered, so going back to a list costs no new requests.
+const reviewStatsCache = new Map<string, Promise<{ avg: number; count: number }>>();
+const loadReviewStats = (productId: string) => {
+  let stats = reviewStatsCache.get(productId);
+  if (!stats) {
+    stats = Promise.resolve(supabase.rpc("get_product_review_stats", { _product_id: productId })).then(({ data }) => {
+      const row: any = Array.isArray(data) ? data[0] : data;
+      const count = Number(row?.review_count ?? 0);
+      return { avg: count ? Number(row.avg_rating) : 0, count };
+    });
+    reviewStatsCache.set(productId, stats);
+  }
+  return stats;
+};
+
+/** Shopify's image CDN resizes on request; a card never needs the 1500px original. */
+const cardImage = (url: string) =>
+  url.includes("cdn.shopify.com") && !url.includes("width=") ? `${url}${url.includes("?") ? "&" : "?"}width=600` : url;
+
 export function ProductCard({ product, index = 0, className = "", badge }: ProductCardProps) {
   const { addToCart, getQuantityInCart } = useCart();
   const formatPrice = usePrice();
@@ -46,6 +65,11 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
   const [sizes, setSizes] = useState<{ id: string; size: string; guest_price: number; retail_price: number; regular_price: number }[]>([]);
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  // Cards far down a long list wait until they scroll near the screen before asking the server for anything.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(cardRef, { once: true, margin: "300px" });
+  // The extra pictures are only for the hover slideshow, so they load on first hover.
+  const [hovered, setHovered] = useState(false);
   const images = (product.images && product.images.length > 0 ? product.images : ["/placeholder.svg"]) as string[];
 
   const selectedSize = sizes.find((s) => s.id === selectedSizeId);
@@ -61,25 +85,14 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
   const discount = price > 0 && mrp > 0 && price < mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   useEffect(() => {
+    if (!inView) return;
     let cancelled = false;
-    // Use the explicit public RPC wrapper we created
-    supabase
-      .rpc("get_product_review_stats", { _product_id: product.id })
-      .then(({ data }) => {
-        if (cancelled) return;
-        const row: any = Array.isArray(data) ? data[0] : data;
-        const count = Number(row?.review_count ?? 0);
-        if (count === 0) {
-          setReviewStats({ avg: 0, count: 0 });
-        } else {
-          setReviewStats({ avg: Number(row.avg_rating), count });
-        }
-      });
+    loadReviewStats(product.id).then((stats) => !cancelled && setReviewStats(stats));
     return () => { cancelled = true; };
-  }, [product.id]);
+  }, [product.id, inView]);
 
   useEffect(() => {
-    if (!product.has_variations) return;
+    if (!product.has_variations || !inView) return;
     let cancelled = false;
     supabase
       .from("product_variations")
@@ -121,9 +134,10 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
         if (list.length > 0) setSelectedSizeId(list[0]?.id || null);
       });
     return () => { cancelled = true; };
-  }, [product.id, product.has_variations]);
+  }, [product.id, product.has_variations, inView]);
 
   const startSlide = () => {
+    setHovered(true);
     if (images.length <= 1 || timerRef.current) return;
     timerRef.current = window.setInterval(() => {
       setImgIdx((i) => (i + 1) % images.length);
@@ -146,10 +160,11 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
 
   return (
     <motion.div
+      ref={cardRef}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.3, delay: index * 0.03 }}
+      transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.03 }}
       className={`min-w-0 ${className}`}
     >
       <div className="flex h-full min-w-0 flex-col bg-white">
@@ -161,11 +176,12 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
           onMouseEnter={startSlide}
           onMouseLeave={stopSlide}
         >
-          {images.map((src, i) => (
+          {(hovered ? images : images.slice(0, 1)).map((src, i) => (
             <SignedImage
               key={i}
-              src={src}
+              src={cardImage(src)}
               alt={product.name}
+              loading={index < 4 ? "eager" : "lazy"}
               className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${i === imgIdx ? "opacity-100" : "opacity-0"}`}
             />
           ))}

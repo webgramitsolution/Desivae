@@ -81,10 +81,6 @@ if (typeof window !== "undefined" && "serviceWorker" in navigator) {
         }
         const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
         console.info("[PWA] SW registered", { scope: reg.scope });
-        await navigator.serviceWorker.ready;
-        if (!navigator.serviceWorker.controller) {
-          window.location.reload();
-        }
       } catch (err) {
         console.warn("[PWA] SW registration failed", err);
       }
