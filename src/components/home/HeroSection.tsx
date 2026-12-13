@@ -66,7 +66,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
         try {
           const [slidesRes, bannersRes, settingsRes] = await Promise.all([
             supabase.from("hero_slides").select("*").eq("is_active", true).order("sort_order").order("created_at"),
-            supabase.from("promo_banners").select("*").order("sort_order").order("created_at"),
+            supabase.from("promo_banners").select("*").eq("is_active", true).order("sort_order").order("created_at"),
             supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle(),
           ]);
 
@@ -170,7 +170,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       {/* Hero: edge-to-edge slider (2/3) + side promo banner (1/3), square corners */}
       {heroSlides.length > 0 && (
       <div className="w-full">
-      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr]">
+      <div className={`grid grid-cols-1 ${showPromoBanners && promoBanners[0] ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
       <div
         className={`relative w-full overflow-hidden ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"}`}
       >

@@ -36,6 +36,12 @@ export function Header() {
   const [logoUrl, setLogoUrl] = useState("");
   const currentPath = useLocation().pathname;
   const navigate = useNavigate();
+  // Desktop menu: resting the mouse on a category opens its page (short wait so passing over the menu does not navigate)
+  const hoverTimer = useRef<number>();
+  const openOnHover = (to: string) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => navigate(to), 250);
+  };
   const { user, profile, role, signOut, isLoading } = useAuth();
   
 
@@ -156,6 +162,8 @@ export function Header() {
                 <Link
                   key={cat.id}
                   to={`/products?category=${cat.slug}`}
+                  onMouseEnter={() => openOnHover(`/products?category=${cat.slug}`)}
+                  onMouseLeave={() => window.clearTimeout(hoverTimer.current)}
                   className="flex items-center whitespace-nowrap border-b-2 border-transparent px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-[1.2px] text-black transition-colors hover:border-black xl:px-2.5"
                 >
                   {cat.name}
