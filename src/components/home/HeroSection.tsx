@@ -124,7 +124,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const slideName = activeSlide?.title?.trim() ?? "";
   const heroImageAlt = slideName && !/^untitled slide/i.test(slideName) ? slideName : "desivae offers";
   // Tall phone box only when every slide has phone artwork; otherwise phones show the full wide banner uncropped.
-  // Without the side banner the slider spans the full width; a wider ratio keeps the hero the same height as before.
+  // Without the side banner the slider spans the full width; a wider ratio keeps the category circles on the first screen.
   const hasSideBanner = showPromoBanners && !!promoBanners[0];
   const usePhoneArt = heroSlides.length > 0 && heroSlides.every((s) => s.mobile_image_url);
 
@@ -174,7 +174,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       <div className="w-full">
       <div className={`grid grid-cols-1 ${hasSideBanner ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
       <div
-        className={`relative w-full overflow-hidden ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"} ${hasSideBanner ? "" : "lg:[aspect-ratio:9/2]"}`}
+        className={`relative w-full overflow-hidden ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"} ${hasSideBanner ? "" : "lg:[aspect-ratio:4/1]"}`}
       >
         <AnimatePresence initial={false}>
           <motion.div
