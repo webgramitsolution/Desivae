@@ -16,8 +16,6 @@ import { Badge } from "@/components/ui/badge";
 import { InstantSearch } from "@/components/search/InstantSearch";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
-import { useQuery } from "@tanstack/react-query";
-import { categoriesQuery } from "@/lib/catalog";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
 import {
@@ -35,10 +33,6 @@ export function Header() {
   const navRef = useRef<HTMLElement>(null);
   const categories = useMenuCategories();
   // Desktop hover menu: the category under the mouse and its sub-categories (same cached list the shop pages use)
-  const [hoverCat, setHoverCat] = useState<string | null>(null);
-  const { data: allCategories = [] } = useQuery(categoriesQuery);
-  const hoverSubs = hoverCat ? allCategories.filter((c) => c.parent_id === hoverCat) : [];
-  const hovered = categories.find((c) => c.id === hoverCat);
   const [logoUrl, setLogoUrl] = useState("");
   const currentPath = useLocation().pathname;
   const navigate = useNavigate();
@@ -70,7 +64,7 @@ export function Header() {
       </div>
 
       {/* Main Header - White/Card */}
-      <div className="bg-white" onMouseLeave={() => setHoverCat(null)}>
+      <div className="bg-white">
         <div className="px-3 sm:px-5">
           <div className="flex items-center gap-1 sm:gap-4 h-14 lg:h-[56px]">
             {/* Mobile Menu */}
@@ -162,11 +156,7 @@ export function Header() {
                 <Link
                   key={cat.id}
                   to={`/products?category=${cat.slug}`}
-                  onMouseEnter={() => setHoverCat(cat.id)}
-                  onFocus={() => setHoverCat(cat.id)}
-                  onClick={() => setHoverCat(null)}
-                  aria-current={hoverCat === cat.id ? "true" : undefined}
-                  className="flex items-center whitespace-nowrap border-b-2 border-transparent aria-[current=true]:border-black px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-[1.2px] text-black transition-colors hover:border-black xl:px-2.5"
+                  className="flex items-center whitespace-nowrap border-b-2 border-transparent px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-[1.2px] text-black transition-colors hover:border-black xl:px-2.5"
                 >
                   {cat.name}
                 </Link>
@@ -260,31 +250,6 @@ export function Header() {
           </div>
         </div>
 
-        {/* Desktop hover menu: sub-categories of the category under the mouse */}
-        {hovered && hoverSubs.length > 0 && (
-          <div className="absolute inset-x-0 top-full hidden border-t border-black/10 bg-white shadow-[0_10px_20px_-10px_rgba(0,0,0,0.25)] lg:block">
-            <div className="grid max-h-[60vh] grid-cols-4 gap-x-8 gap-y-1 overflow-y-auto px-5 py-5 xl:grid-cols-6">
-              <Link
-                to={`/products?category=${hovered.slug}`}
-                onClick={() => setHoverCat(null)}
-                className="col-span-full mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[1.2px] text-black hover:underline"
-              >
-                Shop all {hovered.name}
-                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-              </Link>
-              {hoverSubs.map((sub) => (
-                <Link
-                  key={sub.id}
-                  to={`/products?category=${sub.slug}`}
-                  onClick={() => setHoverCat(null)}
-                  className="rounded-md px-2 py-2 text-sm text-black/80 transition-colors hover:bg-[#f9f9f9] hover:text-black"
-                >
-                  {sub.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Search panel: opens from the search icon; big pill field with its own close button */}
