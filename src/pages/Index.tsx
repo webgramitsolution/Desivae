@@ -41,7 +41,7 @@ const Index = () => {
       />
       <Header />
       <SocialRail />
-      <main className="pt-0">
+      <main className="pb-6 pt-0 sm:pb-4">
         <h1 className="sr-only">desivae: Blessed Temple Prasad & Devotional Offerings</h1>
         {/* Category circles: above the hero on phones, below it on tablets, hidden on computers (the header menu covers them) */}
         <div className="flex flex-col">

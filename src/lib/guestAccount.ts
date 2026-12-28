@@ -7,7 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 export async function startGuestAccount(email: string, fullName = ""): Promise<{ ok: true } | { ok: false; exists: boolean; message: string }> {
   const { data, error } = await supabase.auth.signUp({
     email,
-    password: `${crypto.randomUUID()}Aa1!`,
+    // getRandomValues, not randomUUID: older iPhones (before iOS 15.4) do not have the latter
+    password: `${Array.from(crypto.getRandomValues(new Uint32Array(5)), (n) => n.toString(36)).join("")}Aa1!`,
     options: { data: { guest: true, full_name: fullName } },
   });
   if (!error && data.session) return { ok: true };

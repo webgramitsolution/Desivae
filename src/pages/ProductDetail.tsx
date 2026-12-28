@@ -627,7 +627,7 @@ export default function ProductDetail() {
       />
       <Header />
 
-      <main className="bg-white pb-24">
+      <main className="bg-white pb-7">
         <div className="container mx-auto px-3 sm:px-4 py-3 max-w-full">
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:gap-10 min-w-0">
             {/* Gallery: vertical thumbnails + main image */}

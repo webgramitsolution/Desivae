@@ -53,6 +53,7 @@ export default function AdminSettings() {
     socialFacebook: "",
     socialTwitter: "",
     socialYoutube: "",
+    socialInstagram: "",
     socialLinkedin: "",
     socialWhatsapp: "",
     fxGBP: String(DEFAULT_RATES.GBP),
@@ -160,6 +161,7 @@ export default function AdminSettings() {
         socialFacebook: v.socialFacebook || "",
         socialTwitter: v.socialTwitter || "",
         socialYoutube: v.socialYoutube || "",
+        socialInstagram: v.socialInstagram || "",
         socialLinkedin: v.socialLinkedin || "",
         socialWhatsapp: v.socialWhatsapp || "",
         fxGBP: String(v.fxGBP || DEFAULT_RATES.GBP),
@@ -384,6 +386,10 @@ export default function AdminSettings() {
                   <div className="space-y-2">
                     <Label>YouTube</Label>
                     <Input placeholder="https://youtube.com/yourchannel" value={storeSettings.socialYoutube} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialYoutube: e.target.value }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Instagram</Label>
+                    <Input placeholder="https://instagram.com/yourpage" value={storeSettings.socialInstagram} onChange={(e) => setStoreSettings(prev => ({ ...prev, socialInstagram: e.target.value }))} />
                   </div>
                   <div className="space-y-2">
                     <Label>LinkedIn</Label>

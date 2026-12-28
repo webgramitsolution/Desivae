@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Mail, Phone, Linkedin, Facebook, X as XIcon, Truck, ShieldCheck, Wallet, CreditCard, Headphones } from "lucide-react";
+import { Mail, Phone, Linkedin, Facebook, Instagram, Twitter, Truck, ShieldCheck, Wallet, CreditCard, Headphones } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -54,30 +54,31 @@ export function Footer() {
   // Same categories as the header menu (Admin → Categories)
   const categoryLinks = useMenuCategories().map(({ category }) => ({ label: category.name, href: `/products?category=${category.slug}` }));
   const [contact, setContact] = useState({ email: "", phone: "" });
-  const [social, setSocial] = useState({ facebook: "", linkedin: "", twitter: "" });
+  const [social, setSocial] = useState({ facebook: "", instagram: "", linkedin: "", twitter: "" });
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
-      const v = data?.value as { storeEmail?: string; storePhone?: string; socialFacebook?: string; socialLinkedin?: string; socialTwitter?: string } | undefined;
+      const v = data?.value as { storeEmail?: string; storePhone?: string; socialFacebook?: string; socialInstagram?: string; socialLinkedin?: string; socialTwitter?: string } | undefined;
       if (!v) return;
       setContact({ email: v.storeEmail || "", phone: v.storePhone || "" });
-      setSocial({ facebook: v.socialFacebook || "", linkedin: v.socialLinkedin || "", twitter: v.socialTwitter || "" });
+      setSocial({ facebook: v.socialFacebook || "", instagram: v.socialInstagram || "", linkedin: v.socialLinkedin || "", twitter: v.socialTwitter || "" });
     })();
   }, []);
 
   const socialItems = [
     { key: "Facebook", icon: Facebook, url: social.facebook || "#" },
+    { key: "Instagram", icon: Instagram, url: social.instagram || "#" },
     { key: "LinkedIn", icon: Linkedin, url: social.linkedin || "#" },
-    { key: "X", icon: XIcon, url: social.twitter || "#" },
+    { key: "Twitter", icon: Twitter, url: social.twitter || "#" },
   ];
 
   const brand = (
     <>
-      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-10 w-auto object-contain" />
-      <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/65">{ABOUT}</p>
+      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-10 w-auto object-contain max-[359px]:h-7" />
+      <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/65 max-md:order-3 max-md:mt-3 max-md:w-full">{ABOUT}</p>
       {(contact.email || contact.phone) && (
-        <ul className="mt-5 space-y-2.5 text-sm text-white/80">
+        <ul className="mt-5 space-y-2.5 text-sm text-white/80 max-md:order-4 max-md:mt-3 max-md:w-full">
           {contact.email && (
             <li>
               <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2.5 hover:text-white">
@@ -87,7 +88,7 @@ export function Footer() {
             </li>
           )}
           {contact.phone && (
-            <li>
+            <li className="max-md:hidden">
               <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-2.5 hover:text-white">
                 <Phone className="h-4 w-4 text-[#b58d5b]" aria-hidden="true" />
                 {contact.phone}
@@ -96,7 +97,7 @@ export function Footer() {
           )}
         </ul>
       )}
-      <ul className="mt-6 flex gap-2.5">
+      <ul className="mt-6 flex gap-2.5 max-md:mt-0 max-md:gap-1.5">
         {socialItems.map(({ key, icon: Icon, url }) => (
           <li key={key}>
             <a
@@ -104,7 +105,7 @@ export function Footer() {
               target={url !== "#" ? "_blank" : undefined}
               rel="noopener noreferrer"
               aria-label={key}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-white/80 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ad614b] hover:text-white hover:ring-transparent"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] max-md:h-9 max-md:w-9 text-white/80 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ad614b] hover:text-white hover:ring-transparent"
             >
               <Icon className="h-4 w-4" />
             </a>
@@ -143,9 +144,9 @@ export function Footer() {
           ))}
         </ul>
 
-        {/* Phones: brand block, then collapsible link groups */}
+        {/* Phones: logo with social icons on its right, about line, then collapsible link groups */}
         <div className="pb-2 pt-8 md:hidden">
-          {brand}
+          <div className="flex flex-wrap items-center justify-between">{brand}</div>
           <Accordion type="single" collapsible className="mt-6 w-full">
             {(
               [
@@ -167,7 +168,7 @@ export function Footer() {
         {/* Tablet and desktop */}
         <div className="hidden gap-x-8 gap-y-10 py-10 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-14 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
           {/* Tablets: logo, about line and social icons side by side in one row */}
-          <div className="md:col-span-3 md:max-lg:flex md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-8 md:max-lg:[&>*]:mt-0 md:max-lg:[&>img]:shrink-0 lg:col-span-1">{brand}</div>
+          <div className="md:col-span-3 md:max-lg:flex md:max-lg:flex-wrap md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-x-8 md:max-lg:gap-y-4 md:max-lg:[&>p]:order-last md:max-lg:[&>p]:w-full md:max-lg:[&>p]:max-w-none md:max-lg:[&>*]:mt-0 md:max-lg:[&>img]:shrink-0 lg:col-span-1">{brand}</div>
           <nav aria-label="Categories" className="lg:border-l lg:border-[#b58d5b]/30 lg:pl-10">
             <h4 className={HEADING}>Categories</h4>
             <LinkList links={categoryLinks} columns />

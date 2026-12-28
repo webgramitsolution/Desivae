@@ -160,7 +160,7 @@ export function Header() {
                 src={DEFAULT_LOGO_URL}
                 alt="desivae"
                 data-keep-src="true"
-                className="h-7 w-auto object-contain mix-blend-multiply sm:hidden"
+                className="h-7 w-auto max-[359px]:h-6 object-contain mix-blend-multiply sm:hidden"
               />
               {/* Desktop & tablet logo */}
               <img
@@ -174,15 +174,15 @@ export function Header() {
             <DeliverTo className="hidden md:flex" />
 
             {/* Search Bar - Desktop (center) */}
-            <div className="hidden md:flex flex-1 min-w-0">
+            <div className="hidden lg:flex flex-1 min-w-0">
               <InstantSearch className="w-full" placeholder="Search for product, brand & more" />
             </div>
 
             {/* Spacer for mobile */}
-            <div className="md:hidden flex-1" />
+            <div className="lg:hidden flex-1" />
 
             {/* Country / currency, Account, Cart */}
-            <div className="flex items-center gap-1 sm:gap-3">
+            <div className="flex items-center gap-1 max-[359px]:gap-0 max-[359px]:[&_a]:px-1 max-[359px]:[&_button]:px-1 sm:gap-3">
               <CountrySelect />
               <WishlistLink />
 
@@ -249,9 +249,9 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile search row */}
-      <div className="border-t border-[#d3d9cd] bg-[#e4e8df] px-3 pb-2 pt-1 md:hidden">
-        <DeliverTo inline className="mb-1 flex w-full py-0.5" />
+      {/* Phone and tablet search row */}
+      <div className="border-t border-[#d3d9cd] bg-[#e4e8df] px-3 pb-2 pt-1 md:px-4 md:pt-2 lg:hidden">
+        <DeliverTo inline className="mb-1 flex w-full py-0.5 md:hidden" />
         <InstantSearch placeholder="Search for product, brand & more" />
       </div>
 
