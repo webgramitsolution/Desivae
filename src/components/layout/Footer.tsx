@@ -100,7 +100,7 @@ export function Footer() {
       <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-10 w-auto object-contain max-md:h-8 max-[359px]:h-7" />
       <p className="mt-2 max-w-xs text-[13px] md:text-xs font-light leading-5 text-white/70 max-md:order-3 max-md:mt-3 max-md:w-full">{ABOUT}</p>
       {(contact.email || contact.phone) && (
-        <ul className="mt-3 space-y-1 md:space-y-0 text-[13px] md:text-xs font-light text-white/80 max-md:order-4 max-md:mt-3 max-md:w-full">
+        <ul className="mt-3 space-y-1 md:space-y-0 text-[13px] md:text-xs font-light text-white/80 max-md:hidden">
           {contact.email && (
             <li>
               <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2.5 hover:text-white">
@@ -110,7 +110,7 @@ export function Footer() {
             </li>
           )}
           {contact.phone && (
-            <li className="max-md:hidden">
+            <li>
               <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-2.5 hover:text-white">
                 <Phone className="h-3.5 w-3.5 text-[#b58d5b]" aria-hidden="true" />
                 {contact.phone}
@@ -154,7 +154,7 @@ export function Footer() {
         {/* Phones: logo with social icons on its right, about line, then collapsible link groups */}
         <div className="pb-2 pt-8 md:hidden">
           <div className="flex flex-wrap items-center justify-between">{brand}{socials}</div>
-          <Accordion type="single" collapsible className="mt-6 w-full">
+          <Accordion type="single" collapsible className="mt-2 w-full">
             {(
               [
                 ["Categories", categoryLinks],
