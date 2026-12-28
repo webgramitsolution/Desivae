@@ -30,9 +30,14 @@ export function getProductStoragePathFromUrl(url?: string | null) {
   return parseStorageUrl(url)?.path ?? null;
 }
 
+/** The product-images bucket is public: its /object/public/ links load directly, with no signing request. */
+export function needsSigning(url?: string | null) {
+  return isProductBucketUrl(url) && !url!.includes("/storage/v1/object/public/product-images/");
+}
+
 export async function getSignedImageUrl(url?: string | null): Promise<string> {
   const parsed = parseStorageUrl(url);
-  if (!url || !parsed) return url || "";
+  if (!url || !parsed || !needsSigning(url)) return url || "";
 
   const cached = cache.get(url);
   if (cached) return cached;

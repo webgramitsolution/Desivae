@@ -1,23 +1,12 @@
-﻿# desivae
+# desivae
 
-> desivae — desivae — A Divine Taste. Temple prasad, mithai & sweets, dry fruit prasad, pooja samagri, devotional offerings, and Bhog delivered across India.
-
-desivae is an Indian direct-to-consumer brand selling premium household essentials, including temple prasad, mithai & sweets, dry fruit prasad, pooja samagri, devotional offerings, and Bhog. Both retail and bulk (B2B / RFQ) options are available.
+> desivae sells authentic Indian products online: food and snacks, clothing, skincare and beauty, home decor and kitchen, spirituality and pooja essentials, footwear, bridal wear and wellness. Orders ship from India to the USA, UK, Canada and Australia. Prices are shown in USD, GBP, CAD or AUD.
 
 ## Pages
 
-- [Home](/): Brand overview, featured products, trending reels, promo banners.
-- [Products](/products): Full catalog of temple prasad, mithai & sweets, and devotional offerings with filters and search.
-- [Bulk Order / RFQ](/rfq): Request-for-quotation flow for wholesale and business buyers.
-- [About Us](/about-us): Brand story, values, cities served, and quality commitments.
-- [Help & FAQ](/help): Orders, shipping, payments, returns, and customer support.
-- [Track Order](/courier-tracking): Look up delivery status using an order or AWB number.
-
-## Guides
-
-
-
-## Optional
-
-- [Login](/login): Customer sign-in.
-- [Signup](/signup): New customer registration.
+- [Home](/): Featured categories, bestsellers and current offers.
+- [Products](/products): Full catalogue with category filters and search.
+- [About Us](/about-us): Brand story.
+- [Blog](/blog): Guides and stories.
+- [Help & FAQ](/help): Orders, shipping, payments, returns and support.
+- [Privacy Policy](/privacy-policy), [Terms](/terms-of-service), [Refunds](/payment-terms), [Shipping](/shipping-delivery).

@@ -38,7 +38,7 @@ export default function Blog() {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Blog — desivae Home & Pooja Samagri Tips"
-        description="Guides, tips and stories from desivae on temple prasad, mithai & sweets and everyday pooja samagri offerings for Indian homes and businesses."
+        description="Guides, tips and stories from desivae on Indian food, fashion, beauty, home and pooja essentials."
       />
       <Header />
       <main className="container mx-auto px-3 sm:px-4 py-8">

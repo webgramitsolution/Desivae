@@ -69,6 +69,7 @@ services:
         }
         # backend API (deploy/backend.yml); CORS answered here so every service behaves the same
         api.desivae.com {
+          encode gzip
           @preflight method OPTIONS
           header {
             Access-Control-Allow-Origin *
