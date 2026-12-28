@@ -50,7 +50,7 @@ export function CartSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button aria-label={`Open cart (${itemCount} ${itemCount === 1 ? "item" : "items"})`} className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
+        <button aria-label={`Open cart (${itemCount} ${itemCount === 1 ? "item" : "items"})`} className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground">
           <span className="relative">
             <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
             <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#26382f] px-1 text-[10px] font-semibold leading-none text-white">

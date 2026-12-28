@@ -78,6 +78,8 @@ interface DeliveryLocationContextValue {
   clearLocation: () => void;
   /** Shopping country: drives currency on every storefront price. */
   country: CountryCode;
+  /** True once the visitor has picked a country; until then `country` is only a guess from the device. */
+  countryChosen: boolean;
   setCountry: (country: CountryCode) => void;
   /** Format a store price (US dollars) in the shopping country's currency. */
   formatPrice: (usd: number) => string;
@@ -121,6 +123,7 @@ export function DeliveryLocationProvider({ children }: { children: ReactNode }) 
   const [location, setLocation] = useState<DeliveryLocation | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const [country, setCountryState] = useState<CountryCode>(() => readStoredCountry() ?? detectCountry());
+  const [countryChosen, setCountryChosen] = useState(() => readStoredCountry() !== null);
   const [rates, setRates] = useState(DEFAULT_RATES);
 
   useEffect(() => {
@@ -156,8 +159,9 @@ export function DeliveryLocationProvider({ children }: { children: ReactNode }) 
   }, []);
 
   const setCountry = useCallback((next: CountryCode) => {
-    localStorage.setItem(COUNTRY_STORAGE_KEY, next);
+    try { localStorage.setItem(COUNTRY_STORAGE_KEY, next); } catch { /* storage blocked: kept for this visit */ }
     setCountryState(next);
+    setCountryChosen(true);
   }, []);
 
   const formatPrice = useCallback(
@@ -182,9 +186,10 @@ export function DeliveryLocationProvider({ children }: { children: ReactNode }) 
       setLocation(null);
     },
     country,
+    countryChosen,
     setCountry,
     formatPrice,
-  }), [isHydrated, location, country, setCountry, formatPrice]);
+  }), [isHydrated, location, country, countryChosen, setCountry, formatPrice]);
 
   return <DeliveryLocationContext.Provider value={value}>{children}</DeliveryLocationContext.Provider>;
 }

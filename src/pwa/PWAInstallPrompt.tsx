@@ -2,6 +2,7 @@
 import { X, Download, Share, Plus, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { detectPlatform, type PWAPlatform } from "./pwaDiagnostics";
+import { useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 
 const DISMISS_KEY = "pwa-install-dismissed-at";
 const DISMISS_DAYS = 7;
@@ -17,6 +18,7 @@ export const PWAInstallPrompt = () => {
   const [showIOSSheet, setShowIOSSheet] = useState(false);
   const [platform, setPlatform] = useState<PWAPlatform>("unknown");
   const [copied, setCopied] = useState(false);
+  const { countryChosen } = useDeliveryLocation();
 
   useEffect(() => {
     const p = detectPlatform();
@@ -103,7 +105,8 @@ export const PWAInstallPrompt = () => {
     }
   };
 
-  if (!visible) return null;
+  // Never on top of the welcome popup, which asks for the country first
+  if (!visible || !countryChosen) return null;
 
   return (
     <>

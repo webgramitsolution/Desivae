@@ -19,8 +19,9 @@ import { useMenuCategories } from "@/hooks/useMenuCategories";
 import { MegaMenu, MobileCategoryList } from "@/components/layout/MegaMenu";
 const DEFAULT_LOGO_URL = "/cdn/desivae-logo-clear.webp";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
+import { COUNTRIES, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
+import { CountryMenuContent } from "@/components/layout/CountryMenuContent";
 import { PostcodeForm } from "@/components/location/PostcodeForm";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SignedImage } from "@/components/common/SignedImage";
@@ -191,7 +192,7 @@ export function Header() {
                 user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button aria-label="Account menu" className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60">
+                      <button aria-label="Account menu" className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground">
                         <UserRound className="h-5 w-5" strokeWidth={1.75} />
                         <span className="hidden sm:inline">Account</span>
                         <ChevronDown className="hidden h-3.5 w-3.5 sm:block" />
@@ -235,7 +236,7 @@ export function Header() {
                   <Link
                     to="/login"
                     aria-label="Login or register"
-                    className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground transition-colors hover:bg-white/60"
+                    className="flex h-10 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-foreground"
                   >
                     <UserRound className="h-5 w-5" strokeWidth={1.75} />
                     <span className="hidden sm:inline">Login</span>
@@ -282,7 +283,7 @@ function DeliverTo({ className, inline = false }: { className?: string; inline?:
   const [open, setOpen] = useState(false);
   const saved = location?.countryCode === country ? location : null;
   const trigger = (
-    <button type="button" className={cn("min-w-0 shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-foreground hover:bg-white/60", className)}>
+    <button type="button" className={cn("min-w-0 shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-foreground", className)}>
       <MapPin className="h-4 w-4 shrink-0" />
       {inline ? (
         <span className="min-w-0 truncate text-xs text-muted-foreground">
@@ -342,7 +343,7 @@ function DeliverTo({ className, inline = false }: { className?: string; inline?:
 function WishlistLink() {
   const count = useWishlist().ids.length;
   return (
-    <Link to="/wishlist" aria-label={`Wishlist, ${count} items`} className="relative flex h-10 items-center rounded-md px-1.5 text-foreground transition-colors hover:bg-white/60">
+    <Link to="/wishlist" aria-label={`Wishlist, ${count} items`} className="relative flex h-10 items-center rounded-md px-1.5 text-foreground">
       <Heart className="h-5 w-5" strokeWidth={1.75} />
       {count > 0 && (
         <span className="absolute -right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#26382f] px-1 text-[10px] font-semibold text-white">{count}</span>
@@ -359,28 +360,14 @@ function CountrySelect() {
       <DropdownMenuTrigger asChild>
         <button
           aria-label={`Shopping in ${current.name}. Change country`}
-          className="group flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1 text-sm font-semibold text-foreground transition-colors hover:bg-white/60 sm:gap-1.5 sm:px-1.5"
+          className="group flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1 text-sm font-semibold text-foreground sm:gap-1.5 sm:px-1.5"
         >
           <CountryFlag code={country} />
           <span>{current.short}<span className="hidden sm:inline">&nbsp;{current.symbol}</span></span>
           <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" collisionPadding={8} className="max-h-80 w-48 overflow-y-auto p-0">
-        {(Object.keys(COUNTRIES) as CountryCode[]).map((code) => (
-          <DropdownMenuItem
-            key={code}
-            onClick={() => setCountry(code)}
-            className={cn("group gap-3 rounded-none border-b px-3 py-2.5 last:border-b-0 data-[highlighted]:text-white", code === country && "bg-muted")}
-          >
-            <CountryFlag code={code} className="h-7 w-7" />
-            <span className="leading-tight">
-              <span className="block text-sm font-semibold">{COUNTRIES[code].short} {COUNTRIES[code].symbol}</span>
-              <span className="block text-xs text-muted-foreground group-data-[highlighted]:text-white/90">{COUNTRIES[code].name}</span>
-            </span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
+      <CountryMenuContent selected={country} onSelect={setCountry} />
     </DropdownMenu>
   );
 }
