@@ -201,7 +201,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (line) line.quantity += quantity;
         else lines.push({ product_id: productId, variation_id: variationId || null, quantity });
         writeGuest(lines);
-        toast(line ? { title: "Cart Updated", description: "Item quantity updated." } : { title: "Added to Cart", description: "Item has been added to your cart." });
         setItems(await loadGuestItems(lines));
         return true;
       } catch (error) {
@@ -217,13 +216,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setItems(prev => prev.map(item => item.id === existingItem.id ? { ...item, quantity: newQuantity } : item));
         const { error } = await supabase.from("cart_items").update({ quantity: newQuantity }).eq("id", existingItem.id);
         if (error) { await fetchCart(); throw error; }
-        toast({ title: "Cart Updated", description: "Item quantity updated." });
         return true;
       }
 
       const tempId = `temp-${Date.now()}`;
       setItems(prev => [...prev, { id: tempId, product_id: productId, variation_id: variationId || null, quantity }]);
-      toast({ title: "Added to Cart", description: "Item has been added to your cart." });
 
       const { data: inserted, error } = await supabase
         .from("cart_items")

@@ -748,17 +748,23 @@ export default function Checkout() {
                   <CardHeader className="px-4 sm:px-6 py-4"><CardTitle className="flex items-center gap-2 text-lg sm:text-xl"><Package className="h-5 w-5 text-[#26382f]" />Review Your Items</CardTitle></CardHeader>
                   <CardContent className="space-y-2 px-4 sm:px-6">
                     {items.map(item => (
-                      <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
-                        {item.product?.images?.[0] && <img src={item.product.images[0]} alt="" className="h-14 w-14 rounded-md object-cover" loading="lazy" />}
-                        <div className="min-w-0 flex-1"><Link className="line-clamp-2 text-sm font-semibold hover:text-[#26382f]" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
-                          <span className="text-sm text-muted-foreground">{formatPrice(getItemPrice(item))} each</span></div>
-                        <div className="flex items-center rounded-md border">
-                          <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Decrease quantity" disabled={updatingCart || isSubmitting || item.quantity <= Math.max(1, getItemMoq(item))} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity - 1))}><Minus size={15} /></Button>
-                          <span className="px-1 text-sm tabular-nums">{item.quantity}</span>
-                          <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Increase quantity" disabled={updatingCart || isSubmitting} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity + 1))}><Plus size={15} /></Button>
+                      <div key={item.id} className="flex items-start gap-3 rounded-lg border p-3">
+                        {item.product?.images?.[0] && <img src={item.product.images[0]} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover max-[359px]:h-12 max-[359px]:w-12" loading="lazy" />}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start gap-1">
+                            <Link className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold hover:text-[#26382f]" to={`/product/${item.product_id}`}>{item.product?.name || "Product"}</Link>
+                            <Button variant="ghost" size="icon" type="button" className="-mr-1.5 -mt-1.5 h-8 w-8 shrink-0" aria-label={`Remove ${item.product?.name || "item"}`} disabled={updatingCart || isSubmitting} onClick={() => changeCart(() => removeFromCart(item.id))}><X size={16} /></Button>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{formatPrice(getItemPrice(item))} each</p>
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center rounded-md border">
+                              <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Decrease quantity" disabled={updatingCart || isSubmitting || item.quantity <= Math.max(1, getItemMoq(item))} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity - 1))}><Minus size={15} /></Button>
+                              <span className="px-1 text-sm tabular-nums">{item.quantity}</span>
+                              <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label="Increase quantity" disabled={updatingCart || isSubmitting} onClick={() => changeCart(() => updateQuantity(item.id, item.quantity + 1))}><Plus size={15} /></Button>
+                            </div>
+                            <span className="whitespace-nowrap text-sm font-semibold">{formatPrice((getItemPrice(item) * item.quantity))}</span>
+                          </div>
                         </div>
-                        <span className="text-sm font-semibold">{formatPrice((getItemPrice(item) * item.quantity))}</span>
-                        <Button variant="ghost" size="icon" type="button" className="h-8 w-8" aria-label={`Remove ${item.product?.name || "item"}`} disabled={updatingCart || isSubmitting} onClick={() => changeCart(() => removeFromCart(item.id))}><X size={16} /></Button>
                       </div>
                     ))}
                   </CardContent>
