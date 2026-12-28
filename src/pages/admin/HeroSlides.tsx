@@ -107,7 +107,7 @@ export default function AdminHeroSlides() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Homepage slider. Upload finished banner artwork (text included in the image): desktop 2172 × 724 px, mobile 1893 × 831 px.
+          Homepage slider. Upload finished banner artwork (text included in the image): desktop 2172 × 724 px, mobile 1322 × 1190 px.
         </p>
         <Button onClick={() => openForm()} className="gap-2"><Plus className="h-4 w-4" />Add Slide</Button>
       </div>
@@ -152,7 +152,7 @@ export default function AdminHeroSlides() {
               <ImageUpload value={form.image_url} onChange={(url) => setForm((p) => ({ ...p, image_url: url }))} bucket="product-images" />
             </div>
             <div className="space-y-2">
-              <Label>Mobile image <span className="text-xs text-muted-foreground">(optional, 1893 × 831 px; desktop image is used if empty)</span></Label>
+              <Label>Mobile image <span className="text-xs text-muted-foreground">(optional, 1322 × 1190 px; desktop image is used if empty)</span></Label>
               <ImageUpload value={form.mobile_image_url} onChange={(url) => setForm((p) => ({ ...p, mobile_image_url: url }))} bucket="product-images" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

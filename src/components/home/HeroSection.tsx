@@ -123,7 +123,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const activeSlide = heroSlides[currentSlide] || heroSlides[0];
   const slideName = activeSlide?.title?.trim() ?? "";
   const heroImageAlt = slideName && !/^untitled slide/i.test(slideName) ? slideName : "desivae offers";
-  // Phone artwork box (1893x831) only when every slide has phone artwork; otherwise phones show the full wide banner uncropped.
+  // Phone artwork box (1322x1190) only when every slide has phone artwork; otherwise phones show the full wide banner uncropped.
   const usePhoneArt = heroSlides.length > 0 && heroSlides.every((s) => s.mobile_image_url);
 
 
@@ -132,7 +132,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       {!loaded && (
         <div className="container mx-auto px-3 py-4 sm:px-4" aria-hidden="true">
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
-            <div className="w-full animate-pulse rounded-2xl bg-muted aspect-[1893/831] md:[aspect-ratio:2172/724]" />
+            <div className="w-full animate-pulse rounded-2xl bg-muted aspect-[1322/1190] md:[aspect-ratio:2172/724]" />
             <div className="hidden animate-pulse rounded-2xl bg-muted lg:block" />
           </div>
         </div>
@@ -172,7 +172,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
       <div className="container mx-auto px-3 py-4 sm:px-4">
       <div className={`grid grid-cols-1 gap-3 ${showPromoBanners && promoBanners[0] ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
       <div
-        className={`relative w-full overflow-hidden rounded-2xl ${usePhoneArt ? "aspect-[1893/831] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"}`}
+        className={`relative w-full overflow-hidden rounded-2xl ${usePhoneArt ? "aspect-[1322/1190] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"}`}
       >
         <AnimatePresence initial={false}>
           <motion.div
