@@ -185,12 +185,12 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
           >
             <SmartLink to={activeSlide?.cta_link ?? null} ariaLabel={heroImageAlt} className="absolute inset-0 block">
               {usePhoneArt && activeSlide?.mobile_image_url && (
-                <SignedImage src={activeSlide.mobile_image_url} alt={heroImageAlt} className="absolute inset-0 h-full w-full bg-muted object-cover md:hidden" />
+                <SignedImage src={activeSlide.mobile_image_url} alt={heroImageAlt} loading="lazy" fetchPriority="high" className="absolute inset-0 h-full w-full bg-muted object-cover md:hidden" />
               )}
               <SignedImage
                 src={activeSlide?.image_url}
                 alt={heroImageAlt}
-                loading={currentSlide === 0 ? "eager" : "lazy"}
+                loading={currentSlide === 0 && !usePhoneArt ? "eager" : "lazy"} // with phone artwork, lazy lets the visible picture download first
                 {...(currentSlide === 0 ? { fetchPriority: "high" as const } : {})}
                 className={`${usePhoneArt ? "hidden md:block" : "block"} absolute inset-0 h-full w-full bg-muted object-cover`}
               />
