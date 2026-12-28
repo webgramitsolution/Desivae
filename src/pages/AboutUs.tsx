@@ -183,7 +183,7 @@ export default function AboutUs() {
 
         {/* SINCE 2015 + STATS */}
         <section className="bg-white py-12 md:py-16">
-          <div className="container mx-auto grid gap-8 px-4 lg:grid-cols-[65%_35%] lg:gap-10">
+          <div className="container mx-auto grid gap-8 px-4 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:gap-10">
             <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
               <div className="overflow-hidden rounded-xl shadow-card">
                 <img src={WHO_IMAGE} alt="desivae store front" className="h-full max-h-[260px] w-full object-cover" loading="lazy" />
