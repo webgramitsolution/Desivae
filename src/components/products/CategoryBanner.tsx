@@ -17,6 +17,8 @@ export interface BannerSlide {
   artSlug: string;
   /** Wide banner uploaded in Admin → Categories; shown as-is instead of the composed slide */
   image?: string | null;
+  /** Category picture, shown while the category has no products to picture */
+  photo?: string | null;
 }
 
 interface Pic {
@@ -45,6 +47,11 @@ const ART: Record<string, LucideIcon> = {
   "pet-care": PawPrint,
   wellness: Leaf,
   welness: Leaf,
+};
+// Scene photo per top-level category, only used until the category has products to picture
+const SCENE: Record<string, string> = {
+  "pet-care": "/cdn/banners/pet-care.webp",
+  books: "/cdn/banners/books.webp",
 };
 const DEFAULT_ART: LucideIcon = ShoppingBag;
 
@@ -106,7 +113,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
     };
   }, [couponCategoryId]);
 
-  // Slides with nothing to picture are skipped; if none have pictures, the first one shows its icon
+  // Slides with nothing to picture are skipped; if none have pictures, the first one shows its category picture (or icon)
   const visible = pics ? slides.filter((s) => s.image || pics[s.key]?.length) : [];
   const shown = pics && visible.length === 0 ? slides.slice(0, 1) : visible;
 
@@ -123,6 +130,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
   const slide = shown[Math.min(active, shown.length - 1)]!;
   const Icon = ART[slide.artSlug] || DEFAULT_ART;
   const items = pics[slide.key] || [];
+  const scene = items.length === 0 ? SCENE[slide.artSlug] : undefined;
   const bestDeal = Math.max(0, ...items.map((p) => (p.regular > p.price ? Math.round((1 - p.price / p.regular) * 100) : 0)));
   const couponOff = coupon
     ? coupon.discount_type === "percentage"
@@ -145,7 +153,14 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
             {slide.image ? (
               <SignedImage src={slide.image} alt={slide.title} className="h-full w-full object-cover" />
             ) : (
-              <div className="grid h-full grid-cols-[1.15fr_1fr]">
+              <div className="relative grid h-full grid-cols-[1.15fr_1fr]">
+                {scene && (
+                  <SignedImage
+                    src={scene}
+                    alt=""
+                    className="absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[50%_65%] [mask-image:linear-gradient(to_right,transparent,#000_35%)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_35%)]"
+                  />
+                )}
                 <div className="relative z-10 flex min-w-0 flex-col justify-center pl-4 pr-1 sm:pl-10 lg:pl-14">
                   <p className="line-clamp-2 text-sm font-extrabold leading-tight tracking-tight text-[#26382f] sm:text-2xl lg:text-4xl">
                     {slide.title}
@@ -169,7 +184,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
                   )}
                 </div>
 
-                <div className="relative" aria-hidden="true">
+                <div className={scene ? "hidden" : "relative"} aria-hidden="true">
                   <span className="absolute left-1/2 top-1/2 aspect-square h-[115%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/45" />
                   {items.length > 0 ? (
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -178,6 +193,12 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
                           <SignedImage src={items[i]!.image} alt="" loading={active === 0 ? "eager" : "lazy"} className="h-full w-full object-contain" />
                         </span>
                       ))}
+                    </div>
+                  ) : slide.photo ? (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className={`${TILE} ${TILE_STYLE[0]}`}>
+                        <SignedImage src={slide.photo} alt="" className="h-full w-full rounded-lg object-cover" />
+                      </span>
                     </div>
                   ) : (
                     <span className="absolute left-1/2 top-1/2 flex aspect-square h-[70%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/70">

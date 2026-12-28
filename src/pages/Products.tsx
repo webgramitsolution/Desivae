@@ -211,6 +211,7 @@ export default function Products() {
       categoryFilter: inCategory(allCategories, c.id),
       artSlug,
       image: c.banner_image,
+      photo: c.image_url || topCategory(allCategories, c).image_url,
     });
     if (!selectedCategory) return allCategories.filter((c) => !c.parent_id).map((c) => slideFor(c, c.slug));
     const match = allCategories.find((c) => c.slug === selectedCategory || c.id === selectedCategory);
