@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { Mail, Phone, Linkedin, Facebook, Instagram, Twitter, Truck, ShieldCheck, Wallet, CreditCard, Headphones } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -33,12 +34,12 @@ const perks = [
 
 type FooterLink = { label: string; href: string };
 
-const LINK = "inline-block text-sm text-white/70 transition-all duration-200 hover:translate-x-1 hover:text-white";
-const HEADING = "mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#b58d5b]";
+const LINK = "inline-block text-[13px] md:text-xs font-light leading-5 text-white/75 transition-all duration-200 hover:translate-x-1 hover:text-white";
+const HEADING = "mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#b58d5b]";
 
 function LinkList({ links, columns = false }: { links: FooterLink[]; columns?: boolean }) {
   return (
-    <ul className={columns ? "grid grid-cols-2 gap-x-6 gap-y-3" : "space-y-3"}>
+    <ul className={columns ? "grid grid-cols-2 gap-x-6 gap-y-0.5 leading-5" : "space-y-3 leading-5 md:space-y-0.5"}>
       {links.map((link) => (
         <li key={link.label}>
           <Link to={link.href} className={LINK}>
@@ -54,15 +55,15 @@ export function Footer() {
   // Same categories as the header menu (Admin → Categories)
   const categoryLinks = useMenuCategories().map(({ category }) => ({ label: category.name, href: `/products?category=${category.slug}` }));
   const [contact, setContact] = useState({ email: "", phone: "" });
-  const [social, setSocial] = useState({ facebook: "", instagram: "", linkedin: "", twitter: "" });
+  const [social, setSocial] = useState({ facebook: "", instagram: "", linkedin: "", twitter: "", whatsapp: "" });
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from("site_settings").select("value").eq("key", "store").maybeSingle();
-      const v = data?.value as { storeEmail?: string; storePhone?: string; socialFacebook?: string; socialInstagram?: string; socialLinkedin?: string; socialTwitter?: string } | undefined;
+      const v = data?.value as { storeEmail?: string; storePhone?: string; socialFacebook?: string; socialInstagram?: string; socialLinkedin?: string; socialTwitter?: string; socialWhatsapp?: string } | undefined;
       if (!v) return;
       setContact({ email: v.storeEmail || "", phone: v.storePhone || "" });
-      setSocial({ facebook: v.socialFacebook || "", instagram: v.socialInstagram || "", linkedin: v.socialLinkedin || "", twitter: v.socialTwitter || "" });
+      setSocial({ facebook: v.socialFacebook || "", instagram: v.socialInstagram || "", linkedin: v.socialLinkedin || "", twitter: v.socialTwitter || "", whatsapp: v.socialWhatsapp || "" });
     })();
   }, []);
 
@@ -71,18 +72,38 @@ export function Footer() {
     { key: "Instagram", icon: Instagram, url: social.instagram || "#" },
     { key: "LinkedIn", icon: Linkedin, url: social.linkedin || "#" },
     { key: "Twitter", icon: Twitter, url: social.twitter || "#" },
+    { key: "WhatsApp", icon: WhatsAppIcon, url: social.whatsapp || "#" },
   ];
+
+  // Phones: right of the logo. Tablet and desktop: under the Support links.
+  const socials = (
+    <ul className="flex flex-wrap gap-1 md:mt-3 md:gap-1.5">
+      {socialItems.map(({ key, icon: Icon, url }) => (
+        <li key={key}>
+          <a
+            href={url}
+            target={url !== "#" ? "_blank" : undefined}
+            rel="noopener noreferrer"
+            aria-label={key}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] md:h-7 md:w-7 text-white/80 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ad614b] hover:text-white hover:ring-transparent"
+          >
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
 
   const brand = (
     <>
-      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-10 w-auto object-contain max-[359px]:h-7" />
-      <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/65 max-md:order-3 max-md:mt-3 max-md:w-full">{ABOUT}</p>
+      <img src={FOOTER_LOGO_URL} alt="desivae" className="footer-logo-light h-10 w-auto object-contain max-md:h-8 max-[359px]:h-7" />
+      <p className="mt-2 max-w-xs text-[13px] md:text-xs font-light leading-5 text-white/70 max-md:order-3 max-md:mt-3 max-md:w-full">{ABOUT}</p>
       {(contact.email || contact.phone) && (
-        <ul className="mt-5 space-y-2.5 text-sm text-white/80 max-md:order-4 max-md:mt-3 max-md:w-full">
+        <ul className="mt-3 space-y-1 md:space-y-0 text-[13px] md:text-xs font-light text-white/80 max-md:order-4 max-md:mt-3 max-md:w-full">
           {contact.email && (
             <li>
               <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2.5 hover:text-white">
-                <Mail className="h-4 w-4 text-[#b58d5b]" aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5 text-[#b58d5b]" aria-hidden="true" />
                 {contact.email}
               </a>
             </li>
@@ -90,28 +111,13 @@ export function Footer() {
           {contact.phone && (
             <li className="max-md:hidden">
               <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-2.5 hover:text-white">
-                <Phone className="h-4 w-4 text-[#b58d5b]" aria-hidden="true" />
+                <Phone className="h-3.5 w-3.5 text-[#b58d5b]" aria-hidden="true" />
                 {contact.phone}
               </a>
             </li>
           )}
         </ul>
       )}
-      <ul className="mt-6 flex gap-2.5 max-md:mt-0 max-md:gap-1.5">
-        {socialItems.map(({ key, icon: Icon, url }) => (
-          <li key={key}>
-            <a
-              href={url}
-              target={url !== "#" ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              aria-label={key}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] max-md:h-9 max-md:w-9 text-white/80 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ad614b] hover:text-white hover:ring-transparent"
-            >
-              <Icon className="h-4 w-4" />
-            </a>
-          </li>
-        ))}
-      </ul>
     </>
   );
 
@@ -137,8 +143,8 @@ export function Footer() {
                 <Icon className="h-3.5 w-3.5 text-[#b58d5b] md:h-5 md:w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block whitespace-nowrap text-xs font-medium md:whitespace-normal md:text-sm md:font-semibold">{title}</span>
-                <span className="hidden text-xs text-white/60 md:block">{sub}</span>
+                <span className="block whitespace-nowrap text-xs font-medium md:whitespace-normal md:text-xs md:font-medium">{title}</span>
+                <span className="hidden text-[11px] font-light leading-4 text-white/60 md:block">{sub}</span>
               </span>
             </li>
           ))}
@@ -146,7 +152,7 @@ export function Footer() {
 
         {/* Phones: logo with social icons on its right, about line, then collapsible link groups */}
         <div className="pb-2 pt-8 md:hidden">
-          <div className="flex flex-wrap items-center justify-between">{brand}</div>
+          <div className="flex flex-wrap items-center justify-between">{brand}{socials}</div>
           <Accordion type="single" collapsible className="mt-6 w-full">
             {(
               [
@@ -156,7 +162,7 @@ export function Footer() {
               ] as const
             ).map(([title, links]) => (
               <AccordionItem key={title} value={title} className="border-white/10 last:border-b-0">
-                <AccordionTrigger className="py-4 text-sm font-semibold hover:no-underline">{title}</AccordionTrigger>
+                <AccordionTrigger className="py-3 text-[13px] font-medium hover:no-underline">{title}</AccordionTrigger>
                 <AccordionContent>
                   <LinkList links={[...links]} />
                 </AccordionContent>
@@ -166,8 +172,8 @@ export function Footer() {
         </div>
 
         {/* Tablet and desktop */}
-        <div className="hidden gap-x-8 gap-y-10 py-10 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-14 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
-          {/* Tablets: logo, about line and social icons side by side in one row */}
+        <div className="hidden gap-x-8 gap-y-8 py-8 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-10 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
+          {/* Tablets: logo and contact details in one row, about line below */}
           <div className="md:col-span-3 md:max-lg:flex md:max-lg:flex-wrap md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-x-8 md:max-lg:gap-y-4 md:max-lg:[&>p]:order-last md:max-lg:[&>p]:w-full md:max-lg:[&>p]:max-w-none md:max-lg:[&>*]:mt-0 md:max-lg:[&>img]:shrink-0 lg:col-span-1">{brand}</div>
           <nav aria-label="Categories" className="lg:border-l lg:border-[#b58d5b]/30 lg:pl-10">
             <h4 className={HEADING}>Categories</h4>
@@ -180,6 +186,7 @@ export function Footer() {
           <nav aria-label="Support" className="border-l border-[#b58d5b]/30 pl-8 lg:pl-10">
             <h4 className={HEADING}>Support</h4>
             <LinkList links={supportLinks} />
+            {socials}
           </nav>
         </div>
       </div>

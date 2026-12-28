@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Facebook, MessageCircle } from "lucide-react";
+import { Facebook } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
 interface SocialLinks {
   facebook?: string;
@@ -33,7 +34,7 @@ export function SocialRail() {
 
   const items = [
     { key: "Facebook", icon: Facebook, url: social.facebook, style: brandStyle },
-    { key: "WhatsApp", icon: MessageCircle, url: social.whatsapp, style: brandStyle },
+    { key: "WhatsApp", icon: WhatsAppIcon, url: social.whatsapp, style: brandStyle },
   ].filter((i) => i.url && i.url !== "#");
 
   if (items.length === 0) return null;
