@@ -79,6 +79,10 @@ services:
             fi
           done
           admins
+          # waiting order e-mails (021_order_emails.sql) are sent by the order-email function
+          if [ "$$(psql "$$DB" -qtAc "select exists (select 1 from public.order_emails where sent_at is null and attempts < 5 and next_try_at <= now() and created_at > now() - interval '2 days')" 2>/dev/null)" = t ]; then
+            wget -q -T 55 -O /dev/null http://functions:9000/order-email || echo "order e-mails not sent, will retry"
+          fi
           sleep 60
         done
 
@@ -166,6 +170,10 @@ services:
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       VERIFY_JWT: "false"
+      # Mailbox that sends order e-mails; set both in the project's environment. Empty = no e-mails.
+      SMTP_HOST: ${SMTP_HOST:-smtp.hostinger.com}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
     volumes:
       - desivae_src:/repo:ro
 
