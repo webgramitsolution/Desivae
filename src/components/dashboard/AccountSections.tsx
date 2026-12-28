@@ -1,3 +1,5 @@
+import { HINTS, lookupKey, lookupPlace } from "@/components/location/PostcodeForm";
+import { useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { getSavedAddresses, type AccountAddress } from "@/lib/accountAddresses";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -54,7 +56,7 @@ export function OrderProgress({ status, placedAt }: { status: string; placedAt?:
 }
 
 const addressFields = [
-  ["name", "Full Name", "text"], ["phone", "Phone Number", "tel"], ["postalCode", "Pincode", "text"],
+  ["name", "Full Name", "text"], ["phone", "Phone Number", "tel"], ["postalCode", "", "text"],
   ["state", "State", "text"], ["city", "City", "text"], ["street", "House number, building and street", "text"], ["landmark", "Landmark (optional)", "text"],
 ] as const;
 const addressTypes = { Home: House, Office: Briefcase, Other: MapPin };
@@ -75,6 +77,8 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [pinResult, setPinResult] = useState("");
+  const { country } = useDeliveryLocation();
+  const codeHint = HINTS[country];
   useEffect(() => {
     if (editSelection) { setPinResult(""); setDraft(editSelection.address); }
   }, [editSelection]);
@@ -93,15 +97,16 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
   }
 
   async function checkPincode() {
-    if (!draft || !/^\d{6}$/.test(draft.postalCode)) { setPinResult("Enter a 6-digit pincode."); return; }
+    const key = draft && lookupKey(country, draft.postalCode);
+    if (!key) { setPinResult(`Enter a valid ${codeHint.label.toLowerCase()}, ${codeHint.placeholder}`); return; }
     const pin = draft.postalCode;
     const draftId = draft.id;
     setChecking(true);
-    const { data, error } = await supabase.from("delivery_pincodes").select("city, state").eq("pincode", pin).eq("is_active", true).maybeSingle();
+    const place = await lookupPlace(country, key).catch(() => null);
     setChecking(false);
-    if (error || !data) { setPinResult(error ? "Pincode check unavailable." : "This pincode wasn’t found in the delivery list."); return; }
-    setPinResult("Pincode found in the delivery list.");
-    setDraft(current => current?.postalCode === pin && current.id === draftId ? { ...current, city: data.city || current.city, state: data.state || current.state } : current);
+    if (!place) { setPinResult(`We couldn’t find this ${codeHint.label.toLowerCase()}. You can still fill in the address yourself.`); return; }
+    setPinResult(`${place.city}, ${place.state}`);
+    setDraft(current => current?.postalCode === pin && current.id === draftId ? { ...current, city: place.city || current.city, state: place.state || current.state } : current);
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -146,10 +151,10 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
           </div>
           <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2">
             {addressFields.map(([key, label, type]) => <div key={key} className={cn("space-y-1", key === "street" && "sm:col-span-2")}>
-              <Label htmlFor={`address-${key}`}>{label}</Label>
+              <Label htmlFor={`address-${key}`}>{key === "postalCode" ? codeHint.label : label}</Label>
               <div className="flex gap-2">
-                <Input id={`address-${key}`} type={type} inputMode={key === "postalCode" ? "numeric" : undefined}
-                  pattern={key === "postalCode" ? "[0-9]{6}" : key === "phone" ? "(?:[+]91 ?)?[0-9]{10}" : undefined}
+                <Input id={`address-${key}`} type={type} placeholder={key === "postalCode" ? codeHint.placeholder : undefined}
+                  pattern={key === "phone" ? "[0-9+\\-\\s\\(\\)]{7,20}" : undefined} title={key === "phone" ? "Enter a valid phone number" : undefined}
                   required={key !== "landmark"} value={draft[key]} onChange={event => {
                     if (key === "postalCode") setPinResult("");
                     setDraft({ ...draft, [key]: event.target.value });

@@ -39,9 +39,9 @@ const HEADING = "mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[
 
 function LinkList({ links, columns = false }: { links: FooterLink[]; columns?: boolean }) {
   return (
-    <ul className={columns ? "grid grid-cols-2 gap-x-6 gap-y-0.5 leading-5" : "space-y-3 leading-5 md:space-y-0.5"}>
+    <ul className={columns ? "grid grid-cols-2 gap-x-6 gap-y-0.5 leading-5" : "divide-y divide-white/10 border-t border-white/10 leading-5 md:space-y-0.5 md:divide-y-0 md:border-t-0"}>
       {links.map((link) => (
-        <li key={link.label}>
+        <li key={link.label} className="max-md:py-2.5 max-md:last:pb-0">
           <Link to={link.href} className={LINK}>
             {link.label}
           </Link>

@@ -9,12 +9,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
+import { Lock,
   Store, Bell, Truck, Palette, Save, Loader2, LayoutDashboard, Plus, Trash2, GripVertical, FileText, Smartphone,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ChangePassword } from "@/components/dashboard/AccountSections";
 import { DEFAULT_RATES } from "@/contexts/DeliveryLocationContext";
 
 
@@ -284,6 +285,10 @@ export default function AdminSettings() {
           <TabsTrigger value="integrations" className="gap-2 flex-1 min-w-[100px]">
             <Truck className="h-4 w-4" />
             Integrations
+          </TabsTrigger>
+          <TabsTrigger value="password" className="gap-2 flex-1 min-w-[100px]">
+            <Lock className="h-4 w-4" />
+            Password
           </TabsTrigger>
         </TabsList>
 
@@ -623,6 +628,19 @@ export default function AdminSettings() {
                   </ul>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Admins are sent from /dashboard to /admin, so they change their own password here. */}
+        <TabsContent value="password">
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Lock className="h-5 w-5" /> Password</CardTitle>
+              <CardDescription>Changes the password of the admin account you are signed in with.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ChangePassword />
             </CardContent>
           </Card>
         </TabsContent>

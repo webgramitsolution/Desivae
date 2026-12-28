@@ -62,7 +62,6 @@ const AdminCustomTabs = lazy(() => import("./pages/admin/CustomTabs"));
 const AdminHeroSlides = lazy(() => import("./pages/admin/HeroSlides"));
 const AdminPromoBanners = lazy(() => import("./pages/admin/PromoBanners"));
 const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
-const AdminPincodes = lazy(() => import("./pages/admin/Pincodes"));
 
 const AdminRoles = lazy(() => import("./pages/admin/Roles"));
 const AdminDiagnostics = lazy(() => import("./pages/admin/Diagnostics"));
@@ -146,7 +145,6 @@ const App = () => (
                 <Route path="promo-banners" element={<AdminPromoBanners />} />
                 <Route path="home-merchandising" element={<AdminHomeMerchandising />} />
                 <Route path="coupons" element={<AdminCoupons />} />
-                <Route path="pincodes" element={<AdminPincodes />} />
                 <Route path="chat" element={<AdminChat />} />
                 <Route path="notifications" element={<AdminNotifications />} />
                 <Route path="settings" element={<AdminSettings />} />

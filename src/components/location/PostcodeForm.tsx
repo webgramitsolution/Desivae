@@ -3,7 +3,7 @@ import { Loader2, MapPin, Truck } from "lucide-react";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
 import { CountryFlag } from "@/components/layout/CountryFlag";
 
-const HINTS: Record<CountryCode, { label: string; placeholder: string }> = {
+export const HINTS: Record<CountryCode, { label: string; placeholder: string }> = {
   US: { label: "ZIP code", placeholder: "e.g. 10001" },
   GB: { label: "Postcode", placeholder: "e.g. SW1A 1AA" },
   CA: { label: "Postal code", placeholder: "e.g. M5V 3L9" },
@@ -24,7 +24,7 @@ export function lookupKey(country: CountryCode, raw: string): string | null {
 }
 
 /** Looks a postal code up with zippopotam.us (free, no key). Only the postal code is sent. */
-async function lookupPlace(country: CountryCode, key: string) {
+export async function lookupPlace(country: CountryCode, key: string) {
   const res = await fetch(`https://api.zippopotam.us/${country.toLowerCase()}/${encodeURIComponent(key)}`);
   if (!res.ok) return null;
   const place = (await res.json())?.places?.[0];
