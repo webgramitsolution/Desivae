@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -51,44 +51,18 @@ export function AnnouncementBar() {
     })();
   }, []);
 
-  const slides = useMemo(() => {
-    if (items.length > 0) return items;
-    return [
-      { id: "d1", text: "Free Shipping on Orders Above ₹499", code: null },
-      { id: "d2", text: "Buy Any 3 Products @ ₹1149 + Free Gift", code: "BUY1149" },
-      { id: "d3", text: "Flat 10% OFF on Prepaid Orders", code: "HYP15" },
-      { id: "d4", text: "New arrivals every week — Premium bamboo essentials", code: null },
-    ];
-  }, [items]);
+  if (!enabled || items.length === 0) return null;
 
-  if (!enabled || slides.length === 0) return null;
-
-  // Repeat enough times so duplicated content always exceeds viewport width (seamless loop)
-  const baseRepeats = Math.max(2, Math.ceil(20 / slides.length));
-  const repeats = baseRepeats % 2 === 0 ? baseRepeats : baseRepeats + 1;
-  const loop = Array.from({ length: repeats }).flatMap(() => slides);
-
+  // Still, centred line: one offer on phones, up to three from tablets up
   return (
-    <div className="bg-primary text-primary-foreground overflow-hidden">
-      <div className="marquee-track h-8 flex items-center relative overflow-hidden">
-        <div className="animate-marquee flex whitespace-nowrap min-w-max">
-          {loop.map((s, i) => (
-            <span
-              key={`${s.id}-${i}`}
-              className="inline-flex items-center gap-2 px-6 text-[12px] sm:text-[13px] font-semibold text-primary-foreground"
-            >
-              <Gift className="h-3.5 w-3.5 shrink-0" />
-              <span>{s.text}</span>
-              {s.code && (
-                <span className="opacity-90">
-                  • Use Code: <b className="font-bold tracking-wide">{s.code}</b>
-                </span>
-              )}
-              <span className="mx-2 opacity-40">•</span>
-            </span>
-          ))}
-        </div>
-      </div>
+    <div className="flex h-8 items-center justify-center gap-10 overflow-hidden bg-primary px-3 text-primary-foreground">
+      {items.slice(0, 3).map((s, i) => (
+        <span key={s.id} className={`${i ? "hidden lg:inline-flex" : "inline-flex"} min-w-0 items-center gap-2 whitespace-nowrap text-[12px] font-semibold sm:text-[13px]`}>
+          <Gift className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{s.text}</span>
+          {s.code && <span className="opacity-90">• Use Code: <b className="font-bold tracking-wide">{s.code}</b></span>}
+        </span>
+      ))}
     </div>
   );
 }

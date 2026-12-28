@@ -479,7 +479,7 @@ export default function Dashboard() {
   const accountLinks = shortcuts.slice(2);
   const OverviewContent = () => (
     <div className="space-y-4">
-      <AccountHero title={<span className="block whitespace-nowrap text-lg sm:text-[1.75rem]">Welcome back, {profile?.full_name || "Buyer"}!</span>} description="Good food, good blessings." image="/cdn/account-hero-bags.webp" accentDescription />
+      <AccountHero title={<span className="block whitespace-nowrap text-lg sm:text-[1.75rem]">Welcome back, {profile?.full_name || "Buyer"}!</span>} description="Good food, good blessings." image="/cdn/account-hero-bags.webp?v=2" accentDescription />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {shortcuts.map(({ label, detail, icon: Icon, action }) => (
           <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-[#d3d9cd] bg-white p-3 text-left shadow-[0_1px_2px_rgba(38,56,47,0.06)] transition-colors hover:border-[#b58d5b] disabled:opacity-60 sm:p-4">
@@ -604,7 +604,7 @@ export default function Dashboard() {
 
     return (
       <div className="space-y-4">
-        <AccountHero title="My Orders" description="View, track and manage your orders." image="/cdn/account-orders-hero.webp" />
+        <AccountHero title="My Orders" description="View, track and manage your orders." image="/cdn/account-orders-hero.webp?v=2" />
         <div className="flex justify-end">
           <div className="flex w-full gap-2 sm:w-auto">
             <label className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -635,7 +635,7 @@ export default function Dashboard() {
   // Invoices Tab Content
   const InvoicesContent = () => (
     <div className="space-y-4">
-    <AccountHero title="My Invoices" description="Download and manage your invoices." image="/cdn/account-invoices-hero.webp" />
+    <AccountHero title="My Invoices" description="Download and manage your invoices." image="/cdn/account-invoices-hero.webp?v=2" />
     <Card className="shadow-card">
       <CardContent className="pt-6">
         {isLoading ? (

@@ -26,7 +26,6 @@ interface InstantSearchProps {
   placeholder?: string;
   onClose?: () => void;
   autoFocus?: boolean;
-  mobileMenuOpen?: boolean;
 }
 
 const SR: any =
@@ -72,7 +71,7 @@ function useTypingPlaceholder(fallback: string) {
   return text;
 }
 
-export function InstantSearch({ className, placeholder = "Search products...", onClose, autoFocus = false, mobileMenuOpen }: InstantSearchProps) {
+export function InstantSearch({ className, placeholder = "Search products...", onClose, autoFocus = false }: InstantSearchProps) {
   const typedPlaceholder = useTypingPlaceholder(placeholder);
   useEffect(() => {
     const handleVoiceSearch = () => {
@@ -180,21 +179,6 @@ export function InstantSearch({ className, placeholder = "Search products...", o
   }, [query]);
 
   // Close results and explicitly blur when mobile menu closes
-  useEffect(() => {
-    if (mobileMenuOpen === false) {
-      setShowResults(false);
-      const timer = setTimeout(() => {
-        if (inputRef.current) {
-          inputRef.current.blur();
-          if (document.activeElement === inputRef.current) {
-            (document.activeElement as HTMLElement).blur();
-          }
-        }
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
-  }, [mobileMenuOpen]);
 
   // Close on outside click
   useEffect(() => {

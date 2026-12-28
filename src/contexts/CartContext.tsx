@@ -278,10 +278,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const clearCart = async () => {
-    if (!user) { writeGuest([]); setItems([]); return; }
+    writeGuest([]);
     setItems([]);
     try {
-      const { error } = await supabase.from("cart_items").delete().eq("user_id", user.id);
+      // Read the live session: guest checkout signs in during the same submit, so `user` here can be stale.
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { error } = await supabase.from("cart_items").delete().eq("user_id", session.user.id);
       if (error) throw error;
     } catch (error) {
       console.error("Error clearing cart:", error);

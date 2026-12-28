@@ -28,7 +28,7 @@ const perks = [
   [Truck, "Worldwide Delivery", "Tracked shipping to the USA, UK, Canada & Australia"],
   [CreditCard, "Secure Payment", "SSL-encrypted, trusted payment partners"],
   [ShieldCheck, "Buyer Protection", "A smooth, protected shopping experience"],
-  [Headphones, "365 Days Help Desk", "Chat with our team any day"],
+  [Headphones, "Mon–Fri Help Desk", "Chat with our team Monday to Friday"],
 ] as const;
 
 type FooterLink = { label: string; href: string };

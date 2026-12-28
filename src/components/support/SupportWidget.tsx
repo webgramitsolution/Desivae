@@ -398,7 +398,7 @@ export function SupportWidget() {
     if (!conv?.needs_agent) { setMessages([]); setConv(null); live.current.conv = null; }
   };
 
-  if (pathname.startsWith("/admin") || ["/login", "/signup", "/onboarding"].includes(pathname)) return null;
+  if (pathname !== "/help") return null; // only the support/contact page
 
   const loginHref = `/login?next=${encodeURIComponent(pathname + search)}`;
   const productRow = (products: BotProduct[]) => (
@@ -452,6 +452,7 @@ export function SupportWidget() {
           <Headphones className="h-5 w-5" aria-hidden="true" />
         )}
         <h2 className="flex-1 text-base font-semibold">{view === "voice" ? "Voice Chat" : "Chat Support"}</h2>
+        <span className="mr-1 flex items-center gap-1.5 text-xs font-medium"><span className="h-2 w-2 rounded-full bg-[#30a46c]" /> Online</span>
         <button type="button" onClick={() => setOpen(false)} aria-label="Minimise" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15"><Minus className="h-5 w-5" /></button>
         <button type="button" onClick={close} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15"><X className="h-5 w-5" /></button>
       </header>
@@ -511,13 +512,6 @@ export function SupportWidget() {
       ) : (
         <>
           <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4">
-            <div className="relative -mx-4 -mt-4 flex h-44 items-end justify-center overflow-hidden bg-gradient-to-b from-[#e4e8df] to-[#f7f5ef]">
-              <span aria-hidden="true" className="absolute left-1/2 top-6 h-32 w-32 -translate-x-1/2 rounded-full bg-white/60" />
-              <img src="/cdn/support-agent.webp" alt="desivae support agent" width={201} height={200} className="relative h-40 w-auto" />
-              <p className="absolute bottom-3 right-4 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#26382f] shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-[#30a46c]" /> Online
-              </p>
-            </div>
             {conv?.needs_agent && (
               <p className="text-center text-xs text-[#56645c]">Ticket #{conv.ticket_no} · {conv.status === "resolved" ? "Resolved" : "With our support team"}</p>
             )}

@@ -116,7 +116,7 @@ export function AccountAddresses({ user, profile, onSelect, editSelection }: {
 
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      {onSelect ? <h2 className={cn(heading, "text-xl")}>Delivery Address</h2> : <div className="w-full"><AccountHero title="My Addresses" description="Manage your saved delivery addresses." image="/cdn/account-addresses-hero.webp" /></div>}
+      {onSelect ? <h2 className={cn(heading, "text-xl")}>Delivery Address</h2> : <div className="w-full"><AccountHero title="My Addresses" description="Manage your saved delivery addresses." image="/cdn/account-addresses-hero.webp?v=2" /></div>}
       <Button className={cn(primary, "w-full sm:ml-auto sm:w-auto")} onClick={() => { setPinResult(""); setDraft({ ...emptyAddress, name: profile?.full_name ?? "" }); }}><Plus size={16} className="mr-2" />Add New Address</Button>
     </div>
     {!onSelect && !addresses.length && <p className={panel}>You haven’t saved a delivery address.</p>}
@@ -212,7 +212,7 @@ export function AccountReviews({ userId }: { userId: string }) {
   const list = reviews ?? [];
   const visible = list.filter(review => filter === "All Reviews" || (review.is_approved ? filter === "Published" : filter === "Pending"));
   return <section className="space-y-4">
-    <AccountHero title="My Reviews" description="Read and manage the reviews you’ve shared." image="/cdn/account-reviews-hero.webp" />
+    <AccountHero title="My Reviews" description="Read and manage the reviews you’ve shared." image="/cdn/account-reviews-hero.webp?v=2" />
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="space-y-3">
         <div className="flex overflow-x-auto rounded-lg border bg-white p-1">
@@ -302,7 +302,7 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
     </form>
   );
   return <section className="space-y-4">
-    <AccountHero title="Account Settings" description="Manage your profile, security and preferences." image="/cdn/account-settings-hero.webp" />
+    <AccountHero title="Account Settings" description="Manage your profile, security and preferences." image="/cdn/account-settings-hero.webp?v=2" />
     <div className="flex overflow-x-auto rounded-xl border bg-white">
       {settingsTabs.map(([name, Icon]) => <Button key={name} variant="ghost" aria-pressed={tab === name} onClick={() => setTab(name)}
         className={cn("h-auto flex-1 shrink-0 flex-col gap-1 rounded-none border-b-2 border-transparent p-3", tab === name && "border-[#26382f] text-[#26382f]")}><Icon size={19} />{name}</Button>)}
@@ -328,7 +328,7 @@ export function AccountSettings({ user, profileContent, openAddresses, openSuppo
 }
 
 // Signed-in users change their password directly (no reset e-mails on this site).
-function ChangePassword() {
+export function ChangePassword() {
   const { toast } = useToast();
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -336,7 +336,7 @@ function ChangePassword() {
     e.preventDefault();
     if (password.length < 8) { toast({ title: "Use at least 8 characters", variant: "destructive" }); return; }
     setSaving(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await supabase.auth.updateUser({ password, data: { guest: false } });
     setSaving(false);
     if (error) { toast({ title: error.message, variant: "destructive" }); return; }
     setPassword("");

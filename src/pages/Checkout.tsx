@@ -17,7 +17,8 @@ import { CreditCard, Truck, FileText, AlertTriangle, CheckCircle, WalletCards, L
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
 import { CouponInput } from "@/components/checkout/CouponInput";
-import { AccountAddresses } from "@/components/dashboard/AccountSections";
+import { startGuestAccount } from "@/lib/guestAccount";
+import { AccountAddresses, ChangePassword } from "@/components/dashboard/AccountSections";
 import { getSavedAddresses, type AccountAddress } from "@/lib/accountAddresses";
 import { OrderSuccessFlow, type OrderFlowStage } from "@/components/checkout/OrderSuccessFlow";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -50,6 +51,8 @@ export default function Checkout() {
   const [updatingCart, setUpdatingCart] = useState(false);
   const [addressReady, setAddressReady] = useState(false);
   const addressRef = useRef<HTMLDivElement>(null);
+  // Set when a logged-out shopper types an e-mail that already has an account: ask for its password in place
+  const [accountEmail, setAccountEmail] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const savedAddresses = getSavedAddresses(user);
   // Pre-fill from what the shopper already chose: the header country they saw prices in, and the
@@ -145,7 +148,7 @@ export default function Checkout() {
       toast({ title: "Cart is updating", description: "Please wait and submit again." });
       return;
     }
-    if (!user || !allMoqValid) return;
+    if (!allMoqValid) return;
 
     setIsSubmitting(true);
     const formData = new FormData(e.currentTarget);
@@ -199,6 +202,27 @@ export default function Checkout() {
         company: billingCompany,
         gst_number: gstNumber,
       };
+
+      // Logged out: the billing e-mail becomes the account, so there is no separate login step.
+      if (!user) {
+        if (accountEmail && accountEmail === billingEmail) {
+          const { error } = await supabase.auth.signInWithPassword({ email: billingEmail, password: formData.get("accountPassword") as string });
+          if (error) throw error;
+          // Their saved cart is merged in now, so let them see the new total before ordering.
+          setAccountEmail("");
+          setFlowStage("idle");
+          toast({ title: "You are logged in", description: "Check your cart, then place your order." });
+          return;
+        }
+        const guest = await startGuestAccount(billingEmail, billingFullName);
+        if (!guest.ok) {
+          if (!guest.exists) throw new Error(guest.message);
+          setAccountEmail(billingEmail);
+          setFlowStage("idle");
+          setTimeout(() => document.getElementById("accountPassword")?.focus(), 50);
+          return;
+        }
+      }
 
       // Use server-side order creation for price integrity
       const { data: orderResult, error: orderError } = await supabase.functions.invoke("create-order", {
@@ -393,22 +417,6 @@ export default function Checkout() {
     </ol>
   );
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="pb-20">
-          <div className="container mx-auto px-4 pt-4 text-center">
-            <h1 className="text-2xl font-bold mb-4">Login to checkout</h1>
-            <p className="text-muted-foreground mb-6">Your cart is saved. Log in or sign up to place your order.</p>
-            <Button onClick={() => navigate("/login?next=/checkout")}>Login</Button>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
   if (orderPlaced) {
     return (
       <div className="min-h-screen bg-background">
@@ -420,6 +428,7 @@ export default function Checkout() {
           onViewOrder={() => navigate("/dashboard?tab=orders")}
           onContinue={() => navigate("/products")}
           onClose={() => setFlowStage("idle")}
+          onSetPassword={user?.user_metadata['guest'] ? () => setFlowStage("idle") : undefined}
         />
         <Header />
         <main className="pb-20">
@@ -442,6 +451,13 @@ export default function Checkout() {
               <p className="text-lg font-semibold text-foreground mb-8">
                 Order Number: <span className="text-accent">{orderNumber}</span>
               </p>
+              {user?.user_metadata['guest'] && (
+                <div className="mb-8 rounded-xl border bg-card p-4 text-left">
+                  <h2 className="font-semibold">Set a password</h2>
+                  <p className="text-sm text-muted-foreground">Use it with {user.email} to log in and track this order later.</p>
+                  <ChangePassword />
+                </div>
+              )}
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button onClick={() => navigate("/products")} variant="outline">
                   Continue Shopping
@@ -458,7 +474,8 @@ export default function Checkout() {
     );
   }
 
-  if (items.length === 0) {
+  // While an order is being placed the cart moves into the new account and is empty for a moment.
+  if (items.length === 0 && !isSubmitting) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -491,8 +508,8 @@ export default function Checkout() {
       <main className="bg-[#e4e8df] pb-16">
         {/* Secure checkout hero: full-width sage band, centred title and steps, flowers left and bag right */}
         <section className="relative isolate mb-5 overflow-hidden bg-gradient-to-b from-[#e4e8df] via-[#e4e8df] to-[#f7f5ef] px-4 py-3 sm:py-4">
-          <img src="/cdn/checkout-hero-flower.webp" alt="" aria-hidden="true" fetchPriority="high" className="absolute left-0 top-0 -z-10 h-24 w-auto opacity-70 [mask-image:linear-gradient(to_right,#000_65%,transparent)] xl:h-full xl:opacity-100" />
-          <img src="/cdn/checkout-hero-bag.webp" alt="" aria-hidden="true" className="absolute bottom-0 right-0 -z-10 hidden h-full w-auto [mask-image:linear-gradient(to_left,#000_70%,transparent)] xl:block" />
+          <img src="/cdn/checkout-hero-flower.webp?v=2" alt="" aria-hidden="true" fetchPriority="high" className="absolute left-0 top-0 -z-10 h-24 w-auto opacity-70 [mask-image:linear-gradient(to_right,#000_65%,transparent)] xl:h-full xl:opacity-100" />
+          <img src="/cdn/checkout-hero-bag.webp?v=2" alt="" aria-hidden="true" className="absolute bottom-0 right-0 -z-10 hidden h-full w-auto [mask-image:linear-gradient(to_left,#000_70%,transparent)] xl:block" />
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="h-px w-10 bg-[#d3d9cd] sm:w-16" />
@@ -573,8 +590,17 @@ export default function Checkout() {
                         name="billingEmail" 
                         type="email" 
                         defaultValue={user?.email || ""} 
+                        onChange={() => setAccountEmail("")}
                         required
                       />
+                      {!user && !accountEmail && <p className="text-xs text-muted-foreground">No account needed. Already have one? <Link to="/login?next=/checkout" className="font-medium text-foreground underline">Log in</Link></p>}
+                      {!user && accountEmail && (
+                        <div className="space-y-2 rounded-lg bg-[#e4e8df] p-3">
+                          <Label htmlFor="accountPassword">This email already has an account. Enter its password *</Label>
+                          <Input id="accountPassword" name="accountPassword" type="password" autoComplete="current-password" className="bg-white" required />
+                          <p className="text-xs text-muted-foreground">Or use a different email to continue without logging in.</p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-2">

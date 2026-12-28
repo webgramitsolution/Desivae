@@ -10,6 +10,7 @@ import { DeliveryLocationProvider } from "@/contexts/DeliveryLocationContext";
 import { SecurityHeaders } from "@/components/SecurityHeaders";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { BottomNavigation } from "@/components/layout/BottomNavigation";
+import { OfferPopup } from "@/components/offers/OfferPopup";
 import { PWAInstallPrompt } from "@/pwa/PWAInstallPrompt";
 
 import { lazy, Suspense } from "react";
@@ -168,6 +169,7 @@ const App = () => (
           
           <BottomNavigation />
           <PWAInstallPrompt />
+          <OfferPopup />
           <Suspense fallback={null}><SupportWidget /></Suspense>
         </BrowserRouter>
 

@@ -12,6 +12,8 @@ interface Props {
   onViewOrder: () => void;
   onContinue: () => void;
   onClose: () => void;
+  /** Guest orders only: closes this screen to show the password form underneath */
+  onSetPassword?: (() => void) | undefined;
 }
 
 const LOGO = "/cdn/desivae-logo-clear.webp";
@@ -144,7 +146,7 @@ const screen = {
   transition: { duration: 0.4 },
 };
 
-export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onViewOrder, onContinue, onClose }: Props) {
+export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onViewOrder, onContinue, onClose, onSetPassword }: Props) {
   const isDesktop = useIsDesktop();
   const eta = useMemo(estimatedDelivery, [orderNumber]);
 
@@ -194,10 +196,13 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
   );
 
   const Buttons = ({ row = false }: { row?: boolean }) => (
+    <>
     <div className={row ? "grid grid-cols-2 gap-4" : "flex flex-col gap-3"}>
       <button onClick={onViewOrder} className="osf-btn-primary">View Order Details</button>
       <button onClick={onContinue} className="osf-btn-outline">Continue Shopping</button>
     </div>
+    {onSetPassword && <button onClick={onSetPassword} className="mt-3 text-sm font-medium underline">Set a password to track your order later</button>}
+    </>
   );
 
   return (
@@ -238,7 +243,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
                     />
                   </svg>
                   <motion.img
-                    src="/cdn/order-cart.webp" alt="" aria-hidden="true"
+                    src="/cdn/order-cart.webp?v=2" alt="" aria-hidden="true"
                     className="relative w-[110px] h-[110px] object-contain"
                     animate={{ y: [0, -6, 0] }}
                     transition={{ duration: 1.2, repeat: Infinity }}
@@ -282,7 +287,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
                 <div className="relative my-4 h-[170px] w-full">
                   <Petals count={14} />
                   <motion.img
-                    src="/cdn/order-truck.webp" alt="" aria-hidden="true"
+                    src="/cdn/order-truck.webp?v=2" alt="" aria-hidden="true"
                     className="absolute inset-0 m-auto h-full w-full object-contain"
                     initial={{ x: -220, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
@@ -299,7 +304,7 @@ export function OrderSuccessFlow({ stage, orderNumber, total, onStageChange, onV
               <motion.div key="t" {...screen} className="flex w-full max-w-[320px] flex-col items-center">
                 <Logo />
                 <motion.img
-                  src="/cdn/order-thankyou.webp" alt="" aria-hidden="true"
+                  src="/cdn/order-thankyou.webp?v=2" alt="" aria-hidden="true"
                   className="my-4 h-[190px] w-full object-contain"
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}

@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { BadgePercent, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
 
 interface Coupon {
   id: string;
@@ -23,7 +22,6 @@ export function ProductCoupons({ categoryId }: ProductCouponsProps) {
   const formatPrice = usePrice();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     const fetchCoupons = async () => {
@@ -41,7 +39,6 @@ export function ProductCoupons({ categoryId }: ProductCouponsProps) {
   const handleCopy = (coupon: Coupon) => {
     navigator.clipboard.writeText(coupon.code);
     setCopiedId(coupon.id);
-    toast({ title: "Copied!", description: `Coupon code ${coupon.code} copied.` });
     setTimeout(() => setCopiedId(null), 2000);
   };
 

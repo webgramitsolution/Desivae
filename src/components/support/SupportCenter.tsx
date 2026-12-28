@@ -77,7 +77,7 @@ export const faqCategories = [
 
 const contactOptions = [
   { icon: MessageSquare, title: "WhatsApp Support", label: "Chat Now", mobile: "Chat Now", description: "Chat with us on WhatsApp", action: "https://wa.me/917082065684", tone: "bg-success/10 text-success" },
-  { icon: Phone, title: "Phone Support", label: "+91 70820 65684", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917082065684", tone: "bg-[#f7f5ef] text-[#26382f]" },
+  { icon: Phone, title: "Phone Support", label: "+91 70820 65684", mobile: "Call Us", description: "Mon–Fri, 9 AM–6 PM IST", action: "tel:+917082065684", tone: "bg-[#f7f5ef] text-[#26382f]" },
   { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:nik.bector@gmail.com", tone: "bg-primary/10 text-primary" },
 ];
 
@@ -208,7 +208,7 @@ function ContactForm() {
         </div>
         <h3 className="text-lg font-display font-bold text-foreground">Thank you! Inquiry received.</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Our team will contact you shortly — typically within <strong>2–8 hours</strong> (Mon–Sat, 9 AM–6 PM IST).
+          Our team will contact you shortly — typically within <strong>2–8 hours</strong> (Mon–Fri, 9 AM–6 PM IST).
           A confirmation email is on its way to <strong>{form.email}</strong>.
         </p>
         <Button
@@ -343,8 +343,7 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
 
   const hero = (
     <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-xl bg-[#e4e8df] px-3 py-4 lg:min-h-36 lg:px-6">
-      <img src="/cdn/support-center-hero.webp" alt="" className="absolute inset-y-0 left-0 -z-10 h-full w-[38%] object-cover object-[80%_center] lg:left-auto lg:right-0 lg:w-[34%]" />
-      <div className="ml-[40%] w-[60%] lg:ml-0 lg:w-[72%]">
+      <div className="w-full">
         <div className="flex items-center gap-3 lg:gap-4"><Headphones aria-hidden className="hidden size-10 text-[#26382f] lg:block" />
           <div>{openChat ? <h2 className={`${title} text-lg lg:text-2xl`}>How can we help you?</h2> : <h1 id="support-hero-heading" className={`${title} text-lg lg:text-2xl`}>How can we help you?</h1>}
             <p className="mt-1 text-xs text-muted-foreground lg:text-sm">Search for answers or browse our help topics.</p></div>

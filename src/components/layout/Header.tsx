@@ -104,11 +104,6 @@ export function Header() {
                     </span>
                   </Link>
 
-                {/* Mobile Search */}
-                   <div className="p-3 border-b border-border bg-card">
-                     <InstantSearch className="[&_input]:bg-card [&_input]:text-foreground [&_input::placeholder]:text-muted-foreground" onClose={() => setIsOpen(false)} autoFocus={false} mobileMenuOpen={isOpen} />
-                   </div>
-
                   {/* Mobile Nav: categories */}
                   <nav className="flex-1 p-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                      <p className="px-3 text-xs font-semibold text-foreground uppercase mb-2">Categories</p>
