@@ -20,6 +20,23 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Secrets — never commit these to this PUBLIC repo.
+# NOTE: .env itself is intentionally tracked and holds ONLY public values
+# (VITE_SUPABASE_URL and the anon publishable key), because the VPS builder
+# builds straight from the repo. Real secrets (service-role key, JWT secret,
+# SMTP_PASS, Stripe, Ekart) live only in the backend's VPS environment.
+.env.local
+.env.*.local
+.env.production
+.env.production.local
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+*credentials*.json
+service-account*.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -30,3 +47,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+vite.config.ts.timestamp-*.mjs
+caddy-extracted.txt
