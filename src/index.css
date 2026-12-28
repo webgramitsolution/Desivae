@@ -39,87 +39,88 @@
     --ribbon-shape: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'><path d='M0,0 L91,0 C97,0 100,3 97.5,7.5 L89,25 C85,33 77,37.5 67,38.8 C45,41 21,40 4,37.2 C1.5,36.8 0,35 0,32.6 Z' fill='black'/></svg>");
 
 
-    /* B2B Professional Color Palette */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 7%;
+    /* Brand palette: warm ivory #F7F5EF page, forest green #26382F text/buttons, terracotta #AD614B
+       highlights, brass #B58D5B fine details, pale sage #E4E8DF quiet sections */
+    --background: 45 33% 95%;
+    --foreground: 150 19% 18%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 7%;
+    --card-foreground: 150 19% 18%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 7%;
+    --popover-foreground: 150 19% 18%;
 
-    /* Brand purple #5246c0 */
-    --primary: 246 49% 51%;
+    
+    --primary: 150 19% 18%;
     --primary-foreground: 0 0% 100%;
     
-    /* Lighter Navy for hover states */
-    --primary-light: 246 60% 62%;
-    --primary-dark: 246 49% 40%;
+    /* Hover states */
+    --primary-light: 150 15% 32%;
+    --primary-dark: 150 21% 13%;
 
-    /* Brand purple #5246c0 - CTAs & Actions */
-    --accent: 246 49% 51%;
+    /* Forest green - CTAs & Actions */
+    --accent: 150 19% 18%;
     --accent-foreground: 0 0% 100%;
-    --accent-hover: 246 49% 43%;
+    --accent-hover: 150 21% 13%;
 
-    /* Shop/Wholesale Green */
-    --shop: 142 70% 35%;
+    /* Shop/Wholesale: lighter forest green */
+    --shop: 150 25% 30%;
     --shop-foreground: 0 0% 100%;
-    --shop-light: 142 50% 94%;
+    --shop-light: 87 16% 92%;
 
-    /* Retail Blue */
-    --retail: 201 90% 45%;
+    /* Retail: terracotta */
+    --retail: 13 40% 45%;
     --retail-foreground: 0 0% 100%;
-    --retail-light: 201 70% 94%;
+    --retail-light: 13 40% 94%;
 
-    --secondary: 0 0% 97%;
-    --secondary-foreground: 0 0% 7%;
+    --secondary: 87 16% 89%;
+    --secondary-foreground: 150 19% 18%;
 
-    --muted: 0 0% 95%;
-    --muted-foreground: 0 0% 35%;
+    --muted: 87 16% 89%;
+    --muted-foreground: 150 8% 35%;
 
-    --destructive: 0 80% 55%;
+    --destructive: 4 58% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 70% 40%;
+    --success: 150 32% 32%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 43 82% 50%;
+    --warning: 33 45% 38%;
     --warning-foreground: 0 0% 100%;
 
     --coupon-surface: 68 91% 77%;
     --coupon-code-surface: 0 0% 100%;
     --coupon-description: 55 87% 18%;
     --coupon-ink: 0 0% 3%;
-    --promo-category: 235 100% 95%;
-    --footer-background: 245 45% 18%;
-    --footer-foreground: 250 100% 97%;
-    --footer-gold: 250 85% 85%;
-    --footer-divider: 245 35% 42%;
+    --promo-category: 87 16% 89%;
+    --footer-background: 150 19% 18%;
+    --footer-foreground: 45 33% 95%;
+    --footer-gold: 33 38% 53%;
+    --footer-divider: 150 12% 32%;
     --payment-blue: 200 96% 42%;
     --payment-blue-soft: 202 100% 97%;
     --payment-green: 151 91% 30%;
     --payment-green-soft: 145 62% 94%;
     --payment-gold: 38 92% 43%;
 
-    --brand-navy: 246 49% 51%;
-    --brand-navy-soft: 235 100% 95%;
-    --brand-red: var(--accent);
+    --brand-navy: 150 19% 18%;
+    --brand-navy-soft: 87 16% 89%;
+    --brand-red: 13 40% 49%;
     --brand-green: 112 61% 39%;
     --brand-green-soft: 112 58% 95%;
 
-    --border: 0 0% 93%;
-    --input: 0 0% 87%;
-    --ring: 246 49% 51%;
+    --border: 90 14% 83%;
+    --input: 90 12% 76%;
+    --ring: 150 19% 18%;
 
     --radius: 0.5rem;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(246 49% 51%) 0%, hsl(246 49% 40%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(150 19% 18%) 0%, hsl(150 21% 13%) 100%);
     --gradient-accent: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--accent-hover)) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(246 49% 51%) 0%, hsl(246 60% 62%) 50%, hsl(246 49% 40%) 100%);
-    --gradient-shop: linear-gradient(135deg, hsl(142 70% 35%) 0%, hsl(142 70% 28%) 100%);
-    --gradient-retail: linear-gradient(135deg, hsl(201 90% 45%) 0%, hsl(201 90% 38%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(150 19% 18%) 0%, hsl(150 15% 32%) 50%, hsl(150 21% 13%) 100%);
+    --gradient-shop: linear-gradient(135deg, hsl(150 25% 30%) 0%, hsl(150 25% 23%) 100%);
+    --gradient-retail: linear-gradient(135deg, hsl(13 40% 45%) 0%, hsl(13 40% 38%) 100%);
 
     /* Shadows */
     --shadow-sm: 0 1px 2px 0 hsl(215 25% 15% / 0.05);
@@ -130,13 +131,13 @@
     --shadow-card: 0 2px 8px -2px hsl(215 25% 15% / 0.08), 0 4px 16px -4px hsl(215 25% 15% / 0.12);
 
     /* Sidebar */
-    --sidebar-background: 246 49% 55%; /* #6156c5 */
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 235 100% 95%; /* #e6e8ff */
-    --sidebar-primary-foreground: 246 49% 51%;
-    --sidebar-accent: 235 100% 95%; /* #e6e8ff */
-    --sidebar-accent-foreground: 246 49% 51%;
-    --sidebar-border: 246 45% 64%;
+    --sidebar-background: 150 19% 18%;
+    --sidebar-foreground: 45 33% 95%;
+    --sidebar-primary: 87 16% 89%;
+    --sidebar-primary-foreground: 150 19% 18%;
+    --sidebar-accent: 87 16% 89%;
+    --sidebar-accent-foreground: 150 19% 18%;
+    --sidebar-border: 150 12% 32%;
     --sidebar-ring: 0 0% 100%;
   }
 
@@ -246,11 +247,11 @@
     background-color: hsl(var(--promo-category));
   }
 
-  /* Rounded purple pill across the lower part of the circle (ref) */
+  /* Rounded green pill across the lower part of the circle (ref) */
   .promo-category-ribbon {
     @apply pointer-events-none absolute inset-x-[6%] bottom-[13%] z-10 flex h-[21%] items-center justify-center rounded-md border border-white px-1 sm:rounded-[10px] sm:border-[1.5px];
-    background: #5a4bc7;
-    box-shadow: 0 3px 6px rgb(40 30 110 / 0.28);
+    background: #26382f;
+    box-shadow: 0 3px 6px rgb(38 56 47 / 0.28);
     container-type: inline-size;
   }
 
@@ -641,8 +642,8 @@
 @keyframes hkcp-ring-spin { to { --hkcp-angle: 360deg; } }
 @keyframes hkcp-shine { 0% { transform: translateX(-140%) skewX(-18deg); } 55%,100% { transform: translateX(340%) skewX(-18deg); } }
 .hkcp {
-  --hkcp-navy:#1b1740; --hkcp-text:#4a5568; --hkcp-muted:#6b7280; --hkcp-blue:#5a4fcf; --hkcp-blue-bg:#f4f2fe;
-  --hkcp-blue-soft:#e6e3fa; --hkcp-green:#1f9d55; --hkcp-green-bg:#eaf7ee; --hkcp-orange-soft:#efedfb; --hkcp-border:#e5e7eb; --hkcp-divider:#cfd8e6;
+  --hkcp-navy:#26382f; --hkcp-text:#4a5568; --hkcp-muted:#6b7280; --hkcp-blue:#26382f; --hkcp-blue-bg:#f7f5ef;
+  --hkcp-blue-soft:#e4e8df; --hkcp-green:#1f9d55; --hkcp-green-bg:#eaf7ee; --hkcp-orange-soft:#e4e8df; --hkcp-border:#e5e7eb; --hkcp-divider:#cfd8e6;
   container: hkcp / inline-size;
   --hkcp-head-gap: clamp(6px,1.3846cqi,18px); --hkcp-pill-gap: clamp(8px,2cqi,26px);
   --hkcp-radio-x: clamp(8px,2.3077cqi,30px); --hkcp-pad-l: clamp(30px,6.6154cqi,86px);
@@ -657,15 +658,15 @@
   font-size:clamp(10px,1.2308cqi,16px); transition:border-color .2s,background-color .2s,box-shadow .2s;
 }
 .hkcp-card.is-checked { --hkcp-card-bg:var(--hkcp-blue-bg); --hkcp-card-line:var(--hkcp-blue); }
-.hkcp-card:focus-visible { outline:0; box-shadow:0 0 0 4px rgba(90,79,207,.25); }
+.hkcp-card:focus-visible { outline:0; box-shadow:0 0 0 4px rgba(38,56,47,.25); }
 .hkcp-online {
-  --hkcp-ring-mid:#a59cf0; --hkcp-ring-peak:var(--hkcp-blue); --hkcp-shine:rgba(90,79,207,.14);
+  --hkcp-ring-mid:#b58d5b; --hkcp-ring-peak:var(--hkcp-blue); --hkcp-shine:rgba(38,56,47,.14);
   border-color:transparent; overflow:hidden;
   background:linear-gradient(var(--hkcp-card-bg),var(--hkcp-card-bg)) padding-box,
     conic-gradient(from var(--hkcp-angle),var(--hkcp-card-line) 0 52%,var(--hkcp-ring-mid) 70%,var(--hkcp-ring-peak) 80%,var(--hkcp-ring-mid) 90%,var(--hkcp-card-line) 100%) border-box;
   animation:hkcp-ring-spin 3s linear infinite;
 }
-.hkcp-online.is-checked { --hkcp-ring-mid:#c9c3fa; --hkcp-ring-peak:#fff; --hkcp-shine:rgba(255,255,255,.5); }
+.hkcp-online.is-checked { --hkcp-ring-mid:#d3d9cd; --hkcp-ring-peak:#fff; --hkcp-shine:rgba(255,255,255,.5); }
 .hkcp-online::after { content:""; position:absolute; inset:0 auto 0 0; width:45%;
   background:linear-gradient(100deg,transparent 0%,var(--hkcp-shine) 50%,transparent 100%);
   transform:translateX(-140%) skewX(-18deg); animation:hkcp-shine 3.6s ease-in-out infinite; pointer-events:none; z-index:1; }
@@ -788,19 +789,19 @@
     linear-gradient(155deg, hsl(var(--accent)), hsl(var(--accent-hover)));
 }
 /* Phone login/signup form: tall rounded fields with the icon inside, big rounded button */
-.phone-auth-form label { font-size: 15px; font-weight: 500; color: #1b1740; }
-.phone-auth-form .relative > svg:first-child { left: 1rem; width: 1.25rem; height: 1.25rem; color: #4b4570; }
+.phone-auth-form label { font-size: 15px; font-weight: 500; color: #26382f; }
+.phone-auth-form .relative > svg:first-child { left: 1rem; width: 1.25rem; height: 1.25rem; color: #56645c; }
 .phone-auth-form input {
   height: 52px;
   border-radius: 16px;
-  border: 1px solid #e6e3f5;
-  background: #fbfaff;
+  border: 1px solid #d3d9cd;
+  background: #f7f5ef;
   padding-left: 3rem;
   font-size: 15px;
 }
-.phone-auth-form input::placeholder { color: #8a85a6; }
+.phone-auth-form input::placeholder { color: #6b776f; }
 .phone-auth-form input:focus-visible { border-color: hsl(var(--accent)); box-shadow: 0 0 0 3px hsl(var(--accent) / .15); }
-.phone-auth-form .relative > button svg { width: 1.25rem; height: 1.25rem; color: #4b4570; }
+.phone-auth-form .relative > button svg { width: 1.25rem; height: 1.25rem; color: #56645c; }
 .phone-auth-form button[type="submit"] {
   height: 54px;
   margin-top: .75rem;
@@ -812,12 +813,12 @@
   box-shadow: 0 12px 24px -12px hsl(var(--accent));
 }
 
-/* Order success flow — Desivae purple and lavender */
+/* Order success flow — brand green, brass and terracotta */
 .osf {
   --osf-maroon: var(--accent);
-  --osf-gold: 246 70% 80%;
-  --osf-rose: 258 62% 64%;
-  --osf-cream: 246 60% 98%;
+  --osf-gold: 33 38% 53%;
+  --osf-rose: 13 40% 49%;
+  --osf-cream: 45 33% 95%;
 }
 .osf .osf-title { font-weight: 700; font-size: 1.75rem; line-height: 1.2; color: hsl(var(--osf-maroon)); }
 .osf .osf-btn-primary { height: 2.75rem; border-radius: .5rem; font-weight: 600; font-size: .9rem; background: hsl(var(--osf-maroon)); color: hsl(var(--osf-cream)); box-shadow: 0 8px 18px -10px hsl(var(--osf-maroon)); transition: transform .2s, opacity .2s; }

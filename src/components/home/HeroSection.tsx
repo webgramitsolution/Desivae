@@ -142,16 +142,16 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
           <div className="grid min-h-[280px] grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
             <Link
               to="/products"
-              className="relative overflow-hidden rounded-2xl bg-[#ebe7ff]"
+              className="relative overflow-hidden rounded-2xl bg-[#e4e8df]"
             >
               <img src={promoSports} alt="" className="absolute inset-0 h-full w-full object-cover object-right" />
               <div className="relative z-10 flex h-full max-w-[55%] flex-col justify-center px-6 py-10 sm:px-10">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#73151c]">Seasonal favourites</p>
-                <h2 className="text-3xl font-extrabold leading-tight text-[#17132c] sm:text-5xl">
-                  Discover More <span className="text-[#7357c8]">Everyday</span>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#ad614b]">Seasonal favourites</p>
+                <h2 className="text-3xl font-extrabold leading-tight text-[#26382f] sm:text-5xl">
+                  Discover More <span className="text-[#ad614b]">Everyday</span>
                 </h2>
-                <p className="mt-3 max-w-md text-sm font-medium text-[#4d4a61] sm:text-base">Fresh food, thoughtful gifts and essentials for every moment.</p>
-                <span className="mt-5 w-fit rounded-md bg-[#73151c] px-5 py-2.5 text-sm font-bold text-white">Shop Now</span>
+                <p className="mt-3 max-w-md text-sm font-medium text-[#56645c] sm:text-base">Fresh food, thoughtful gifts and essentials for every moment.</p>
+                <span className="mt-5 w-fit rounded-md bg-[#ad614b] px-5 py-2.5 text-sm font-bold text-white">Shop Now</span>
               </div>
             </Link>
             <Link
@@ -160,17 +160,17 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
             >
               <img src={promoOffice} alt="" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute left-5 top-5 z-10">
-                <p className="text-xl font-extrabold text-[#18131b] sm:text-2xl">Spiritual Essentials</p>
+                <p className="text-xl font-extrabold text-[#26382f] sm:text-2xl">Spiritual Essentials</p>
                 <span className="mt-2 inline-block text-sm font-bold underline underline-offset-4">Shop Now</span>
               </div>
             </Link>
           </div>
         </div>
       )}
-      {/* Hero: slider (2/3) + side promo banner (1/3) */}
+      {/* Hero: slider (2/3) + side promo banner (1/3); full width while there is no promo banner */}
       {heroSlides.length > 0 && (
       <div className="container mx-auto px-3 py-4 sm:px-4">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
+      <div className={`grid grid-cols-1 gap-3 ${showPromoBanners && promoBanners[0] ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
       <div
         className={`relative w-full overflow-hidden rounded-2xl ${usePhoneArt ? "aspect-[2/3] md:aspect-auto md:[aspect-ratio:2172/724]" : "aspect-[11/4] md:[aspect-ratio:2172/724]"}`}
       >
@@ -207,7 +207,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
                   aria-label={`Go to slide ${idx + 1}`}
                   aria-current={idx === currentSlide}
                   onClick={() => goToSlide(idx)}
-                  className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${idx === currentSlide ? "bg-[#5a4fcf]" : "bg-white/70 hover:bg-white"}`}
+                  className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${idx === currentSlide ? "bg-[#26382f]" : "bg-white/70 hover:bg-white"}`}
                 />
               ))}
             </div>

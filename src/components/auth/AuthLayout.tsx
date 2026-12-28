@@ -1,6 +1,5 @@
-﻿import { ReactNode } from "react";
+import { ReactNode } from "react";
 import { Header } from "@/components/layout/Header";
-const authBg = "https://ik.imagekit.io/desivae/Testimonial/Testimonial%202.png?updatedAt=1787421749821";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -16,13 +15,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <div className="w-full max-w-md">{children}</div>
         </div>
 
-        {/* Right — product image, full-bleed, shown from tablet and up */}
-        <div
-          className="hidden md:block relative bg-no-repeat bg-cover bg-center h-full"
-          style={{ backgroundImage: `url(${authBg})` }}
-          aria-hidden="true"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-black/25 via-transparent to-black/10" />
+        {/* Right — brand panel, shown from tablet and up */}
+        <div className="hidden h-full items-center justify-center bg-gradient-hero md:flex" aria-hidden="true">
+          <img src="/cdn/desivae-logo-clear.webp" alt="" className="w-56 brightness-0 invert lg:w-72" />
         </div>
       </div>
     </div>

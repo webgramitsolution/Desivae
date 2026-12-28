@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { descendantIds, flattenCategories } from "@/lib/categoryTree";
 import { refreshMenuCategories } from "@/hooks/useMenuCategories";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
@@ -61,7 +62,6 @@ interface CategoryFormData {
   is_active: boolean;
   sort_order: string;
   ribbon_label: string;
-  show_on_home: boolean;
 }
 
 const defaultFormData: CategoryFormData = {
@@ -74,7 +74,6 @@ const defaultFormData: CategoryFormData = {
   is_active: true,
   sort_order: "0",
   ribbon_label: "",
-  show_on_home: true,
 };
 
 export default function AdminCategories() {
@@ -125,7 +124,6 @@ export default function AdminCategories() {
         is_active: category.is_active ?? true,
         sort_order: (category.sort_order || 0).toString(),
         ribbon_label: category.ribbon_label || "",
-        show_on_home: category.show_on_home ?? true,
       });
     } else {
       setEditingCategory(null);
@@ -159,7 +157,6 @@ export default function AdminCategories() {
         is_active: formData.is_active,
         sort_order: parseInt(formData.sort_order) || 0,
         ribbon_label: formData.ribbon_label.trim() || null,
-        show_on_home: formData.show_on_home,
       };
 
       if (editingCategory) {
@@ -203,11 +200,7 @@ export default function AdminCategories() {
     if (!confirm(`Delete "${category.name}"? Linked products will be unassigned and any sub-categories will also be removed.`)) return;
     try {
       // 1. Unassign products from this category (and its children)
-      const { data: childCats } = await supabase
-        .from("categories")
-        .select("id")
-        .eq("parent_id", category.id);
-      const idsToClear = [category.id, ...(childCats?.map(c => c.id) || [])];
+      const idsToClear = descendantIds(categories, category.id);
 
       const { error: prodErr } = await supabase
         .from("products")
@@ -215,17 +208,8 @@ export default function AdminCategories() {
         .in("category_id", idsToClear);
       if (prodErr) throw prodErr;
 
-      // 2. Delete child categories
-      if (childCats && childCats.length > 0) {
-        const { error: childErr } = await supabase
-          .from("categories")
-          .delete()
-          .in("id", childCats.map(c => c.id));
-        if (childErr) throw childErr;
-      }
-
-      // 3. Delete the category itself
-      const { error } = await supabase.from("categories").delete().eq("id", category.id);
+      // 2. Delete the category and everything below it
+      const { error } = await supabase.from("categories").delete().in("id", idsToClear);
       if (error) throw error;
 
       toast({ title: "Category Deleted" });
@@ -351,10 +335,11 @@ export default function AdminCategories() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">No Parent</SelectItem>
-                          {categories
-                            .filter(c => c.id !== editingCategory?.id)
-                            .map(cat => (
-                              <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                          {/* Two levels can hold sub-categories; the menu shows three */}
+                          {flattenCategories(categories)
+                            .filter(({ category, depth }) => depth < 2 && !(editingCategory && descendantIds(categories, editingCategory.id).includes(category.id)))
+                            .map(({ category, path }) => (
+                              <SelectItem key={category.id} value={category.id}>{path}</SelectItem>
                             ))}
                         </SelectContent>
                       </Select>
@@ -378,15 +363,6 @@ export default function AdminCategories() {
                         value={formData.ribbon_label}
                         onChange={(e) => setFormData(prev => ({ ...prev, ribbon_label: e.target.value }))}
                         placeholder="Uses category name when empty"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="show_on_home">Show in Shop By Category</Label>
-                      <Switch
-                        id="show_on_home"
-                        checked={formData.show_on_home}
-                        onCheckedChange={(checked) => setFormData(prev => ({ ...prev, show_on_home: checked }))}
                       />
                     </div>
 
@@ -528,7 +504,7 @@ export default function AdminCategories() {
                           <TableCell>{getParentName(category.parent_id)}</TableCell>
                           <TableCell>{category.sort_order || 0}</TableCell>
                           <TableCell>
-                            <Badge variant="outline">{category.show_on_home ? (category.ribbon_label || category.name) : "Hidden"}</Badge>
+                            <Badge variant="outline">{category.is_active && !category.parent_id ? (category.ribbon_label || category.name) : "Hidden"}</Badge>
                           </TableCell>
                           <TableCell>
                             <Badge className={category.is_active ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}>

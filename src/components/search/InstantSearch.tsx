@@ -285,7 +285,7 @@ export function InstantSearch({ className, placeholder = "Search products...", o
           aria-controls="instant-search-listbox"
           aria-autocomplete="list"
           aria-activedescendant={activeIndex >= 0 ? options[activeIndex]?.id : undefined}
-          className="pl-3 pr-28 h-10 md:h-11 rounded-md bg-white border-[#5a4fcf]/70 focus-visible:ring-1 focus-visible:ring-[#5a4fcf] focus-visible:border-[#5a4fcf]"
+          className="pl-3 pr-28 h-10 md:h-11 rounded-md bg-white border-[#26382f]/70 focus-visible:ring-1 focus-visible:ring-[#26382f] focus-visible:border-[#26382f]"
           autoFocus={false}
           tabIndex={0}
           onBlur={() => {
@@ -320,7 +320,7 @@ export function InstantSearch({ className, placeholder = "Search products...", o
             type="button"
             onClick={() => query.trim() && handleViewAll()}
             aria-label="Search"
-            className="flex h-8 w-9 items-center justify-center rounded-md bg-[#5a4fcf] text-white transition-colors hover:bg-[#4a3fbf]"
+            className="flex h-8 w-9 items-center justify-center rounded-md bg-[#26382f] text-white transition-colors hover:bg-[#1a2820]"
           >
             <Search className="h-4 w-4" />
           </button>

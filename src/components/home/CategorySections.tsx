@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { inCategory } from "@/lib/categoryTree";
 import { ProductCard } from "@/components/products/ProductCard";
 import { SignedImage } from "@/components/common/SignedImage";
 import { ProductRail, RAIL_CARD } from "@/components/common/ProductRail";
@@ -51,11 +52,11 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
     let mounted = true;
     supabase
       .from("products")
-      .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations, brand_id")
+      .select("id, name, slug, images, guest_price, retail_price, shop_price, regular_price, has_variations, brand_id, category:categories!inner(id)")
       .eq("is_active", true)
-      .in("category_id", [category.id, ...subs.map((s) => s.id)])
+      .or(inCategory(subs, category.id), { referencedTable: "category" })
       .order("created_at", { ascending: false })
-      .limit(12)
+      .limit(60) // the rail shows 12; the rest are read so every brand of the section can be listed
       .then(({ data }) => {
         if (mounted) setProducts((data as unknown as ProductRow[]) || []);
       });
@@ -67,11 +68,11 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
   // A category with no products has nothing to sell on the home page
   if (products.length === 0) return null;
 
+  const tiles = subs.filter((s) => s.image_url).slice(0, 4);
   const topBrands = Array.from(new Set(products.map((p) => p.brand_id)))
     .map((id) => (id ? brands.get(id) : undefined))
     .filter((b): b is Brand => !!b)
-    .slice(0, 4);
-  const tiles = subs.slice(0, 4);
+    .slice(0, tiles.length ? 10 : 12);
   const hasTop = topBrands.length > 0 || tiles.length > 0;
 
   return (
@@ -80,16 +81,16 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
         <SectionHeading title={category.name} action={<ViewAllLink to={categoryHref(category.slug)} />} />
 
         {hasTop && (
-          <div className="flex flex-col gap-3 rounded-t-lg bg-muted p-2 pb-0 sm:gap-5 sm:p-4 sm:pb-0 lg:flex-row lg:items-center">
+          <div className="flex flex-col gap-3 rounded-t-lg bg-muted p-2 pb-0 sm:gap-5 sm:p-4 sm:pb-0 lg:flex-row">
             {topBrands.length > 0 && (
-              <div className="rounded-lg bg-white p-3 sm:p-4 lg:w-[34%]">
+              <div className="flex min-w-0 flex-1 flex-col rounded-lg bg-white p-3 sm:p-4">
                 <h3 className="mb-3 text-sm font-semibold text-foreground">Top Brands</h3>
-                <div className="flex gap-3 sm:gap-4">
+                <div className="scrollbar-hide my-auto flex gap-3 overflow-x-auto sm:gap-4 lg:justify-around">
                   {topBrands.map((b) => (
-                    <Link key={b.id} to={`/products?brand=${b.id}`} className="group w-16 text-center sm:w-20">
+                    <Link key={b.id} to={`/products?brand=${b.id}`} className="group w-16 shrink-0 text-center sm:w-20 lg:w-auto lg:min-w-0 lg:max-w-32 lg:flex-1">
                       <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full border border-border bg-white">
                         {b.logo_url ? (
-                          <SignedImage src={b.logo_url} alt={b.name} loading="lazy" className="h-full w-full object-contain p-2" />
+                          <SignedImage src={b.logo_url} alt={b.name} loading="lazy" className="h-full w-full object-contain" />
                         ) : (
                           <span className="text-lg font-semibold text-muted-foreground">{b.name.charAt(0)}</span>
                         )}
@@ -101,7 +102,7 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
               </div>
             )}
             {tiles.length > 0 && (
-              <div className="grid flex-1 grid-cols-4 gap-2 sm:gap-4">
+              <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:flex lg:shrink-0 lg:[&>*]:w-36">
                 {tiles.map((s) => (
                   <CategoryTile key={s.id} category={s} />
                 ))}
@@ -111,7 +112,7 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
         )}
 
         <ProductRail className={hasTop ? "rounded-t-none" : ""}>
-          {products.map((p, i) => (
+          {products.slice(0, 12).map((p, i) => (
             <ProductCard key={p.id} product={p} index={i} className={RAIL_CARD} />
           ))}
         </ProductRail>
@@ -165,7 +166,7 @@ export function CategorySections() {
   );
 }
 
-/** Tile grid of sub-categories (top-level ones when there are no sub-categories). */
+/** Tile grid of sub-categories (top-level ones when there are none): 8 × 2 on computers, 12 tiles on smaller screens. */
 export function PopularCategories() {
   const [tiles, setTiles] = useState<Category[]>([]);
 
@@ -181,7 +182,7 @@ export function PopularCategories() {
         if (!mounted) return;
         const rows = (data as Category[] | null) || [];
         const subs = rows.filter((c) => c.parent_id);
-        setTiles((subs.length ? subs : rows).slice(0, 12));
+        setTiles((subs.length ? subs : rows).slice(0, 16));
       });
     return () => {
       mounted = false;
@@ -194,7 +195,7 @@ export function PopularCategories() {
     <section className="py-4 sm:py-6">
       <div className="container mx-auto px-3 sm:px-4">
         <SectionHeading title="Popular Categories" action={<ViewAllLink />} />
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-8 [&>*:nth-child(n+13)]:hidden lg:[&>*:nth-child(n+13)]:block">
           {tiles.map((c) => (
             <CategoryTile key={c.id} category={c} />
           ))}
@@ -236,13 +237,12 @@ export function TopBrands() {
             <Link
               key={b.id}
               to={`/products?brand=${b.id}`}
-              className="flex h-20 items-center justify-center rounded-lg bg-white p-2 text-center transition-shadow hover:shadow-md"
+              className="overflow-hidden rounded-lg bg-white pb-2 text-center transition-shadow hover:shadow-md"
             >
-              {b.logo_url ? (
-                <SignedImage src={b.logo_url} alt={b.name} loading="lazy" className="max-h-full max-w-full object-contain" />
-              ) : (
-                <span className="line-clamp-2 text-xs font-semibold text-foreground sm:text-sm">{b.name}</span>
+              {b.logo_url && (
+                <SignedImage src={b.logo_url} alt="" loading="lazy" className="mx-auto h-20 w-full object-contain" />
               )}
+              <p className="mt-1 truncate px-2 text-xs text-foreground">{b.name}</p>
             </Link>
           ))}
         </div>

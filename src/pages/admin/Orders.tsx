@@ -88,7 +88,7 @@ const statusConfig: Record<string, { icon: React.ElementType; color: string; lab
   pending: { icon: Clock, color: "bg-warning/10 text-warning", label: "Pending" },
   confirmed: { icon: CheckCircle, color: "bg-primary/10 text-primary", label: "Confirmed" },
   processing: { icon: Package, color: "bg-accent/10 text-accent", label: "Processing" },
-  shipped: { icon: Truck, color: "bg-info/10 text-info", label: "Shipped" },
+  shipped: { icon: Truck, color: "bg-retail/10 text-retail", label: "Shipped" },
   delivered: { icon: CheckCircle, color: "bg-success/10 text-success", label: "Delivered" },
   cancelled: { icon: XCircle, color: "bg-destructive/10 text-destructive", label: "Cancelled" },
 };
@@ -374,9 +374,9 @@ export default function AdminOrders() {
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className={cn(
                         "text-[10px] px-1.5 h-5",
-                        selectedOrder.ekart_sync_status === 'synced' ? "bg-green-50 text-green-700 border-green-200" :
-                        selectedOrder.ekart_sync_status === 'failed' ? "bg-red-50 text-red-700 border-red-200" :
-                        "bg-gray-50 text-gray-700 border-gray-200"
+                        selectedOrder.ekart_sync_status === 'synced' ? "bg-success/10 text-success border-success/30" :
+                        selectedOrder.ekart_sync_status === 'failed' ? "bg-destructive/10 text-destructive border-destructive/30" :
+                        "bg-muted text-foreground border-border"
                       )}>
                         {selectedOrder.ekart_sync_status?.toUpperCase() || 'NOT SYNCED'}
                       </Badge>
@@ -396,7 +396,7 @@ export default function AdminOrders() {
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                      className="gap-2 bg-primary/10 hover:bg-primary/10 text-primary border-primary/30"
                       disabled={isUpdating}
                       onClick={async () => {
                         setIsUpdating(true);
@@ -709,7 +709,7 @@ export default function AdminOrders() {
               </TableHeader>
               <TableBody>
                 {filteredOrders.map(order => {
-                  const st = statusConfig[order.status || "pending"] || { icon: Package, color: "bg-gray-100", label: "Pending" };
+                  const st = statusConfig[order.status || "pending"] || { icon: Package, color: "bg-muted", label: "Pending" };
                   const StatusIcon = (st.icon as any) || Package;
                   return (
                     <TableRow key={order.id} className="cursor-pointer" onClick={() => handleViewOrder(order)}>

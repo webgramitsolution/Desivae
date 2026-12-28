@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { flattenCategories } from "@/lib/categoryTree";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -166,6 +167,7 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [categorySearch, setCategorySearch] = useState("");
   const [brands, setBrands] = useState<Brand[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
@@ -1632,33 +1634,25 @@ export function ProductForm({ product, onClose, onSave }: ProductFormProps) {
 
           {/* Product Categories */}
           <CollapsibleSection id="categories" title="Product categories" openSections={openSections} toggleSection={toggleSection}>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
+            <Input value={categorySearch} onChange={(e) => setCategorySearch(e.target.value)} placeholder="Search categories" aria-label="Search categories" className="mb-2 h-9" />
+            <div className="space-y-2 max-h-64 overflow-y-auto">
               {categories.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No categories available</p>
               ) : (
-                categories.filter(cat => !cat.parent_id).map(cat => (
-                  <div key={cat.id}>
-                    <div className="flex items-center gap-2">
+                flattenCategories(categories)
+                  .filter(({ category, path }) => category.id === categoryId || path.toLowerCase().includes(categorySearch.trim().toLowerCase()))
+                  .map(({ category, depth, path }) => (
+                    <div key={category.id} className="flex items-center gap-2" style={{ marginLeft: categorySearch ? 0 : depth * 20 }}>
                       <Checkbox
-                        id={`cat-${cat.id}`}
-                        checked={categoryId === cat.id}
-                        onCheckedChange={(checked) => setCategoryId(checked ? cat.id : "")}
+                        id={`cat-${category.id}`}
+                        checked={categoryId === category.id}
+                        onCheckedChange={(checked) => setCategoryId(checked ? category.id : "")}
                       />
-                      <Label htmlFor={`cat-${cat.id}`} className="text-sm cursor-pointer font-medium">{cat.name}</Label>
+                      <Label htmlFor={`cat-${category.id}`} className={`text-sm cursor-pointer ${depth === 0 ? "font-medium" : "text-muted-foreground"}`}>
+                        {categorySearch ? path : category.name}
+                      </Label>
                     </div>
-                    {/* Subcategories */}
-                    {categories.filter(sub => sub.parent_id === cat.id).map(sub => (
-                      <div key={sub.id} className="flex items-center gap-2 ml-5 mt-1">
-                        <Checkbox
-                          id={`cat-${sub.id}`}
-                          checked={categoryId === sub.id}
-                          onCheckedChange={(checked) => setCategoryId(checked ? sub.id : "")}
-                        />
-                        <Label htmlFor={`cat-${sub.id}`} className="text-sm cursor-pointer text-muted-foreground">— {sub.name}</Label>
-                      </div>
-                    ))}
-                  </div>
-                ))
+                  ))
               )}
             </div>
           </CollapsibleSection>

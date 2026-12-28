@@ -17,9 +17,9 @@ const BRAND = "hsl(var(--accent))";
 function Tabs({ mode, phone = false }: { mode: "login" | "signup"; phone?: boolean }) {
   if (phone) {
     const tab = (active: boolean) =>
-      `relative z-10 flex-1 rounded-full py-3 text-center text-base font-medium transition-colors duration-300 ${active ? "text-white" : "text-[#2a2550]"}`;
+      `relative z-10 flex-1 rounded-full py-3 text-center text-base font-medium transition-colors duration-300 ${active ? "text-white" : "text-[#26382f]"}`;
     return (
-      <div className="relative flex w-full rounded-full bg-[#f3f1fb] p-1.5">
+      <div className="relative flex w-full rounded-full bg-[#f7f5ef] p-1.5">
         <Link to="/login" className={tab(mode === "login")}>Login</Link>
         <Link to="/signup" className={tab(mode === "signup")}>Signup</Link>
         <div
@@ -113,7 +113,7 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
           <Link
             to="/"
             aria-label="Go to desivae home"
-            className="relative grid h-[100px] w-[100px] place-items-center rounded-[28px] bg-white shadow-[0_16px_32px_-12px_rgba(20,10,80,0.5)]"
+            className="relative grid h-[100px] w-[100px] place-items-center rounded-[28px] bg-white shadow-[0_16px_32px_-12px_rgba(38,56,47,0.5)]"
           >
             <img src="/cdn/desivae-logo-clear.webp" alt="desivae" width={80} height={80} loading="eager" decoding="sync" className="h-20 w-20 object-contain" />
           </Link>
@@ -147,24 +147,24 @@ export function AuthShell({ mode: fixedMode, children: content }: { mode?: "logi
         </div>
 
         {/* Right: light, minimal brand panel */}
-        <div className="relative hidden min-h-0 overflow-hidden border-l border-[#ecebf7] bg-[#f7f6ff] md:flex md:flex-col md:justify-center md:px-10 lg:px-16">
-          <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#5a4fcf]/[0.07]" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-[40px] border-[#5a4fcf]/[0.05]" />
+        <div className="relative hidden min-h-0 overflow-hidden border-l border-[#d3d9cd] bg-[#f7f5ef] md:flex md:flex-col md:justify-center md:px-10 lg:px-16">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#26382f]/[0.07]" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-[40px] border-[#26382f]/[0.05]" />
           <div className="relative max-w-md">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5a4fcf]">desivae</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1b1740] lg:text-4xl">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#26382f]">desivae</span>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#26382f] lg:text-4xl">
               {mode === "login" ? "Welcome back" : "Create your account"}
             </h2>
-            <p className="mt-2 text-[#5f5a7a]">Authentic Indian products, delivered to your door.</p>
-            <ul className="mt-10 divide-y divide-[#e7e5f5]">
+            <p className="mt-2 text-[#56645c]">Authentic Indian products, delivered to your door.</p>
+            <ul className="mt-10 divide-y divide-[#d3d9cd]">
               {PERKS.map(([Icon, title, sub]) => (
                 <li key={title} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#5a4fcf] shadow-[0_4px_12px_-6px_rgba(90,79,207,0.35)] ring-1 ring-[#ecebf7]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#26382f] shadow-[0_4px_12px_-6px_rgba(38,56,47,0.35)] ring-1 ring-[#d3d9cd]">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <span>
-                    <span className="block text-sm font-semibold text-[#1b1740]">{title}</span>
-                    <span className="block text-sm text-[#6b6788]">{sub}</span>
+                    <span className="block text-sm font-semibold text-[#26382f]">{title}</span>
+                    <span className="block text-sm text-[#56645c]">{sub}</span>
                   </span>
                 </li>
               ))}

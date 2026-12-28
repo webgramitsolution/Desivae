@@ -62,7 +62,7 @@ function CategoryRibbon({ title }: { title: string }) {
 export function CategoryCircle({ name, label, imageUrl, eager = false }: { name: string; label?: string | null; imageUrl: string | null; eager?: boolean }) {
   return (
     <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
-      <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#a89cf0] bg-white shadow-[0_2px_8px_rgb(90_75_199/0.12)]">
+      <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#b58d5b] bg-white shadow-[0_2px_8px_rgb(38_56_47/0.12)]">
         <SignedImage
           src={imageUrl}
           alt={name}
@@ -91,7 +91,6 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           .from("categories")
           .select("id, name, slug, image_url, ribbon_label")
           .eq("is_active", true)
-          .eq("show_on_home", true)
           .is("parent_id", null)
           .order("sort_order", { ascending: true })
           .order("created_at"),
@@ -106,7 +105,7 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
         return;
       }
       const rows = ((categoryResult.data || []) as HomeCategory[]);
-      // Only real categories (Admin → Categories, "Show in Shop By Category"); nothing to show without them.
+      // Only real categories (every active one from Admin → Categories); nothing to show without them.
       if (rows.length === 0) {
         setCategories([]);
         onFetchStatus?.("success");
@@ -176,14 +175,14 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
           onPointerLeave={() => { isInteractingRef.current = false; }}
           onFocusCapture={() => { isInteractingRef.current = true; }}
           onBlurCapture={() => { isInteractingRef.current = false; }}
-          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-5 lg:overflow-visible lg:px-4 lg:py-4 ${hasOverflow ? "justify-start" : "justify-center"}`}
+          className={`flex snap-x snap-mandatory scroll-px-3 gap-2 overflow-x-auto scroll-smooth px-3 py-2 sm:scroll-px-4 sm:py-4 sm:gap-4 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-5 lg:px-4 lg:py-4 ${hasOverflow ? "justify-start" : "justify-center"}`}
         >
           {categories.map((category, i) => (
             <CardLink
               key={category.id}
               to={category.slug ? `/products?category=${encodeURIComponent(category.slug)}` : "/products"}
               ariaLabel={category.name}
-              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start${i >= 12 ? " lg:hidden" : ""} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[170px]`}
+              className={`group relative block w-[calc((100%-2rem)/5)] shrink-0 snap-start no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 sm:w-[118px] lg:w-[calc((100%_-_(var(--n)_-_1)_*_1.25rem)_/_var(--n))] lg:max-w-[170px]`}
             >
               <CategoryCircle name={category.name} label={category.ribbon_label} imageUrl={category.image_url} eager={i < 2} />
             </CardLink>

@@ -101,10 +101,15 @@ export default function AdminCoupons() {
 
   const handleSave = async () => {
     if (!form.code) { toast({ title: "Error", description: "Coupon code is required", variant: "destructive" }); return; }
+    const value = parseFloat(form.discount_value) || 0;
+    if (value <= 0 || (form.discount_type === "percentage" && value > 100)) {
+      toast({ title: "Check the discount value", description: form.discount_type === "percentage" ? "Enter a percentage from 1 to 100, for example 20." : "Enter an amount above 0.", variant: "destructive" });
+      return;
+    }
     setIsSaving(true);
     const data: any = {
       code: form.code.toUpperCase(), title: form.title || null, description: form.description || null,
-      discount_type: form.discount_type, discount_value: parseFloat(form.discount_value) || 0,
+      discount_type: form.discount_type, discount_value: value,
       min_order_amount: parseFloat(form.min_order_amount) || 0,
       max_discount_amount: form.max_discount_amount ? parseFloat(form.max_discount_amount) : null,
       usage_limit: form.usage_limit ? parseInt(form.usage_limit) : null,
@@ -224,7 +229,7 @@ export default function AdminCoupons() {
                           <TableCell>{c.auto_apply ? <Badge className="bg-accent text-accent-foreground text-[10px]">Auto</Badge> : "—"}</TableCell>
                           <TableCell>
                             <button onClick={() => handleToggle(c)}>
-                              <span className={`text-xs font-medium px-2 py-0.5 rounded cursor-pointer ${c.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{c.is_active ? "Active" : "Inactive"}</span>
+                              <span className={`text-xs font-medium px-2 py-0.5 rounded cursor-pointer ${c.is_active ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{c.is_active ? "Active" : "Inactive"}</span>
                             </button>
                           </TableCell>
                           <TableCell>

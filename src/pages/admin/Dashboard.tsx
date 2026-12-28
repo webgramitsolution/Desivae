@@ -25,7 +25,7 @@ const STATUS_BAR: Record<string, string> = {
   pending: "bg-muted-foreground/40",
   confirmed: "bg-primary",
   processing: "bg-warning",
-  shipped: "bg-accent",
+  shipped: "bg-retail",
   delivered: "bg-success",
   cancelled: "bg-destructive",
 };

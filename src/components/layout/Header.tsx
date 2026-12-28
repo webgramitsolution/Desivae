@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { InstantSearch } from "@/components/search/InstantSearch";
 import { supabase } from "@/integrations/supabase/client";
 import { useMenuCategories } from "@/hooks/useMenuCategories";
+import { MegaMenu, MobileCategoryList } from "@/components/layout/MegaMenu";
 const DEFAULT_LOGO_URL = "/cdn/desivae-logo-clear.webp";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { COUNTRIES, type CountryCode, useDeliveryLocation } from "@/contexts/DeliveryLocationContext";
@@ -62,7 +63,7 @@ export function Header() {
       <AnnouncementBar />
 
       {/* Main Header - White/Card */}
-      <div className="bg-[#e6e8ff]">
+      <div className="bg-[#e4e8df]">
         <div className="container mx-auto px-3 sm:px-4">
           <div className="flex items-center gap-2 sm:gap-5 h-14 sm:h-[72px]">
             {/* Mobile Menu */}
@@ -111,19 +112,7 @@ export function Header() {
                   {/* Mobile Nav: categories */}
                   <nav className="flex-1 p-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                      <p className="px-3 text-xs font-semibold text-foreground uppercase mb-2">Categories</p>
-                    <div className="divide-y divide-border border-y border-border">
-                      {categories.map((cat) => (
-                        <Link
-                          key={cat.id}
-                          to={`/products?category=${cat.slug}`}
-                          onClick={() => setIsOpen(false)}
-                           className="group flex items-center justify-between px-3 py-3 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground"
-                        >
-                          {cat.name}
-                           <ChevronRight className="h-4 w-4 text-foreground transition-colors group-hover:text-accent-foreground group-active:text-accent-foreground" />
-                        </Link>
-                      ))}
-                    </div>
+                    <MobileCategoryList nodes={categories} onNavigate={() => setIsOpen(false)} />
 
 
                      <p className="px-3 mt-4 text-xs font-semibold text-foreground uppercase mb-2">Support</p>
@@ -266,22 +255,23 @@ export function Header() {
       </div>
 
       {/* Mobile search row */}
-      <div className="border-t border-[#d6d8f5] bg-[#e6e8ff] px-3 pb-2 pt-1 md:hidden">
+      <div className="border-t border-[#d3d9cd] bg-[#e4e8df] px-3 pb-2 pt-1 md:hidden">
         <DeliverTo inline className="mb-1 flex w-full py-0.5" />
         <InstantSearch placeholder="Search for product, brand & more" />
       </div>
 
       {/* Bottom Header - category bar (laptop/desktop only; phones use the ☰ menu) */}
       <div className="hidden border-b border-border bg-card text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)] md:block">
-        <div className="container mx-auto px-2 md:px-4">
-          <nav className="flex h-10 items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12 md:justify-center">
-            {categories.map((cat) => (
+        <div className="container mx-auto flex items-center px-2 md:px-4">
+          <MegaMenu tree={categories} />
+          <nav aria-label="Main categories" className="flex h-10 min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-12">
+            {categories.map(({ category }) => (
               <Link
-                key={cat.id}
-                to={`/products?category=${cat.slug}`}
-                className="px-3 py-1.5 text-sm transition-colors whitespace-nowrap hover:text-[#5a4fcf]"
+                key={category.id}
+                to={`/products?category=${category.slug}`}
+                className="whitespace-nowrap px-2.5 py-1.5 text-sm transition-colors hover:text-[#ad614b] xl:px-3"
               >
-                {cat.name}
+                {category.name}
               </Link>
             ))}
           </nav>
@@ -320,23 +310,23 @@ function DeliverTo({ className, inline = false }: { className?: string; inline?:
         <SheetContent
           side="bottom"
           aria-describedby={undefined}
-          className="max-h-[90dvh] overflow-y-auto rounded-t-[28px] border-0 bg-[#f6f6fb] p-0 pb-[max(1rem,env(safe-area-inset-bottom))] [&>button:last-child]:hidden"
+          className="max-h-[90dvh] overflow-y-auto rounded-t-[28px] border-0 bg-[#f7f5ef] p-0 pb-[max(1rem,env(safe-area-inset-bottom))] [&>button:last-child]:hidden"
         >
-          {/* Tinted top: lavender + peach glow, soft rings, pin badge and title */}
-          <div className="relative overflow-hidden bg-[radial-gradient(circle_at_12%_18%,rgba(122,108,240,0.28),transparent_42%),radial-gradient(circle_at_88%_8%,rgba(255,176,120,0.30),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(90,79,207,0.12),transparent_60%),linear-gradient(180deg,#e9e6ff_0%,#f3f1ff_60%,#f6f6fb_100%)] px-6 pb-12 pt-7 text-center">
+          {/* Tinted top: sage + brass glow, soft rings, pin badge and title */}
+          <div className="relative overflow-hidden bg-[radial-gradient(circle_at_12%_18%,rgba(38,56,47,0.28),transparent_42%),radial-gradient(circle_at_88%_8%,rgba(181,141,91,0.25),transparent_40%),radial-gradient(circle_at_50%_100%,rgba(38,56,47,0.12),transparent_60%),linear-gradient(180deg,#e9e6ff_0%,#f3f1ff_60%,#f6f6fb_100%)] px-6 pb-12 pt-7 text-center">
             <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full border-[18px] border-white/70" />
             <span aria-hidden="true" className="pointer-events-none absolute -right-12 top-6 h-40 w-40 rounded-full border-[14px] border-white/60" />
             <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-3 h-24 w-24 -translate-x-1/2 rounded-full bg-white/50 blur-2xl" />
-            <SheetClose className="absolute right-4 top-4 z-10 grid h-7 w-7 place-items-center rounded-full bg-[#1f1d3a] text-white">
+            <SheetClose className="absolute right-4 top-4 z-10 grid h-7 w-7 place-items-center rounded-full bg-[#26382f] text-white">
               <X className="h-3.5 w-3.5" strokeWidth={2.5} />
               <span className="sr-only">Close</span>
             </SheetClose>
-            <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white shadow-[0_8px_20px_-8px_rgba(90,79,207,0.55)]">
-              <MapPin className="h-6 w-6 text-white" fill="#5a4fcf" strokeWidth={1.75} />
+            <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white shadow-[0_8px_20px_-8px_rgba(38,56,47,0.55)]">
+              <MapPin className="h-6 w-6 text-white" fill="#26382f" strokeWidth={1.75} />
             </span>
             <SheetTitle className="relative mt-3 text-base font-semibold text-foreground">Postcode Unlocks Deals &amp; Delivery</SheetTitle>
           </div>
-          <div className="relative -mt-8 mx-4 rounded-2xl border border-[#ececf5] bg-white p-4">
+          <div className="relative -mt-8 mx-4 rounded-2xl border border-[#d3d9cd] bg-white p-4">
             <PostcodeForm variant="sheet" onSaved={() => setOpen(false)} />
           </div>
         </SheetContent>
@@ -360,7 +350,7 @@ function WishlistLink() {
     <Link to="/wishlist" aria-label={`Wishlist, ${count} items`} className="relative flex h-10 items-center rounded-md px-1.5 text-foreground transition-colors hover:bg-white/60">
       <Heart className="h-5 w-5" strokeWidth={1.75} />
       {count > 0 && (
-        <span className="absolute -right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#5a4fcf] px-1 text-[10px] font-semibold text-white">{count}</span>
+        <span className="absolute -right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#26382f] px-1 text-[10px] font-semibold text-white">{count}</span>
       )}
     </Link>
   );

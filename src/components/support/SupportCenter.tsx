@@ -76,9 +76,9 @@ export const faqCategories = [
 ];
 
 const contactOptions = [
-  { icon: MessageSquare, title: "WhatsApp Support", label: "Chat Now", mobile: "Chat Now", description: "Chat with us on WhatsApp", action: "https://wa.me/917082065684", tone: "bg-emerald-50 text-[#008c49]" },
-  { icon: Phone, title: "Phone Support", label: "+91 70820 65684", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917082065684", tone: "bg-[#f5f3ff] text-[#5a4fcf]" },
-  { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:nik.bector@gmail.com", tone: "bg-blue-50 text-blue-700" },
+  { icon: MessageSquare, title: "WhatsApp Support", label: "Chat Now", mobile: "Chat Now", description: "Chat with us on WhatsApp", action: "https://wa.me/917082065684", tone: "bg-success/10 text-success" },
+  { icon: Phone, title: "Phone Support", label: "+91 70820 65684", mobile: "Call Us", description: "Mon–Sat, 9 AM–6 PM IST", action: "tel:+917082065684", tone: "bg-[#f7f5ef] text-[#26382f]" },
+  { icon: Mail, title: "Email Support", label: "Email Us", mobile: "Email Us", description: "Send us your question", action: "mailto:nik.bector@gmail.com", tone: "bg-primary/10 text-primary" },
 ];
 
 /** Signed-in customers: creates a ticket the support team answers in the chat widget. */
@@ -117,8 +117,8 @@ function TicketForm() {
 
   if (ticketNo != null) {
     return (
-      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-6 text-center">
-        <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-600" />
+      <div className="rounded-lg border border-success/30 bg-success/5 p-6 text-center">
+        <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-success" />
         <h3 className="text-lg font-semibold text-foreground">Ticket #{ticketNo} created</h3>
         <p className="mt-1 text-sm text-muted-foreground">Our support team will reply in the support chat (the headset button at the bottom of the page).</p>
       </div>
@@ -202,8 +202,8 @@ function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-6 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+      <div className="rounded-lg border border-success/30 bg-success/5 p-6 text-center">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success">
           <CheckCircle2 className="h-7 w-7" />
         </div>
         <h3 className="text-lg font-display font-bold text-foreground">Thank you! Inquiry received.</h3>
@@ -285,9 +285,9 @@ function ContactForm() {
 }
 
 const shortcuts: { icon: typeof Truck; title: string; label: string; body: string; topic: string; tone: string; to?: string }[] = [
-  { icon: RotateCcw, title: "Returns & Refunds", label: "View Policy", body: "Find answers about returns and refunds.", topic: "Returns & Warranty", tone: "bg-amber-100 text-amber-800" },
-  { icon: Ticket, title: "Offers & Coupons", label: "Get Help", body: "Get help with discounts and coupon codes.", topic: "Offers & Coupons", tone: "bg-rose-100 text-rose-800" },
-  { icon: UserRound, title: "Account & Payments", label: "View Guide", body: "Find help with billing and payments.", topic: "Payment & Invoicing", tone: "bg-sky-100 text-sky-800" },
+  { icon: RotateCcw, title: "Returns & Refunds", label: "View Policy", body: "Find answers about returns and refunds.", topic: "Returns & Warranty", tone: "bg-warning/10 text-warning" },
+  { icon: Ticket, title: "Offers & Coupons", label: "Get Help", body: "Get help with discounts and coupon codes.", topic: "Offers & Coupons", tone: "bg-[#ad614b]/10 text-[#ad614b]" },
+  { icon: UserRound, title: "Account & Payments", label: "View Guide", body: "Find help with billing and payments.", topic: "Payment & Invoicing", tone: "bg-primary/10 text-primary" },
 ];
 
 const supportTopics = [...faqCategories, {
@@ -298,15 +298,15 @@ const supportTopics = [...faqCategories, {
   faqs: [{ question: "How do I apply a coupon?", answer: "Enter your coupon in the checkout coupon field and apply it before placing your order. Check the offer terms if a code is rejected." }],
 }];
 const popularTopics = [
-  { icon: Truck, name: "Order & Delivery", topic: "Shipping & Delivery", detail: "Tracking, delivery time, late delivery", tone: "bg-blue-50 text-blue-700" },
-  { icon: XCircle, name: "Cancellation", topic: "Cancellation", detail: "Cancel or modify an order", tone: "bg-red-50 text-red-700" },
-  { icon: RotateCcw, name: "Returns & Refunds", topic: "Returns & Warranty", detail: "Return products and get a refund", tone: "bg-orange-50 text-orange-700" },
-  { icon: Tag, name: "Offers & Coupons", topic: "Offers & Coupons", detail: "Apply coupons and get discounts", tone: "bg-violet-50 text-violet-700" },
-  { icon: UserRound, name: "Account & Profile", topic: "Account & Registration", detail: "Login, profile and account settings", tone: "bg-cyan-50 text-cyan-700" },
+  { icon: Truck, name: "Order & Delivery", topic: "Shipping & Delivery", detail: "Tracking, delivery time, late delivery", tone: "bg-primary/10 text-primary" },
+  { icon: XCircle, name: "Cancellation", topic: "Cancellation", detail: "Cancel or modify an order", tone: "bg-destructive/10 text-destructive" },
+  { icon: RotateCcw, name: "Returns & Refunds", topic: "Returns & Warranty", detail: "Return products and get a refund", tone: "bg-warning/10 text-warning" },
+  { icon: Tag, name: "Offers & Coupons", topic: "Offers & Coupons", detail: "Apply coupons and get discounts", tone: "bg-[#ad614b]/10 text-[#ad614b]" },
+  { icon: UserRound, name: "Account & Profile", topic: "Account & Registration", detail: "Login, profile and account settings", tone: "bg-primary/10 text-primary" },
 ];
 
-const card = "rounded-xl border border-[#e7e5f4] bg-white p-4 sm:p-5";
-const title = "font-semibold tracking-tight text-[#1b1740]";
+const card = "rounded-xl border border-[#d3d9cd] bg-white p-4 sm:p-5";
+const title = "font-semibold tracking-tight text-[#26382f]";
 
 export function SupportCenter({ openChat }: { openChat?: () => void }) {
   const { user } = useAuth();
@@ -334,20 +334,20 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
     <form role="search" className="mt-3 hidden max-w-xl gap-2 lg:flex" onSubmit={event => {
       event.preventDefault(); setTopic(""); setQuery(draftQuery); setShowAll(false); focusFaq();
     }}>
-      <div className="relative min-w-0 flex-1"><Search aria-hidden className="absolute left-3 top-3 size-4 text-slate-500" />
+      <div className="relative min-w-0 flex-1"><Search aria-hidden className="absolute left-3 top-3 size-4 text-muted-foreground" />
         <Input className="h-10 bg-white pl-9" aria-label="Search help articles" placeholder="Search for help articles…" value={draftQuery} onChange={event => setDraftQuery(event.target.value)} />
       </div>
-      <Button type="submit" className="h-10 bg-[#5a4fcf] px-3 text-white hover:bg-[#4a40b8]" aria-label="Search"><Search size={17} className="lg:hidden" /><span className="hidden lg:inline">Search</span></Button>
+      <Button type="submit" className="h-10 bg-[#26382f] px-3 text-white hover:bg-[#1a2820]" aria-label="Search"><Search size={17} className="lg:hidden" /><span className="hidden lg:inline">Search</span></Button>
     </form>
   );
 
   const hero = (
-    <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-xl bg-[#ebe7ff] px-3 py-4 lg:min-h-36 lg:px-6">
+    <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-xl bg-[#e4e8df] px-3 py-4 lg:min-h-36 lg:px-6">
       <img src="/cdn/support-center-hero.webp" alt="" className="absolute inset-y-0 left-0 -z-10 h-full w-[38%] object-cover object-[80%_center] lg:left-auto lg:right-0 lg:w-[34%]" />
       <div className="ml-[40%] w-[60%] lg:ml-0 lg:w-[72%]">
-        <div className="flex items-center gap-3 lg:gap-4"><Headphones aria-hidden className="hidden size-10 text-[#5a4fcf] lg:block" />
+        <div className="flex items-center gap-3 lg:gap-4"><Headphones aria-hidden className="hidden size-10 text-[#26382f] lg:block" />
           <div>{openChat ? <h2 className={`${title} text-lg lg:text-2xl`}>How can we help you?</h2> : <h1 id="support-hero-heading" className={`${title} text-lg lg:text-2xl`}>How can we help you?</h1>}
-            <p className="mt-1 text-xs text-slate-600 lg:text-sm">Search for answers or browse our help topics.</p></div>
+            <p className="mt-1 text-xs text-muted-foreground lg:text-sm">Search for answers or browse our help topics.</p></div>
         </div>
         {searchForm}
       </div>
@@ -361,9 +361,9 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
     {!openChat && <div className="grid grid-cols-3 gap-2 lg:gap-3">
       {shortcuts.map(({ icon: Icon, title: name, label, body, to, topic: shortcut, tone }) => {
         const content = <><span className={`mb-2 inline-flex rounded-full p-2 ${tone}`}><Icon size={21} /></span>
-          <span className={`block text-xs leading-tight lg:text-base ${title}`}>{name}</span><span className="mt-1 hidden text-sm text-slate-600 lg:block">{body}</span>
-          <span className="mt-2 hidden items-center gap-1 text-sm font-semibold text-[#5a4fcf] lg:inline-flex">{label}<ArrowRight size={14} /></span></>;
-        const classes = "block rounded-xl border border-[#e7e5f4] bg-white px-2 py-3 text-center hover:border-[#a59ef0] lg:p-4 lg:text-left";
+          <span className={`block text-xs leading-tight lg:text-base ${title}`}>{name}</span><span className="mt-1 hidden text-sm text-muted-foreground lg:block">{body}</span>
+          <span className="mt-2 hidden items-center gap-1 text-sm font-semibold text-[#26382f] lg:inline-flex">{label}<ArrowRight size={14} /></span></>;
+        const classes = "block rounded-xl border border-[#d3d9cd] bg-white px-2 py-3 text-center hover:border-[#b58d5b] lg:p-4 lg:text-left";
         return to ? <Link className={classes} key={name} to={to}>{content}</Link> :
           <button className={classes} key={name} type="button" onClick={() => chooseTopic(shortcut ?? "")}>{content}</button>;
       })}
@@ -376,16 +376,16 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
           <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             {popularTopics.map(({ icon: Icon, name, topic: key, detail, tone }) => <button type="button" key={name}
               onClick={() => chooseTopic(topic === key ? "" : key)} aria-pressed={topic === key}
-              className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5 text-left hover:bg-[#f5f3ff] aria-pressed:bg-[#ebe7ff]">
-              <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={18} /></span><span className="min-w-0 flex-1 text-sm font-medium">{name}<span className="mt-0.5 block text-xs font-normal text-slate-600">{detail}</span></span><ChevronRight size={14} className="shrink-0 text-slate-400" />
+              className="flex items-center gap-3 rounded-lg border border-border p-2.5 text-left hover:bg-[#f7f5ef] aria-pressed:bg-[#e4e8df]">
+              <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={18} /></span><span className="min-w-0 flex-1 text-sm font-medium">{name}<span className="mt-0.5 block text-xs font-normal text-muted-foreground">{detail}</span></span><ChevronRight size={14} className="shrink-0 text-muted-foreground" />
             </button>)}
           </div>
         </section>
         <section ref={faq} className={card}><div className="flex flex-wrap items-center justify-between gap-1">
           <h2 className={`${title} text-base sm:text-xl`}>{topic || "Frequently Asked Questions"}</h2>
-          <Button type="button" variant="link" className="h-auto p-0 text-sm text-[#5a4fcf]" onClick={() => { chooseTopic(""); setShowAll(true); }}>View All FAQs <ArrowRight size={14} className="ml-1" /></Button>
+          <Button type="button" variant="link" className="h-auto p-0 text-sm text-[#26382f]" onClick={() => { chooseTopic(""); setShowAll(true); }}>View All FAQs <ArrowRight size={14} className="ml-1" /></Button>
         </div>
-          {visible.length ? <div role="region" aria-label="FAQ answers" tabIndex={0} className={`mt-2 rounded focus-visible:outline focus-visible:outline-[#5a4fcf] ${openChat ? "" : "lg:max-h-[min(52dvh,29rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"}`}><Accordion type="single" collapsible>
+          {visible.length ? <div role="region" aria-label="FAQ answers" tabIndex={0} className={`mt-2 rounded focus-visible:outline focus-visible:outline-[#26382f] ${openChat ? "" : "lg:max-h-[min(52dvh,29rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"}`}><Accordion type="single" collapsible>
             {visible.map(faq => <AccordionItem key={faq.question} value={faq.question}>
               <AccordionTrigger className="justify-start gap-2 py-3 text-left text-sm font-medium hover:no-underline [&>svg:last-child]:hidden"><Plus aria-hidden size={16} className="shrink-0" />{faq.question}</AccordionTrigger><AccordionContent>{faq.answer}</AccordionContent>
             </AccordionItem>)}
@@ -396,16 +396,16 @@ export function SupportCenter({ openChat }: { openChat?: () => void }) {
         <p className="mt-1 text-sm text-muted-foreground">Get in touch with our support team.</p>
         <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
           {contactOptions.map(({ icon: Icon, title: name, label, mobile, description, action, tone }) =>
-            <a key={name} href={action} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-slate-100 p-2 text-center hover:bg-[#f5f3ff] lg:flex-row lg:text-left">
+            <a key={name} href={action} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-border p-2 text-center hover:bg-[#f7f5ef] lg:flex-row lg:text-left">
               <span className={`shrink-0 rounded-full p-2 ${tone}`}><Icon size={19} /></span>
               <span className="min-w-0 text-xs"><strong className="lg:hidden">{mobile}</strong><strong className="hidden lg:block">{name}</strong>
-                <span className="hidden text-slate-600 lg:block">{description}</span><span className={`mt-1 hidden font-semibold lg:inline-block ${name === "WhatsApp Support" ? "rounded border border-emerald-600 px-2 py-1 text-emerald-800" : "text-[#5a4fcf]"}`}>{label}</span>
+                <span className="hidden text-muted-foreground lg:block">{description}</span><span className={`mt-1 hidden font-semibold lg:inline-block ${name === "WhatsApp Support" ? "rounded border border-success/30 px-2 py-1 text-success" : "text-[#26382f]"}`}>{label}</span>
               </span>
             </a>)}
         </div>
-        <div className="my-3 hidden items-center gap-2 text-xs text-slate-500 lg:flex"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
-        <Button type="button" className="mt-3 w-full gap-2 bg-[#5a4fcf] px-2 text-xs text-white hover:bg-[#4a40b8] lg:mt-0" onClick={() => setShowRequest(true)}><Ticket size={16} />Raise a Ticket</Button>
-        <Link to="/chat" onClick={event => { if (openChat) { event.preventDefault(); openChat(); } }} className="mt-2 block text-center text-xs text-[#5a4fcf] underline">Start Live Chat</Link>
+        <div className="my-3 hidden items-center gap-2 text-xs text-muted-foreground lg:flex"><span className="h-px flex-1 bg-muted" />OR<span className="h-px flex-1 bg-muted" /></div>
+        <Button type="button" className="mt-3 w-full gap-2 bg-[#26382f] px-2 text-xs text-white hover:bg-[#1a2820] lg:mt-0" onClick={() => setShowRequest(true)}><Ticket size={16} />Raise a Ticket</Button>
+        <Link to="/chat" onClick={event => { if (openChat) { event.preventDefault(); openChat(); } }} className="mt-2 block text-center text-xs text-[#26382f] underline">Start Live Chat</Link>
       </aside>
       <Dialog open={showRequest} onOpenChange={setShowRequest}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">

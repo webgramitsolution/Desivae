@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Cookie, Flame, Footprints, Gem, Lamp, Leaf, Shirt, ShoppingBag, Sparkles, Tag, type LucideIcon } from "lucide-react";
+import { Baby, BookOpen, Cookie, Flame, Lamp, Leaf, PawPrint, Shirt, ShoppingBag, Sofa, Sparkles, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SignedImage } from "@/components/common/SignedImage";
 import { usePrice } from "@/contexts/DeliveryLocationContext";
@@ -11,8 +11,8 @@ export interface BannerSlide {
   title: string;
   subtitle: string;
   href: string;
-  /** Category and its sub-categories: their newest products are pictured on the slide */
-  categoryIds: string[];
+  /** inCategory() filter: the newest products of the category are pictured on the slide */
+  categoryFilter: string;
   /** Top-level category slug that picks the colour */
   artSlug: string;
   /** Wide banner uploaded in Admin → Categories; shown as-is instead of the composed slide */
@@ -32,24 +32,25 @@ interface Coupon {
   discount_value: number;
 }
 
-// Colour and fallback icon per top-level category
-const ART: Record<string, [LucideIcon, number]> = {
-  "food-and-snacks": [Cookie, 28],
-  clothing: [Shirt, 215],
-  "skincare-and-beauty": [Sparkles, 335],
-  "shop-by-brands": [Tag, 250],
-  "home-decor-and-kitchen": [Lamp, 165],
-  spirituality: [Flame, 18],
-  footwear: [Footprints, 195],
-  "bridal-wear": [Gem, 350],
-  wellness: [Leaf, 140],
-  welness: [Leaf, 140],
+// Fallback icon per top-level category
+const ART: Record<string, LucideIcon> = {
+  "food-and-snacks": Cookie,
+  clothing: Shirt,
+  "skincare-and-beauty": Sparkles,
+  "home-decor-and-kitchen": Lamp,
+  spirituality: Flame,
+  "baby-and-kids": Baby,
+  "home-furnishing": Sofa,
+  books: BookOpen,
+  "pet-care": PawPrint,
+  wellness: Leaf,
+  welness: Leaf,
 };
-const DEFAULT_ART: [LucideIcon, number] = [ShoppingBag, 246];
+const DEFAULT_ART: LucideIcon = ShoppingBag;
 
 // Product tiles sized by the banner height. Index 0 is the main tile (front, centre); 1 sits behind on
 // the left (desktop only), 2 behind on the right (tablet and up). Phones show the main tile alone.
-const TILE = "relative aspect-square shrink-0 overflow-hidden rounded-xl bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(23,19,44,0.55)] sm:rounded-2xl sm:p-2.5";
+const TILE = "relative aspect-square shrink-0 overflow-hidden rounded-xl bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(38,56,47,0.55)] sm:rounded-2xl sm:p-2.5";
 const TILE_STYLE = ["z-[2] h-[80%]", "z-[1] -mr-6 hidden h-[58%] -rotate-6 lg:block", "z-[1] -ml-6 hidden h-[58%] rotate-6 sm:block"];
 const TILE_ORDER = [1, 0, 2];
 
@@ -72,15 +73,15 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
       slides.map((s) =>
         supabase
           .from("products")
-          .select("name, images, guest_price, regular_price")
+          .select("name, images, guest_price, regular_price, category:categories!inner(id)")
           .eq("is_active", true)
-          .in("category_id", s.categoryIds)
+          .or(s.categoryFilter, { referencedTable: "category" })
           .not("images", "is", null)
           .order("created_at", { ascending: false })
           .limit(3)
           .then(({ data }) => [
             s.key,
-            ((data as { name: string; images: string[] | null; guest_price: number; regular_price: number }[] | null) || [])
+            ((data as unknown as { name: string; images: string[] | null; guest_price: number; regular_price: number }[] | null) || [])
               .filter((p) => p.images?.[0])
               .map((p) => ({ name: p.name, image: sized(p.images![0]!), price: Number(p.guest_price), regular: Number(p.regular_price) })),
           ] as const),
@@ -120,7 +121,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
   if (shown.length === 0) return null;
 
   const slide = shown[Math.min(active, shown.length - 1)]!;
-  const [Icon, hue] = ART[slide.artSlug] || DEFAULT_ART;
+  const Icon = ART[slide.artSlug] || DEFAULT_ART;
   const items = pics[slide.key] || [];
   const bestDeal = Math.max(0, ...items.map((p) => (p.regular > p.price ? Math.round((1 - p.price / p.regular) * 100) : 0)));
   const couponOff = coupon
@@ -130,7 +131,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
     : null;
 
   return (
-    <div className={BOX} style={{ background: `linear-gradient(110deg, hsl(${hue} 70% 96%) 0%, hsl(${hue} 60% 88%) 100%)` }}>
+    <div className={BOX} style={{ background: "linear-gradient(110deg, #f7f5ef 0%, #e4e8df 100%)" }}>
       <AnimatePresence initial={false}>
         <motion.div
           key={slide.key}
@@ -146,24 +147,24 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
             ) : (
               <div className="grid h-full grid-cols-[1.15fr_1fr]">
                 <div className="relative z-10 flex min-w-0 flex-col justify-center pl-4 pr-1 sm:pl-10 lg:pl-14">
-                  <p className="line-clamp-2 text-sm font-extrabold leading-tight tracking-tight text-[#17132c] sm:text-2xl lg:text-4xl">
+                  <p className="line-clamp-2 text-sm font-extrabold leading-tight tracking-tight text-[#26382f] sm:text-2xl lg:text-4xl">
                     {slide.title}
                   </p>
                   {(couponOff || bestDeal >= 5) && (
                     <>
-                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#17132c] sm:mt-2.5 sm:text-xs">
+                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#26382f] sm:mt-2.5 sm:text-xs">
                         {couponOff ? "Flat" : "Up to"}
                       </p>
-                      <p className="text-xl font-extrabold leading-none text-[#d0234f] sm:text-4xl lg:text-5xl">
+                      <p className="text-xl font-extrabold leading-none text-[#ad614b] sm:text-4xl lg:text-5xl">
                         {couponOff || `${bestDeal}% OFF`}
                       </p>
                     </>
                   )}
-                  <p className="mt-2 line-clamp-2 hidden max-w-md text-sm text-[#4d4a61] [text-wrap:balance] md:block lg:text-base">{slide.subtitle}</p>
+                  <p className="mt-2 line-clamp-2 hidden max-w-md text-sm text-[#56645c] [text-wrap:balance] md:block lg:text-base">{slide.subtitle}</p>
                   {coupon && (
-                    <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-[#17132c]/50 bg-white/60 px-2 py-1 text-[10px] font-semibold text-[#17132c] sm:mt-3 sm:px-3 sm:text-sm">
+                    <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-[#26382f]/50 bg-white/60 px-2 py-1 text-[10px] font-semibold text-[#26382f] sm:mt-3 sm:px-3 sm:text-sm">
                       Use Code:
-                      <span className="rounded bg-[#5a4fcf] px-1.5 py-0.5 font-bold tracking-wide text-white sm:px-2">{coupon.code}</span>
+                      <span className="rounded bg-[#26382f] px-1.5 py-0.5 font-bold tracking-wide text-white sm:px-2">{coupon.code}</span>
                     </span>
                   )}
                 </div>
@@ -180,7 +181,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
                     </div>
                   ) : (
                     <span className="absolute left-1/2 top-1/2 flex aspect-square h-[70%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/70">
-                      <Icon className="h-12 w-12 sm:h-16 sm:w-16" style={{ color: `hsl(${hue} 55% 40%)` }} strokeWidth={1.25} />
+                      <Icon className="h-12 w-12 sm:h-16 sm:w-16" style={{ color: "#26382f" }} strokeWidth={1.25} />
                     </span>
                   )}
                 </div>
@@ -199,7 +200,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
               aria-label={`Go to slide ${i + 1}`}
               aria-current={i === active}
               onClick={() => setActive(i)}
-              className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${i === active ? "bg-[#5a4fcf]" : "bg-white/70 hover:bg-white"}`}
+              className={`h-2 w-2 rounded-full border border-white transition-colors duration-300 ${i === active ? "bg-[#26382f]" : "bg-white/70 hover:bg-white"}`}
             />
           ))}
         </div>

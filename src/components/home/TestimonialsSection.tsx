@@ -77,7 +77,7 @@ export function TestimonialsSection() {
                       <p className="text-sm font-bold text-foreground">{r.reviewer_name}</p>
                       <div className="mt-1 flex items-center gap-0.5" aria-label={`Rated ${r.rating} out of 5`}>
                         {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-[#f5a623] text-[#f5a623]" : "fill-muted text-muted"}`} />
+                          <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-[#b58d5b] text-[#b58d5b]" : "fill-muted text-muted"}`} />
                         ))}
                       </div>
                     </div>

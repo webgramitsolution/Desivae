@@ -34,7 +34,7 @@ const perks = [
 type FooterLink = { label: string; href: string };
 
 const LINK = "inline-block text-sm text-white/70 transition-all duration-200 hover:translate-x-1 hover:text-white";
-const HEADING = "mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#a89cf0]";
+const HEADING = "mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#b58d5b]";
 
 function LinkList({ links, columns = false }: { links: FooterLink[]; columns?: boolean }) {
   return (
@@ -52,7 +52,7 @@ function LinkList({ links, columns = false }: { links: FooterLink[]; columns?: b
 
 export function Footer() {
   // Same categories as the header menu (Admin → Categories)
-  const categoryLinks = useMenuCategories().map((cat) => ({ label: cat.name, href: `/products?category=${cat.slug}` }));
+  const categoryLinks = useMenuCategories().map(({ category }) => ({ label: category.name, href: `/products?category=${category.slug}` }));
   const [contact, setContact] = useState({ email: "", phone: "" });
   const [social, setSocial] = useState({ facebook: "", linkedin: "", twitter: "" });
 
@@ -81,7 +81,7 @@ export function Footer() {
           {contact.email && (
             <li>
               <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2.5 hover:text-white">
-                <Mail className="h-4 w-4 text-[#a89cf0]" aria-hidden="true" />
+                <Mail className="h-4 w-4 text-[#b58d5b]" aria-hidden="true" />
                 {contact.email}
               </a>
             </li>
@@ -89,7 +89,7 @@ export function Footer() {
           {contact.phone && (
             <li>
               <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-2.5 hover:text-white">
-                <Phone className="h-4 w-4 text-[#a89cf0]" aria-hidden="true" />
+                <Phone className="h-4 w-4 text-[#b58d5b]" aria-hidden="true" />
                 {contact.phone}
               </a>
             </li>
@@ -104,7 +104,7 @@ export function Footer() {
               target={url !== "#" ? "_blank" : undefined}
               rel="noopener noreferrer"
               aria-label={key}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-white/80 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#5a4fcf] hover:text-white hover:ring-transparent"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-white/80 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ad614b] hover:text-white hover:ring-transparent"
             >
               <Icon className="h-4 w-4" />
             </a>
@@ -115,11 +115,11 @@ export function Footer() {
   );
 
   return (
-    <footer className="relative isolate overflow-hidden bg-[#131129] text-white">
+    <footer className="relative isolate overflow-hidden bg-[#26382f] text-white">
       {/* Soft brand glows behind the content */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-40 h-96 w-96 rounded-full bg-[#5a4fcf]/25 blur-3xl" />
-        <div className="absolute -bottom-48 right-0 h-96 w-96 rounded-full bg-[#7b6ff0]/15 blur-3xl" />
+        <div className="absolute -left-32 -top-40 h-96 w-96 rounded-full bg-[#ad614b]/25 blur-3xl" />
+        <div className="absolute -bottom-48 right-0 h-96 w-96 rounded-full bg-[#b58d5b]/15 blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 md:max-lg:max-w-[90%] md:max-lg:px-0">
@@ -133,7 +133,7 @@ export function Footer() {
               className={`flex shrink-0 snap-start items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1.5 ring-1 ring-white/10 md:items-start md:gap-3 md:rounded-none md:bg-transparent md:p-0 md:ring-0${i === 0 ? " md:max-lg:hidden" : ""}`}
             >
               <span className="flex shrink-0 items-center justify-center md:h-11 md:w-11 md:rounded-xl md:bg-white/[0.06] md:ring-1 md:ring-white/10">
-                <Icon className="h-3.5 w-3.5 text-[#a89cf0] md:h-5 md:w-5" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 text-[#b58d5b] md:h-5 md:w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className="block whitespace-nowrap text-xs font-medium md:whitespace-normal md:text-sm md:font-semibold">{title}</span>
@@ -168,15 +168,15 @@ export function Footer() {
         <div className="hidden gap-x-8 gap-y-10 py-10 md:grid md:grid-cols-[1.7fr_1fr_1fr] lg:gap-10 lg:py-14 lg:grid-cols-[1.5fr_1.6fr_1fr_1fr]">
           {/* Tablets: logo, about line and social icons side by side in one row */}
           <div className="md:col-span-3 md:max-lg:flex md:max-lg:items-center md:max-lg:justify-between md:max-lg:gap-8 md:max-lg:[&>*]:mt-0 md:max-lg:[&>img]:shrink-0 lg:col-span-1">{brand}</div>
-          <nav aria-label="Categories" className="lg:border-l lg:border-[#a89cf0]/30 lg:pl-10">
+          <nav aria-label="Categories" className="lg:border-l lg:border-[#b58d5b]/30 lg:pl-10">
             <h4 className={HEADING}>Categories</h4>
             <LinkList links={categoryLinks} columns />
           </nav>
-          <nav aria-label="Policy" className="border-l border-[#a89cf0]/30 pl-8 lg:pl-10">
+          <nav aria-label="Policy" className="border-l border-[#b58d5b]/30 pl-8 lg:pl-10">
             <h4 className={HEADING}>Policy</h4>
             <LinkList links={policyLinks} />
           </nav>
-          <nav aria-label="Support" className="border-l border-[#a89cf0]/30 pl-8 lg:pl-10">
+          <nav aria-label="Support" className="border-l border-[#b58d5b]/30 pl-8 lg:pl-10">
             <h4 className={HEADING}>Support</h4>
             <LinkList links={supportLinks} />
           </nav>

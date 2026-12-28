@@ -152,11 +152,11 @@ export default function AboutUs() {
       <main>
         {/* HERO BANNER */}
         <section
-          className="relative overflow-hidden bg-[#fbf5ec] bg-cover bg-center md:min-h-[380px]"
+          className="relative overflow-hidden bg-[#f7f5ef] bg-cover bg-center md:min-h-[380px]"
           style={{ backgroundImage: `url(${HERO_BG})` }}
         >
-          <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-3/5 bg-gradient-to-r from-[#fbf5ec] via-[#fbf5ec]/80 to-transparent md:block" />
-          <div className="pointer-events-none absolute inset-0 bg-[#fbf5ec]/85 md:hidden" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-3/5 bg-gradient-to-r from-[#f7f5ef] via-[#f7f5ef]/80 to-transparent md:block" />
+          <div className="pointer-events-none absolute inset-0 bg-[#f7f5ef]/85 md:hidden" />
           <div className="container relative mx-auto px-4 py-6 md:py-10">
 
             <div className="max-w-[560px]">
@@ -227,7 +227,7 @@ export default function AboutUs() {
 
               ].map(({ Icon, num, label, sub }) => (
                 <div key={label} className="flex flex-col items-center px-3 text-center lg:border-r lg:border-border last:lg:border-r-0">
-                  <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#fbf1e6]">
+                  <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#f7f5ef]">
                     <Icon className="h-6 w-6 text-brand-red" strokeWidth={1.6} />
                   </span>
                   <span className="font-display text-2xl font-semibold text-brand-red">{num}</span>
@@ -256,7 +256,7 @@ export default function AboutUs() {
                 { Icon: Truck, title: "Pan India Delivery", body: "Timely and safe delivery to every corner of India." },
                 { Icon: Headphones, title: "Customer First", body: "We are always here to make your experience delightful." },
               ].map(({ Icon, title, body }) => (
-                <div key={title} className="rounded-lg border border-[#eadfd0] bg-white p-4">
+                <div key={title} className="rounded-lg border border-[#d3d9cd] bg-white p-4">
                   <Icon className="mb-3 h-7 w-7 text-brand-red" strokeWidth={1.4} />
                   <h4 className="mb-1.5 text-sm font-bold text-foreground">{title}</h4>
                   <p className="text-xs leading-relaxed text-muted-foreground">{body}</p>
@@ -344,7 +344,7 @@ export default function AboutUs() {
           />
           <div
             className="absolute inset-0"
-            style={{ background: "linear-gradient(to right, rgba(173,30,42,0.86) 0%, rgba(173,30,42,0.44) 40%, rgba(173,30,42,0) 70%)" }}
+            style={{ background: "linear-gradient(to right, rgba(38,56,47,0.86) 0%, rgba(38,56,47,0.44) 40%, rgba(38,56,47,0) 70%)" }}
           />
           <div className="container relative mx-auto flex min-h-[210px] md:min-h-[260px] flex-col items-start justify-center gap-4 px-4 text-left">
             <div className="max-w-xl">

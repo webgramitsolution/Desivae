@@ -13,7 +13,7 @@ export function WishlistButton({ productId, name, className }: { productId: stri
       aria-label={saved ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
       className={cn("grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-sm transition-colors hover:bg-white", className)}
     >
-      <Heart className={cn("h-4 w-4", saved ? "fill-[#b00b32] text-[#b00b32]" : "text-foreground")} strokeWidth={1.75} />
+      <Heart className={cn("h-4 w-4", saved ? "fill-[#ad614b] text-[#ad614b]" : "text-foreground")} strokeWidth={1.75} />
     </button>
   );
 }

@@ -9,7 +9,7 @@ import sharp from "sharp";
 const LOGO = "public/cdn/desivae-logo-transparent.png";
 const MARK = fs.existsSync("public/cdn/desivae-mark.png") ? "public/cdn/desivae-mark.png" : LOGO;
 const BG = "#ffffff";
-const BRAND = "#5a4fcf";
+const BRAND = "#26382f";
 const TAGLINE = "Temple Prasad & Devotional Offerings";
 
 // logo scaled to `share` of the canvas width (and never taller than `share` of its height), centred on BG

@@ -183,8 +183,8 @@ export default function AdminPincodes() {
                           <TableCell>{p.city || "—"}</TableCell>
                           <TableCell>{p.state || "—"}</TableCell>
                           <TableCell>{p.delivery_days}</TableCell>
-                          <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${p.is_cod_available ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{p.is_cod_available ? "Yes" : "No"}</span></TableCell>
-                          <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${p.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{p.is_active ? "Active" : "Inactive"}</span></TableCell>
+                          <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${p.is_cod_available ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{p.is_cod_available ? "Yes" : "No"}</span></TableCell>
+                          <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${p.is_active ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{p.is_active ? "Active" : "Inactive"}</span></TableCell>
                           <TableCell>
                             <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                               <DropdownMenuContent align="end"><DropdownMenuItem onClick={() => openForm(p)}><Edit className="h-4 w-4 mr-2" />Edit</DropdownMenuItem><DropdownMenuItem onClick={() => handleDelete(p.id)} className="text-destructive"><Trash2 className="h-4 w-4 mr-2" />Delete</DropdownMenuItem></DropdownMenuContent>

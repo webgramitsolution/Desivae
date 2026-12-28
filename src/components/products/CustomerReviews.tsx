@@ -43,7 +43,7 @@ function Stars({ value, size = "h-4 w-4" }: { value: number; size?: string }) {
   return (
     <div className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((s) => (
-        <Star key={s} className={`${size} ${s <= Math.round(value) ? "fill-[#ffa41c] text-[#ffa41c]" : "text-muted-foreground/30"}`} />
+        <Star key={s} className={`${size} ${s <= Math.round(value) ? "fill-[#b58d5b] text-[#b58d5b]" : "text-muted-foreground/30"}`} />
       ))}
     </div>
   );
@@ -406,7 +406,7 @@ export function CustomerReviews({
                   >
                     <Star
                       className={`h-7 w-7 transition-colors ${
-                        s <= (hoverRating || rating) ? "fill-[#ffa41c] text-[#ffa41c]" : "text-muted-foreground/30"
+                        s <= (hoverRating || rating) ? "fill-[#b58d5b] text-[#b58d5b]" : "text-muted-foreground/30"
                       }`}
                     />
                   </button>

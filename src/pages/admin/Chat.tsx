@@ -17,10 +17,10 @@ type Filter = "live" | "tickets" | "voice" | "bot" | "all";
 
 const FILTERS: [Filter, string][] = [["live", "Live"], ["tickets", "Tickets"], ["voice", "Voice"], ["bot", "Bot"], ["all", "All"]];
 const STATUS: Record<string, { label: string; cls: string }> = {
-  bot: { label: "Bot", cls: "bg-slate-100 text-slate-600" },
-  open: { label: "Open", cls: "bg-amber-100 text-amber-800" },
-  pending: { label: "Replied", cls: "bg-blue-100 text-blue-700" },
-  resolved: { label: "Resolved", cls: "bg-emerald-100 text-emerald-700" },
+  bot: { label: "Bot", cls: "bg-muted text-muted-foreground" },
+  open: { label: "Open", cls: "bg-warning/10 text-warning" },
+  pending: { label: "Replied", cls: "bg-primary/10 text-primary" },
+  resolved: { label: "Resolved", cls: "bg-success/10 text-success" },
 };
 const isLive = (c: SupportConversation) => c.needs_agent && c.status !== "resolved";
 const nameOf = (c: SupportConversation) => c.buyer_profile?.full_name || c.buyer_profile?.email || "Customer";
@@ -137,10 +137,10 @@ export default function AdminChat() {
   const isTicket = (c: SupportConversation) => c.ticket_no != null;
   const satisfaction = happy(inPeriod), satisfactionBefore = happy(prevPeriod);
   const stats = [
-    { icon: MessageSquare, label: "Live Chats", value: conversations.filter(isLive).length, trend: change(count(inPeriod, (c) => !isVoice(c)), count(prevPeriod, (c) => !isVoice(c))), unit: "%", tone: "text-blue-600 bg-blue-50" },
-    { icon: Phone, label: "Voice Calls", value: count(inPeriod, isVoice), trend: change(count(inPeriod, isVoice), count(prevPeriod, isVoice)), unit: "%", tone: "text-emerald-600 bg-emerald-50" },
-    { icon: Ticket, label: "Open Tickets", value: conversations.filter((c) => isTicket(c) && c.status !== "resolved").length, trend: change(count(inPeriod, isTicket), count(prevPeriod, isTicket)), unit: "%", tone: "text-amber-600 bg-amber-50" },
-    { icon: Smile, label: "Customer Satisfaction", value: satisfaction == null ? "–" : `${satisfaction}%`, trend: satisfaction == null || satisfactionBefore == null ? 0 : satisfaction - satisfactionBefore, unit: " pts", tone: "text-violet-600 bg-violet-50" },
+    { icon: MessageSquare, label: "Live Chats", value: conversations.filter(isLive).length, trend: change(count(inPeriod, (c) => !isVoice(c)), count(prevPeriod, (c) => !isVoice(c))), unit: "%", tone: "text-primary bg-primary/10" },
+    { icon: Phone, label: "Voice Calls", value: count(inPeriod, isVoice), trend: change(count(inPeriod, isVoice), count(prevPeriod, isVoice)), unit: "%", tone: "text-success bg-success/10" },
+    { icon: Ticket, label: "Open Tickets", value: conversations.filter((c) => isTicket(c) && c.status !== "resolved").length, trend: change(count(inPeriod, isTicket), count(prevPeriod, isTicket)), unit: "%", tone: "text-warning bg-warning/10" },
+    { icon: Smile, label: "Customer Satisfaction", value: satisfaction == null ? "–" : `${satisfaction}%`, trend: satisfaction == null || satisfactionBefore == null ? 0 : satisfaction - satisfactionBefore, unit: " pts", tone: "text-[#ad614b] bg-[#ad614b]/10" },
   ];
 
   const visible = useMemo(() => {
@@ -192,7 +192,7 @@ export default function AdminChat() {
             <span>
               <span className="block text-xs text-muted-foreground">{label}</span>
               <span className="block text-xl font-semibold leading-tight">{value}</span>
-              <span title={`Compared with the previous ${days} days`} className={cn("flex items-center gap-0.5 text-[11px] font-medium", trend > 0 ? "text-emerald-600" : trend < 0 ? "text-red-600" : "text-muted-foreground")}>
+              <span title={`Compared with the previous ${days} days`} className={cn("flex items-center gap-0.5 text-[11px] font-medium", trend > 0 ? "text-success" : trend < 0 ? "text-destructive" : "text-muted-foreground")}>
                 {trend > 0 ? <ArrowUp className="h-3 w-3" /> : trend < 0 ? <ArrowDown className="h-3 w-3" /> : null}{Math.abs(trend)}{unit}
               </span>
             </span>
@@ -235,7 +235,7 @@ export default function AdminChat() {
                   <span className="flex items-center gap-1.5 text-[11px]">
                     <span className={cn("rounded px-1.5 py-0.5 font-medium", STATUS[c.status]?.cls)}>{STATUS[c.status]?.label ?? c.status}</span>
                     {c.ticket_no != null && <span className="text-muted-foreground">#{c.ticket_no}</span>}
-                    {c.channel === "voice" && <Mic className="h-3 w-3 text-emerald-600" aria-label="Voice" />}
+                    {c.channel === "voice" && <Mic className="h-3 w-3 text-success" aria-label="Voice" />}
                     {c.priority === "high" && <span className="font-medium text-destructive">High</span>}
                   </span>
                 </button>
@@ -285,10 +285,10 @@ export default function AdminChat() {
                     <div key={m.id} className={cn("flex flex-col", fromCustomer ? "items-start" : "items-end")}>
                       <span className="mb-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                         {m.is_bot ? <><Bot className="h-3 w-3" /> Bot</> : fromCustomer ? "Customer" : "Agent"}
-                        {m.is_voice && <Mic className="h-3 w-3 text-emerald-600" aria-label="Spoken" />}
+                        {m.is_voice && <Mic className="h-3 w-3 text-success" aria-label="Spoken" />}
                         · {format(new Date(m.created_at), "d MMM, h:mm a")}
                       </span>
-                      <p className={cn("max-w-[80%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-sm", fromCustomer ? "bg-background ring-1 ring-border" : m.is_bot ? "bg-slate-200/70 text-slate-800" : "bg-accent text-accent-foreground")}>
+                      <p className={cn("max-w-[80%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-sm", fromCustomer ? "bg-background ring-1 ring-border" : m.is_bot ? "bg-muted/70 text-foreground" : "bg-accent text-accent-foreground")}>
                         {m.message}
                       </p>
                     </div>

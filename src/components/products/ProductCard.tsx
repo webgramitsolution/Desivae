@@ -17,6 +17,10 @@ const SELECT_ARROW = {
   backgroundPosition: "calc(100% - 10px) 50%",
 } as const;
 
+// Shopify CDN photos are full size; ask for a card-sized copy
+const cardImage = (src: string) =>
+  src.startsWith("https://cdn.shopify.com/") ? `${src}${src.includes("?") ? "&" : "?"}width=600` : src;
+
 interface ProductCardProps {
   product: {
     id: string;
@@ -42,6 +46,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
 
   const [isAdding, setIsAdding] = useState(false);
   const [imgIdx, setImgIdx] = useState(0);
+  const [hovered, setHovered] = useState(false); // the other photos load on first hover
   const [reviewStats, setReviewStats] = useState<{ avg: number; count: number } | null>(null);
   const [sizes, setSizes] = useState<{ id: string; size: string; guest_price: number; retail_price: number; regular_price: number }[]>([]);
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
@@ -124,6 +129,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
   }, [product.id, product.has_variations]);
 
   const startSlide = () => {
+    setHovered(true);
     if (images.length <= 1 || timerRef.current) return;
     timerRef.current = window.setInterval(() => {
       setImgIdx((i) => (i + 1) % images.length);
@@ -150,7 +156,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
       animate={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.3, delay: index * 0.03 }}
-      className={`min-w-0 ${className}`}
+      className={`h-full min-w-0 rounded-lg border border-border bg-white p-2 transition-shadow hover:shadow-md sm:p-3 ${className}`}
     >
       <div className="flex h-full min-w-0 flex-col bg-white">
         <div className="relative">
@@ -161,16 +167,17 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
           onMouseEnter={startSlide}
           onMouseLeave={stopSlide}
         >
-          {images.map((src, i) => (
+          {(hovered ? images : images.slice(0, 1)).map((src, i) => (
             <SignedImage
               key={i}
-              src={src}
+              loading="lazy"
+              src={cardImage(src)}
               alt={product.name}
               className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${i === imgIdx ? "opacity-100" : "opacity-0"}`}
             />
           ))}
           {badge && (
-            <span className="absolute left-0 top-0 z-[1] rounded-[3px] bg-[#f5b70d] px-1.5 py-0.5 text-[11px] font-medium text-black sm:text-[13px]">
+            <span className="absolute left-0 top-0 z-[1] rounded-[3px] bg-[#ad614b] px-1.5 py-0.5 text-[11px] font-medium text-white sm:text-[13px]">
               {badge}
             </span>
           )}
@@ -203,7 +210,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
               </span>
             )}
             <span className="flex items-baseline gap-1.5">
-              {discount > 0 && <span className="text-[#b00b32]">-{discount}%</span>}
+              {discount > 0 && <span className="text-[#ad614b]">-{discount}%</span>}
               <span className="font-semibold text-foreground">{formatPrice(price)}</span>
             </span>
           </div>
@@ -227,7 +234,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
               type="button"
               onClick={handleAddToCart}
               disabled={isAdding}
-              className="inline-flex h-[33px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-black bg-white text-[11px] font-semibold uppercase text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+              className="inline-flex h-[33px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-primary bg-white text-[11px] font-semibold uppercase text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
             >
               {isAdding && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {inCart > 0 ? `Add to cart (${inCart})` : "Add to cart"}

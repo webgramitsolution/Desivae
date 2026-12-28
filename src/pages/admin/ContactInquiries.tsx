@@ -34,7 +34,7 @@ interface Inquiry {
 
 const statusStyles: Record<string, string> = {
   new: "bg-accent/15 text-accent border-accent/30",
-  handled: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
+  handled: "bg-success/15 text-success border-success/30",
   spam: "bg-destructive/15 text-destructive border-destructive/30",
 };
 

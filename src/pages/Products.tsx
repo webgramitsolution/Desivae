@@ -14,6 +14,7 @@ import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
+import { inCategory } from "@/lib/categoryTree";
 import { useAuth } from "@/contexts/AuthContext";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { SignedImage } from "@/components/common/SignedImage";
@@ -42,6 +43,12 @@ interface Category {
   banner_image: string | null;
   image_url: string | null;
   description?: string | null;
+}
+
+/** Main category at the top of the branch. */
+function topCategory<T extends { id: string; parent_id: string | null }>(rows: T[], from: T): T {
+  const parent = rows.find((c) => c.id === from.parent_id);
+  return parent ? topCategory(rows, parent) : from;
 }
 
 function FilterSidebar({
@@ -201,14 +208,14 @@ export default function Products() {
       title: c.name,
       subtitle: c.description?.trim() || `Explore our ${c.name} collection, shipped to the USA, UK, Canada and Australia.`,
       href: `/products?category=${encodeURIComponent(c.slug)}`,
-      categoryIds: [c.id, ...kids(c.id).map((k) => k.id)],
+      categoryFilter: inCategory(allCategories, c.id),
       artSlug,
       image: c.banner_image,
     });
     if (!selectedCategory) return allCategories.filter((c) => !c.parent_id).map((c) => slideFor(c, c.slug));
     const match = allCategories.find((c) => c.slug === selectedCategory || c.id === selectedCategory);
     if (!match) return [];
-    const artSlug = allCategories.find((c) => c.id === match.parent_id)?.slug || match.slug;
+    const artSlug = topCategory(allCategories, match).slug;
     return [slideFor(match, artSlug), ...kids(match.id).slice(0, 3).map((k) => slideFor(k, artSlug))];
   }, [selectedCategory, allCategories]);
 
@@ -266,8 +273,8 @@ export default function Products() {
           name: match.name,
           banner_image: match.banner_image,
           description: match.description ?? null,
-          // A sub-category borrows its parent category artwork
-          artSlug: allCategories.find((c) => c.id === match.parent_id)?.slug || match.slug,
+          // A sub-category borrows its main category artwork
+          artSlug: topCategory(allCategories, match).slug,
         });
 
         const { data: subCats } = await supabase
@@ -286,8 +293,18 @@ export default function Products() {
   }, [selectedCategory, allCategories]);
 
   useEffect(() => {
+    let alive = true; // a slower answer for the previous category must not replace this one
     const fetchProducts = async () => {
       setIsLoading(true);
+      const categoryMatch = selectedCategory
+        ? allCategories.find((c) => c.slug === selectedCategory || c.id === selectedCategory)
+        : undefined;
+      // Menu groups such as "Shop by Brands" hold brand names: those pages list the brand's products
+      let menuBrandId: string | undefined;
+      if (categoryMatch?.parent_id && !allCategories.some((c) => c.parent_id === categoryMatch.id)) {
+        const { data: brand } = await supabase.from("brands").select("id").eq("is_active", true).eq("name", categoryMatch.name).limit(1).maybeSingle();
+        menuBrandId = brand?.id;
+      }
       let query = supabase
         .from("products")
         .select(`
@@ -304,23 +321,14 @@ export default function Products() {
           retail_moq,
           has_variations,
           category_id,
-          category:categories(id, name)
-        `)
+          category:categories${categoryMatch && !menuBrandId ? "!inner" : ""}(id, name)
+        ` as "*")
         .eq("is_active", true);
 
       // Filter by category slug or id
-      if (selectedCategory) {
-        const categoryMatch = allCategories.find(
-          c => c.slug === selectedCategory || c.id === selectedCategory
-        );
-        if (categoryMatch) {
-          // A parent category also lists the products of its sub-categories
-          query = query.in("category_id", [
-            categoryMatch.id,
-            ...allCategories.filter((c) => c.parent_id === categoryMatch.id).map((c) => c.id),
-          ]);
-        }
-      }
+      if (menuBrandId) query = query.eq("brand_id", menuBrandId);
+      // A parent category also lists the products of everything below it
+      else if (categoryMatch) query = query.or(inCategory(allCategories, categoryMatch.id), { referencedTable: "category" });
       if (brandId) query = query.eq("brand_id", brandId);
 
       // Search filter
@@ -329,6 +337,7 @@ export default function Products() {
       }
 
       const { data, error } = await query;
+      if (!alive) return;
 
       if (!error && data) {
         setProducts(data as unknown as Product[]);
@@ -337,6 +346,9 @@ export default function Products() {
     };
 
     fetchProducts();
+    return () => {
+      alive = false;
+    };
   }, [selectedCategory, searchQuery, allCategories, brandId]);
 
   // Sort products
@@ -395,8 +407,17 @@ export default function Products() {
             </div>
           ) : null}
 
-          {/* Sub-categories: under the banner, same purple strip of round pictures as the home page (centred when they all fit) */}
-          {subCategories.length > 0 && (
+          {/* Sub-categories: under the banner, round pictures like the home page when every one has a photo, otherwise name buttons */}
+          {subCategories.length > 0 && !subCategories.every((s) => s.image_url) && (
+            <nav aria-label="Sub-categories" className="mb-6 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
+              {subCategories.map((sub) => (
+                <Link key={sub.id} to={`/products?category=${sub.slug}`} className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors hover:border-primary hover:bg-muted">
+                  {sub.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {subCategories.length > 0 && subCategories.every((s) => s.image_url) && (
             <nav
               aria-label="Sub-categories"
               className="-mx-3 mb-6 flex snap-x snap-mandatory gap-2 overflow-x-auto bg-promo-category px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-4 sm:gap-4 sm:px-4 sm:py-4 lg:gap-5 [&>*:first-child]:ml-auto [&>*:last-child]:mr-auto"
@@ -548,7 +569,7 @@ export default function Products() {
                   </Button>
                 </div>
               ) : (
-                <div className={`grid gap-1.5 sm:gap-[10px] min-w-0 ${viewMode === "grid" ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4" : "grid-cols-1"}`}>
+                <div className={`grid gap-2 sm:gap-3 min-w-0 ${viewMode === "grid" ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4" : "grid-cols-1"}`}>
                   {sortedProducts.map((product, index) => (
                     <ProductCard key={product.id} product={product} index={index} />
                   ))}

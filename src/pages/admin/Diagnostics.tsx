@@ -181,7 +181,7 @@ export default function AdminDiagnostics() {
                         <TableCell className="font-medium">{res.name}</TableCell>
                         <TableCell className="text-muted-foreground text-sm">{res.reason}</TableCell>
                         <TableCell>
-                          <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">
+                          <Badge variant="secondary" className="bg-warning/10 text-warning hover:bg-warning/10 border-none">
                             {res.status}
                           </Badge>
                         </TableCell>
@@ -224,7 +224,7 @@ export default function AdminDiagnostics() {
                         <Badge variant="outline">{item.type}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">Aware</Badge>
+                        <Badge className="bg-success/10 text-success hover:bg-success/10 border-none">Aware</Badge>
                       </TableCell>
                     </TableRow>
                   ))}

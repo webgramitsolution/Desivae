@@ -43,10 +43,10 @@ const Index = () => {
       <SocialRail />
       <main className="pt-0">
         <h1 className="sr-only">desivae: Blessed Temple Prasad & Devotional Offerings</h1>
-        {/* Phones show the category circles above the hero; larger screens below it */}
+        {/* Category circles: above the hero on phones, below it on tablets, hidden on computers (the header menu covers them) */}
         <div className="flex flex-col">
           <HeroSection onFetchStatus={noop} />
-          <div className="order-first md:order-none">
+          <div className="order-first md:order-none lg:hidden">
             <PromoBanners />
           </div>
         </div>

@@ -30,9 +30,9 @@ export function ReviewsSummary({ productId }: { productId: string }) {
         <div className="mr-1 flex items-center gap-0.5" aria-hidden="true">
           {[1, 2, 3, 4, 5].map((star) =>
             star <= full ? (
-              <Star key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />
+              <Star key={star} className="h-4 w-4 fill-[#b58d5b] text-[#b58d5b]" />
             ) : star === full + 1 && half ? (
-              <StarHalf key={star} className="h-4 w-4 fill-[#ffa41c] text-[#ffa41c]" />
+              <StarHalf key={star} className="h-4 w-4 fill-[#b58d5b] text-[#b58d5b]" />
             ) : (
               <Star key={star} className="h-4 w-4 text-muted-foreground" />
             ),

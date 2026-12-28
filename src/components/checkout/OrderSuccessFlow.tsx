@@ -32,7 +32,7 @@ function useIsDesktop() {
   return v;
 }
 
-/** Purple and lavender petal confetti burst */
+/** Brand-coloured petal confetti burst */
 function Petals({ count = 22 }: { count?: number }) {
   const petals = useMemo(
     () =>

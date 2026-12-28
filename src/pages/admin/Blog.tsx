@@ -227,7 +227,7 @@ export default function AdminBlog() {
                     <TableCell><SignedImage src={p.cover_image} alt="" className="w-20 h-12 object-cover rounded" /></TableCell>
                     <TableCell className="font-medium">{p.title}</TableCell>
                     <TableCell>{p.author || "—"}</TableCell>
-                    <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${p.is_published ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{p.is_published ? "Published" : "Draft"}</span></TableCell>
+                    <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${p.is_published ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{p.is_published ? "Published" : "Draft"}</span></TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" onClick={() => openForm(p)}><Edit className="h-4 w-4" /></Button>

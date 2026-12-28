@@ -576,7 +576,7 @@ export default function ProductDetail() {
   const aboutText = product.short_description || product.description;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <SEOHead
         title={`${product.name}${product.category?.name ? ` — ${product.category.name}` : ""} | desivae`}
         description={product.short_description?.slice(0, 160) || product.description?.replace(/<[^>]*>/g, "").substring(0, 160) || `Buy ${product.name} at desivae. Premium quality, $${currentPrice} only. Fast shipping to the USA, UK, Canada and Australia.`}
@@ -642,7 +642,7 @@ export default function ProductDetail() {
                     onClick={() => setSelectedImage(img)}
                     className={cn(
                       "h-20 w-20 shrink-0 overflow-hidden rounded-md border bg-white transition-colors",
-                      idx === imgIndex ? "border-[#5a4fcf] ring-1 ring-[#5a4fcf]" : "border-border hover:border-[#5a4fcf]/60"
+                      idx === imgIndex ? "border-[#26382f] ring-1 ring-[#26382f]" : "border-border hover:border-[#26382f]/60"
                     )}
                   >
                     <SignedImage src={img} alt="" className="h-full w-full object-contain" />
@@ -666,7 +666,7 @@ export default function ProductDetail() {
                     className="absolute inset-0 h-full w-full object-contain"
                   />
                   {isBestSeller && (
-                    <span className="absolute left-0 top-0 rounded-[3px] bg-[#f5b70d] px-2 py-0.5 text-sm font-medium text-black">
+                    <span className="absolute left-0 top-0 rounded-[3px] bg-[#ad614b] px-2 py-0.5 text-sm font-medium text-white">
                       Best Seller
                     </span>
                   )}
@@ -691,7 +691,7 @@ export default function ProductDetail() {
                     </button>
                     <div className="mt-2 flex justify-center gap-1.5 sm:hidden" aria-hidden="true">
                       {productImages.map((_, idx) => (
-                        <span key={idx} className={cn("h-1.5 w-1.5 rounded-full", idx === imgIndex ? "bg-[#5a4fcf]" : "bg-border")} />
+                        <span key={idx} className={cn("h-1.5 w-1.5 rounded-full", idx === imgIndex ? "bg-[#26382f]" : "bg-border")} />
                       ))}
                     </div>
                   </>
@@ -705,7 +705,7 @@ export default function ProductDetail() {
                 {product.brand && (
                   <Link
                     to={`/products?search=${encodeURIComponent(product.brand.name)}`}
-                    className="block text-sm text-[#5a4fcf] hover:underline"
+                    className="block text-sm text-[#26382f] hover:underline"
                   >
                     Visit the {product.brand.name} Products
                   </Link>
@@ -719,7 +719,7 @@ export default function ProductDetail() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    {discountPct > 0 && <span className="text-2xl text-[#b00b32]">-{discountPct}%</span>}
+                    {discountPct > 0 && <span className="text-2xl text-[#ad614b]">-{discountPct}%</span>}
                     <span className="text-2xl font-bold text-foreground sm:text-[28px]">{formatPrice(currentPrice)}</span>
                     {discountPct > 0 && (
                       <span className="text-base text-muted-foreground line-through">{formatPrice(currentMrp)}</span>
@@ -753,10 +753,10 @@ export default function ProductDetail() {
                             className={cn(
                               "min-w-[56px] rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                               isSelected
-                                ? "border-[#5a4fcf] bg-[#5a4fcf] text-white"
+                                ? "border-[#26382f] bg-[#26382f] text-white"
                                 : available
-                                  ? "border-border bg-white text-foreground hover:border-[#5a4fcf]"
-                                  : "border-dashed border-border bg-white text-muted-foreground/70 hover:border-[#5a4fcf]"
+                                  ? "border-border bg-white text-foreground hover:border-[#26382f]"
+                                  : "border-dashed border-border bg-white text-muted-foreground/70 hover:border-[#26382f]"
                             )}
                           >
                             {value}
@@ -801,7 +801,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={handleAddToCartClick}
                   disabled={buyDisabled}
-                  className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-[#3d5c16] text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#33500f] disabled:opacity-60"
+                  className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-[#26382f] text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#1a2820] disabled:opacity-60"
                 >
                   {isAddingToCart ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                   {isAddingToCart ? "Adding..." : cartQtyForSelection > 0 ? `Add to cart (${cartQtyForSelection} in cart)` : "Add to cart"}
@@ -811,7 +811,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={handleBuyNow}
                   disabled={buyDisabled}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-black/85 disabled:opacity-60"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#26382f] bg-white text-[15px] font-medium text-[#26382f] sm:font-semibold transition-colors hover:bg-[#e4e8df] disabled:opacity-60"
                 >
                   {isBuyingNow && <Loader2 className="h-4 w-4 animate-spin" />}
                   {isBuyingNow ? "Processing..." : "Buy it now"}
@@ -836,7 +836,7 @@ export default function ProductDetail() {
                   <button
                     type="button"
                     onClick={() => setAboutOpen((open) => !open)}
-                    className="mt-1 text-sm font-medium text-[#5a4fcf] hover:underline"
+                    className="mt-1 text-sm font-medium text-[#26382f] hover:underline"
                   >
                     {aboutOpen ? "Read Less" : "Read More..."}
                   </button>
@@ -875,17 +875,17 @@ export default function ProductDetail() {
                 </AccordionItem>
               </Accordion>
 
-              {/* Trust badges: plain purple line icons over two-line captions; swipe on phones, five columns from tablet */}
+              {/* Trust badges: plain green line icons over two-line captions; swipe on phones, five columns from tablet */}
               <ul
                 aria-label="Why shop with Desivae"
                 className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:overflow-visible"
               >
                 {TRUST_BADGES.map(([icon, text]) => (
                   <li key={text} className="flex w-[29%] shrink-0 snap-start flex-col items-center text-center sm:w-auto">
-                    <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#5a4fcf]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#26382f]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       {icon}
                     </svg>
-                    <p className="mt-2 text-xs leading-snug text-[#1b1740] sm:text-[13px]">{text}</p>
+                    <p className="mt-2 text-xs leading-snug text-[#26382f] sm:text-[13px]">{text}</p>
                   </li>
                 ))}
               </ul>
@@ -1018,7 +1018,7 @@ export default function ProductDetail() {
           />
           <p className="hidden min-w-0 flex-1 truncate text-sm text-foreground md:block">{product.name}</p>
           <div className="flex min-w-0 flex-1 items-baseline gap-2 md:flex-none">
-            {discountPct > 0 && <span className="text-sm text-[#b00b32]">-{discountPct}%</span>}
+            {discountPct > 0 && <span className="text-sm text-[#ad614b]">-{discountPct}%</span>}
             <span className="font-semibold text-foreground">{formatPrice(currentPrice)}</span>
             {discountPct > 0 && (
               <span className="hidden text-sm text-muted-foreground line-through sm:inline">{formatPrice(currentMrp)}</span>
@@ -1028,7 +1028,7 @@ export default function ProductDetail() {
             type="button"
             onClick={handleAddToCartClick}
             disabled={buyDisabled}
-            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#3d5c16] px-5 text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#33500f] disabled:opacity-60 sm:px-8"
+            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#26382f] px-5 text-[15px] font-medium text-white sm:font-semibold transition-colors hover:bg-[#1a2820] disabled:opacity-60 sm:px-8"
           >
             {isAddingToCart ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
             Add to cart

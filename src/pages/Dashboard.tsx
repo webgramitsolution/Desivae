@@ -70,7 +70,7 @@ const statusColors: Record<string, string> = {
   pending: "bg-warning/10 text-warning",
   confirmed: "bg-primary/10 text-primary",
   processing: "bg-accent/10 text-accent",
-  shipped: "bg-info/10 text-info",
+  shipped: "bg-retail/10 text-retail",
   delivered: "bg-success/10 text-success",
   cancelled: "bg-destructive/10 text-destructive",
 };
@@ -439,7 +439,7 @@ export default function Dashboard() {
     const status = String(order.status || "pending");
     const image = items.find(item => item.product_image)?.product_image;
     return (
-      <article key={order.id} className="rounded-xl border border-[#e7e5f4] bg-white p-3 sm:p-4">
+      <article key={order.id} className="rounded-xl border border-[#d3d9cd] bg-white p-3 sm:p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="font-semibold">Order #{order.order_number || order.id}</h3>
@@ -449,13 +449,13 @@ export default function Dashboard() {
               {" · $"}{Number(order.total).toLocaleString("en-US")}
             </p>
           </div>
-          <Badge className={cn("capitalize", statusColors[status] || "bg-emerald-50 text-emerald-800")}>
+          <Badge className={cn("capitalize", statusColors[status] || "bg-success/10 text-success")}>
             {status.replaceAll("_", " ")}
           </Badge>
         </div>
         <div className="mt-4 flex gap-4">
           {image ? <img src={image} alt={items[0]?.product_name || ""} className="h-20 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
-            : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-[#f5f3ff] text-[#5a4fcf]"><Package /></div>}
+            : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-[#f7f5ef] text-[#26382f]"><Package /></div>}
           <div className={cn("min-w-0 flex-1", compact && "hidden sm:block")}><OrderProgress status={status} placedAt={order.created_at} /></div>
           {compact && <Button size="sm" variant="ghost" className="ml-auto self-center sm:hidden" aria-label="View order details" onClick={() => { setActiveTab("orders"); void viewOrder(order); }}><ChevronRight size={20} /></Button>}
         </div>
@@ -482,32 +482,32 @@ export default function Dashboard() {
       <AccountHero title={<span className="block whitespace-nowrap text-lg sm:text-[1.75rem]">Welcome back, {profile?.full_name || "Buyer"}!</span>} description="Good food, good blessings." image="/cdn/account-hero-bags.webp" accentDescription />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {shortcuts.map(({ label, detail, icon: Icon, action }) => (
-          <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-[#e7e5f4] bg-white p-3 text-left shadow-[0_1px_2px_rgba(90,79,207,0.06)] transition-colors hover:border-[#a59ef0] disabled:opacity-60 sm:p-4">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f1edff] text-[#5a4fcf]"><Icon size={20} /></span>
+          <button type="button" key={label} onClick={action} disabled={label === "Reorder" && reordering} className="flex min-h-[4.75rem] items-center gap-3 rounded-xl border border-[#d3d9cd] bg-white p-3 text-left shadow-[0_1px_2px_rgba(38,56,47,0.06)] transition-colors hover:border-[#b58d5b] disabled:opacity-60 sm:p-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#e4e8df] text-[#26382f]"><Icon size={20} /></span>
             <span className="min-w-0"><strong className="block text-sm font-semibold text-foreground sm:text-base">{label}</strong><span className="hidden text-sm text-muted-foreground sm:block">{detail}</span></span>
           </button>
         ))}
       </div>
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_23rem]">
-        <section className="relative isolate min-w-0 overflow-hidden rounded-xl border border-[#e7e5f4] bg-gradient-to-br from-white via-white to-[#f1ecff] p-4 sm:p-5">
-          <div aria-hidden className="absolute -bottom-16 -right-10 -z-10 h-48 w-80 rounded-[50%] bg-[#e9e2ff]/70 blur-2xl" />
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-serif text-2xl font-bold text-[#5a4fcf]"><Package size={22} />Recent Orders</h2>
-            <button type="button" className="flex items-center gap-1.5 text-sm font-medium text-[#5a4fcf] hover:text-[#4a40b8]" onClick={() => selectTab("orders")}>View All Orders <ArrowRight size={16} /></button></div>
+        <section className="relative isolate min-w-0 overflow-hidden rounded-xl border border-[#d3d9cd] bg-gradient-to-br from-white via-white to-[#e4e8df] p-4 sm:p-5">
+          <div aria-hidden className="absolute -bottom-16 -right-10 -z-10 h-48 w-80 rounded-[50%] bg-[#e4e8df]/70 blur-2xl" />
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-serif text-2xl font-bold text-[#26382f]"><Package size={22} />Recent Orders</h2>
+            <button type="button" className="flex items-center gap-1.5 text-sm font-medium text-[#26382f] hover:text-[#1a2820]" onClick={() => selectTab("orders")}>View All Orders <ArrowRight size={16} /></button></div>
           {isLoading ? <Loader2 className="animate-spin" aria-label="Loading orders" /> : orders.length ?
             <div className="space-y-2">{orders.slice(0, 2).map(order => renderOrderCard(order, true))}</div> :
-            <div className="space-y-4 py-3"><p className="text-base text-foreground">You haven’t placed an order yet.</p><Button asChild className="h-11 rounded-lg bg-[#5a4fcf] px-6 text-white hover:bg-[#4a40b8]"><Link to="/products">Start Shopping</Link></Button></div>}
+            <div className="space-y-4 py-3"><p className="text-base text-foreground">You haven’t placed an order yet.</p><Button asChild className="h-11 rounded-lg bg-[#26382f] px-6 text-white hover:bg-[#1a2820]"><Link to="/products">Start Shopping</Link></Button></div>}
         </section>
         <aside className="space-y-3">
-          <section className="rounded-xl border border-[#e7e5f4] bg-white p-4 sm:p-5">
-            <h2 className="font-serif text-2xl font-bold text-[#5a4fcf]">Quick Links</h2>
+          <section className="rounded-xl border border-[#d3d9cd] bg-white p-4 sm:p-5">
+            <h2 className="font-serif text-2xl font-bold text-[#26382f]">Quick Links</h2>
             <div className="mt-2 divide-y">{accountLinks.map(({ label, detail, icon: Icon, action }) =>
-              <button type="button" key={label} onClick={action} className="flex w-full items-center gap-3 py-3.5 text-left hover:text-[#5a4fcf]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f1edff] text-[#5a4fcf]"><Icon size={18} /></span><span className="flex-1 text-[15px]">{label}<span className="block text-sm text-muted-foreground">{detail}</span></span><ChevronRight size={18} />
+              <button type="button" key={label} onClick={action} className="flex w-full items-center gap-3 py-3.5 text-left hover:text-[#26382f]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e4e8df] text-[#26382f]"><Icon size={18} /></span><span className="flex-1 text-[15px]">{label}<span className="block text-sm text-muted-foreground">{detail}</span></span><ChevronRight size={18} />
               </button>)}</div>
           </section>
-          <section className="rounded-xl border border-[#e7e5f4] bg-[#f5f3ff] p-4">
-            <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#5a4fcf]"><CircleHelp size={18} />Need Help?</h2>
-            <Button className="mt-2 bg-[#5a4fcf] text-white hover:bg-[#4a40b8]" onClick={() => selectTab("support")}>Contact Support</Button>
+          <section className="rounded-xl border border-[#d3d9cd] bg-[#f7f5ef] p-4">
+            <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#26382f]"><CircleHelp size={18} />Need Help?</h2>
+            <Button className="mt-2 bg-[#26382f] text-white hover:bg-[#1a2820]" onClick={() => selectTab("support")}>Contact Support</Button>
           </section>
         </aside>
       </div>
@@ -617,7 +617,7 @@ export default function Dashboard() {
         </div>
         <div aria-label="Filter orders by status" className="flex gap-1 overflow-x-auto rounded-lg border bg-white p-1">
           {Object.entries(tabs).map(([label, statuses]) => <Button key={label} type="button" variant="ghost" aria-pressed={label === filter}
-            className={cn("shrink-0 rounded-none border-b-2 border-transparent", label === filter && "border-[#5a4fcf] text-[#5a4fcf]")}
+            className={cn("shrink-0 rounded-none border-b-2 border-transparent", label === filter && "border-[#26382f] text-[#26382f]")}
             onClick={() => { setFilter(label); setOrderPage(1); }}>{label} ({recent.filter(order => matches(order, statuses)).length})</Button>)}
         </div>
         {isLoading ? <Loader2 className="animate-spin" aria-label="Loading orders" /> :
@@ -919,11 +919,11 @@ export default function Dashboard() {
       <div className="shrink-0 max-md:hidden">
         <Header />
       </div>
-      <div className="shrink-0 border-b border-[#eeecf8] bg-white pt-[env(safe-area-inset-top)] md:hidden">
+      <div className="shrink-0 border-b border-[#f7f5ef] bg-white pt-[env(safe-area-inset-top)] md:hidden">
         <div className="flex h-14 items-center gap-2 px-3">
-          <Link to="/" aria-label="Back to shop" className="grid h-10 w-10 place-items-center rounded-full text-[#1b1740] active:bg-[#f5f3ff]"><ArrowLeft className="h-5 w-5" /></Link>
-          <p className="min-w-0 flex-1 truncate text-[17px] font-semibold text-[#1b1740]">{menuItems.find((item) => item.tab === activeTab)?.label ?? "My Account"}</p>
-          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open account menu" className="grid h-9 w-9 place-items-center rounded-full bg-[#5a4fcf] text-xs font-semibold text-white">
+          <Link to="/" aria-label="Back to shop" className="grid h-10 w-10 place-items-center rounded-full text-[#26382f] active:bg-[#f7f5ef]"><ArrowLeft className="h-5 w-5" /></Link>
+          <p className="min-w-0 flex-1 truncate text-[17px] font-semibold text-[#26382f]">{menuItems.find((item) => item.tab === activeTab)?.label ?? "My Account"}</p>
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open account menu" className="grid h-9 w-9 place-items-center rounded-full bg-[#26382f] text-xs font-semibold text-white">
             {(profile?.full_name || "Me").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}
           </button>
         </div>
@@ -935,7 +935,7 @@ export default function Dashboard() {
               data-tab={item.tab}
               onClick={() => selectTab(item.tab)}
               aria-current={activeTab === item.tab ? "page" : undefined}
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#f5f3ff] px-3.5 py-1.5 text-[13px] font-medium text-[#4b4470] transition-colors aria-[current=page]:bg-[#5a4fcf] aria-[current=page]:text-white"
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#f7f5ef] px-3.5 py-1.5 text-[13px] font-medium text-[#56645c] transition-colors aria-[current=page]:bg-[#26382f] aria-[current=page]:text-white"
             >
               <item.icon className="h-4 w-4" aria-hidden="true" />
               {item.short}

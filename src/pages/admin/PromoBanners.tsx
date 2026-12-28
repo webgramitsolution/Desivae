@@ -137,7 +137,7 @@ export default function AdminPromoBanners() {
                           <TableCell className="font-medium">{b.title}</TableCell>
                           <TableCell>{b.offer_text || "—"}</TableCell>
                           <TableCell>{b.sort_order}</TableCell>
-                          <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${b.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{b.is_active ? "Active" : "Inactive"}</span></TableCell>
+                          <TableCell><span className={`text-xs font-medium px-2 py-0.5 rounded ${b.is_active ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{b.is_active ? "Active" : "Inactive"}</span></TableCell>
                           <TableCell>
                             <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                               <DropdownMenuContent align="end"><DropdownMenuItem onClick={() => openForm(b)}><Edit className="h-4 w-4 mr-2" />Edit</DropdownMenuItem><DropdownMenuItem onClick={() => handleDelete(b.id)} className="text-destructive"><Trash2 className="h-4 w-4 mr-2" />Delete</DropdownMenuItem></DropdownMenuContent>

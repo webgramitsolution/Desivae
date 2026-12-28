@@ -47,7 +47,7 @@ const STOP = new Set("the a an i me my you your is are do does have has want nee
 type Indexed = BotProduct & { words: string[]; extra: string[] };
 const wordsOf = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
 
-// Newest first; each product also knows its category, parent category and tags, so "spiritual" or
+// Newest first; each product also knows its category, the categories above it and tags, so "spiritual" or
 // "pooja" finds products whose names do not say it.
 let catalogue: Promise<Indexed[]> | null = null;
 const loadCatalogue = () =>
@@ -60,7 +60,8 @@ const loadCatalogue = () =>
     return products.data.map(({ category_id, tags, ...p }) => {
       const cat = category_id ? cats.get(category_id) : undefined;
       const parent = cat?.parent_id ? cats.get(cat.parent_id) : undefined;
-      return { ...p, words: wordsOf(p.name), extra: wordsOf([cat?.name, parent?.name, ...(tags ?? [])].filter(Boolean).join(" ")) };
+      const top = parent?.parent_id ? cats.get(parent.parent_id) : undefined;
+      return { ...p, words: wordsOf(p.name), extra: wordsOf([cat?.name, parent?.name, top?.name, ...(tags ?? [])].filter(Boolean).join(" ")) };
     });
   }));
 
