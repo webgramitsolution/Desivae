@@ -15,7 +15,7 @@ export function SEOHead({
   title = "desivae | Authentic Indian Food, Fashion & Pooja Essentials",
   description = "Shop authentic Indian food and snacks, clothing, beauty, home decor and pooja essentials at desivae. Shipped from India to the USA, UK, Canada and Australia.",
   canonical,
-  ogImage = "https://desivae.com/og-image.jpg",
+  ogImage = "https://desivae.com/og-image.jpg?v=2",
   noIndex = false,
   keywords,
   jsonLd,

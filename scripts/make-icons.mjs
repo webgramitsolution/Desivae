@@ -10,7 +10,6 @@ const LOGO = "public/cdn/desivae-logo-transparent.png";
 const MARK = fs.existsSync("public/cdn/desivae-mark.png") ? "public/cdn/desivae-mark.png" : LOGO;
 const BG = "#ffffff";
 const BRAND = "#26382f";
-const TAGLINE = "Temple Prasad & Devotional Offerings";
 
 // logo scaled to `share` of the canvas width (and never taller than `share` of its height), centred on BG
 async function canvas(src, width, height, share) {
@@ -57,16 +56,16 @@ for (const f of fs.readdirSync("public").filter((n) => /^splash-\d+x\d+\.png$/.t
   await (await canvas(LOGO, w, h, 0.5)).png().toFile(`public/${f}`);
 }
 
-// Link preview (WhatsApp, Facebook, X): logo + tagline + brand bar
+// Link preview (WhatsApp, Facebook, X): logo + brand bar. After a visible change raise the ?v= in index.html and
+// SEOHead.tsx: chat apps remember the picture by its address
 const og = await sharp(LOGO).trim().resize({ width: 640, height: 200, fit: "inside" }).toBuffer();
-const text = Buffer.from(
+const bar = Buffer.from(
   `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-    <text x="600" y="455" font-family="Arial, Helvetica, sans-serif" font-size="40" fill="#444" text-anchor="middle">${TAGLINE.replace("&", "&amp;")}</text>
     <rect x="0" y="600" width="1200" height="30" fill="${BRAND}"/>
   </svg>`,
 );
 await sharp({ create: { width: 1200, height: 630, channels: 3, background: BG } })
-  .composite([{ input: og, top: 170, left: Math.round((1200 - (await sharp(og).metadata()).width) / 2) }, { input: text, top: 0, left: 0 }])
+  .composite([{ input: og, top: Math.round((600 - (await sharp(og).metadata()).height) / 2), left: Math.round((1200 - (await sharp(og).metadata()).width) / 2) }, { input: bar, top: 0, left: 0 }])
   .jpeg({ quality: 88 })
   .toFile("public/og-image.jpg");
 
