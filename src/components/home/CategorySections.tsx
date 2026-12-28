@@ -192,7 +192,7 @@ export function PopularCategories() {
   if (tiles.length === 0) return null;
 
   return (
-    <section className="py-4 sm:py-6">
+    <section className="pb-4 pt-[11px] sm:py-6">
       <div className="container mx-auto px-3 sm:px-4">
         <SectionHeading title="Popular Categories" action={<ViewAllLink />} />
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-8 [&>*:nth-child(n+13)]:hidden lg:[&>*:nth-child(n+13)]:block">
