@@ -79,7 +79,8 @@ export function Footer() {
   const socials = (
     <ul className="flex flex-wrap gap-1 md:mt-3 md:gap-1.5">
       {socialItems.map(({ key, icon: Icon, url }) => (
-        <li key={key}>
+        // Phones have room for three beside the logo
+        <li key={key} className={key === "LinkedIn" || key === "Twitter" ? "max-md:hidden" : undefined}>
           <a
             href={url}
             target={url !== "#" ? "_blank" : undefined}
