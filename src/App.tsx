@@ -124,6 +124,7 @@ const App = () => (
               <Route path="/guides/bamboo-towels-benefits" element={<Navigate to="/guides/bamboo-vs-cotton-towels" replace />} />
               <Route path="/guides/bamboo-vs-cotton-towels" element={<BambooVsCottonGuide />} />
               <Route path="/privacy-policy" element={<PageContent pageKey="privacy_policy" title="Privacy Policy" description="How desivae collects, uses, stores, and protects your personal data — including cookies, order history, and marketing preferences." />} />
+              <Route path="/dpdp-policy" element={<PageContent pageKey="dpdp_policy" title="DPDP Policy" description="How desivae handles personal data under India's Digital Personal Data Protection Act, 2023: what we collect, why, your rights and how to contact us." />} />
               <Route path="/terms-of-service" element={<PageContent pageKey="terms_of_service" title="Terms of Service" description="The terms governing your use of desivae — accounts, orders, payments, cancellations, and acceptable use of the marketplace." />} />
               <Route path="/payment-terms" element={<PageContent pageKey="payment_terms" title="Payment Terms" description="Accepted payment methods, invoicing rules, taxes, and refund timing for retail and wholesale orders on desivae." />} />
               <Route path="/shipping-delivery" element={<PageContent pageKey="shipping_delivery" title="Shipping & Delivery" description="Shipping timelines, courier partners, delivery charges, and how desivae handles delayed or damaged shipments across India." />} />

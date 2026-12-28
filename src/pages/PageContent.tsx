@@ -181,9 +181,6 @@ export default function PageContent({ pageKey, title, description }: PageContent
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-display font-bold text-foreground tracking-tight">
               {title}
             </h1>
-            <p className="mt-1.5 text-xs md:text-sm text-muted-foreground">
-              Last updated {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-            </p>
           </div>
         </section>
 

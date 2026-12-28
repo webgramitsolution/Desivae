@@ -9,4 +9,4 @@
 - [About Us](/about-us): Brand story.
 - [Blog](/blog): Guides and stories.
 - [Help & FAQ](/help): Orders, shipping, payments, returns and support.
-- [Privacy Policy](/privacy-policy), [Terms](/terms-of-service), [Refunds](/payment-terms), [Shipping](/shipping-delivery).
+- [Privacy Policy](/privacy-policy), [DPDP Policy](/dpdp-policy), [Terms](/terms-of-service), [Refunds](/payment-terms), [Shipping](/shipping-delivery).

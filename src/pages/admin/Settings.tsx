@@ -89,6 +89,7 @@ export default function AdminSettings() {
   // CMS Pages
   const [pages, setPages] = useState({
     privacy_policy: "",
+    dpdp_policy: "",
     terms_of_service: "",
     payment_terms: "",
     shipping_delivery: "",
@@ -129,6 +130,7 @@ export default function AdminSettings() {
       supabase.from("site_settings").select("value").eq("key", "page_payment_terms").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "page_shipping_delivery").maybeSingle(),
       supabase.from("site_settings").select("value").eq("key", "shipping_settings").maybeSingle(),
+      supabase.from("site_settings").select("value").eq("key", "page_dpdp_policy").maybeSingle(),
     ]);
 
     // Ekart integration credentials live in a separate admin-only settings row
@@ -202,6 +204,7 @@ export default function AdminSettings() {
     // Load CMS pages
     setPages({
       privacy_policy: (pageResults[1]?.data?.value as any)?.content || "",
+      dpdp_policy: (pageResults[6]?.data?.value as any)?.content || "",
       terms_of_service: (pageResults[2]?.data?.value as any)?.content || "",
       payment_terms: (pageResults[3]?.data?.value as any)?.content || "",
       shipping_delivery: (pageResults[4]?.data?.value as any)?.content || "",
@@ -237,6 +240,7 @@ export default function AdminSettings() {
       supabase.from("site_settings").upsert({ key: "bottom_menu", value: { items: bottomMenuItems } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "announcement_bar", value: announcementSettings as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_privacy_policy", value: { content: pages.privacy_policy } as any }, { onConflict: "key" }),
+      supabase.from("site_settings").upsert({ key: "page_dpdp_policy", value: { content: pages.dpdp_policy } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_terms_of_service", value: { content: pages.terms_of_service } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_payment_terms", value: { content: pages.payment_terms } as any }, { onConflict: "key" }),
       supabase.from("site_settings").upsert({ key: "page_shipping_delivery", value: { content: pages.shipping_delivery } as any }, { onConflict: "key" }),
@@ -497,6 +501,7 @@ export default function AdminSettings() {
                 { key: "payment_terms", label: "Payment Terms", path: "/payment-terms" },
                 { key: "shipping_delivery", label: "Shipping & Delivery", path: "/shipping-delivery" },
                 { key: "privacy_policy", label: "Privacy Policy", path: "/privacy-policy" },
+                { key: "dpdp_policy", label: "DPDP Policy", path: "/dpdp-policy" },
                 { key: "terms_of_service", label: "Terms of Service", path: "/terms-of-service" },
               ].map((page, idx) => (
                 <div key={page.key}>

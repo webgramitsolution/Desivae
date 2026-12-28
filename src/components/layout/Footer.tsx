@@ -11,6 +11,7 @@ const ABOUT = "Authentic Indian products — food, fashion, beauty, home and poo
 
 const policyLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "DPDP Policy", href: "/dpdp-policy" },
   { label: "Terms and Conditions", href: "/terms-of-service" },
   { label: "Refund and Cancellation", href: "/payment-terms" },
   { label: "Shipping Policy", href: "/shipping-delivery" },

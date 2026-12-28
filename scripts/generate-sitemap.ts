@@ -23,6 +23,7 @@ const staticEntries: Entry[] = [
   { path: "/blog", changefreq: "weekly", priority: "0.7" },
   { path: "/guides/bamboo-vs-cotton-towels", changefreq: "monthly", priority: "0.7" },
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
+  { path: "/dpdp-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms-of-service", changefreq: "yearly", priority: "0.3" },
   { path: "/payment-terms", changefreq: "yearly", priority: "0.3" },
   { path: "/shipping-delivery", changefreq: "yearly", priority: "0.3" },
