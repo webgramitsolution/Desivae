@@ -7,43 +7,54 @@ export interface MenuCategory {
   name: string;
   slug: string;
   parent_id: string | null;
+  image_url: string | null;
+  banner_image: string | null;
+  description: string | null;
+  ribbon_label: string | null;
 }
 
 export type MenuNode = CategoryNode<MenuCategory>;
 
-// One fetch shared by the header bar, the mega menu, the mobile menu and the footer, so they always match.
-let cache: Promise<MenuNode[]> | null = null;
+// One download shared by the whole storefront: header, menus, footer, home page and category pages.
+let rows: Promise<MenuCategory[]> | null = null;
+let tree: Promise<MenuNode[]> | null = null;
 
-async function load(): Promise<MenuNode[]> {
-  const { data, error } = await supabase
-    .from("categories")
-    .select("id, name, slug, parent_id")
-    .eq("is_active", true)
-    .order("sort_order")
-    .order("created_at");
-  if (error) throw error;
-  return buildCategoryTree(data ?? []);
+/** Every active category in admin order. index.html starts this same request early: keep the two in step. */
+export function loadCategories(): Promise<MenuCategory[]> {
+  rows ??= Promise.resolve(
+    supabase
+      .from("categories")
+      .select("id,name,slug,parent_id,image_url,banner_image,description,ribbon_label")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+  ).then(({ data, error }) => {
+    if (error) throw error;
+    return (data ?? []) as unknown as MenuCategory[];
+  }).catch((err) => {
+    refreshMenuCategories(); // let the next mount retry
+    console.error("Categories fetch failed:", err);
+    return [];
+  });
+  return rows;
 }
 
 /** Drop the shared list so the next mount reloads it (called after admin category changes). */
 export function refreshMenuCategories() {
-  cache = null;
+  rows = null;
+  tree = null;
 }
 
 /** Active store categories from Admin → Categories, nested: main category → sub-category → group. */
 export function useMenuCategories() {
-  const [tree, setTree] = useState<MenuNode[]>([]);
+  const [list, setList] = useState<MenuNode[]>([]);
   useEffect(() => {
     let alive = true;
-    cache ??= load().catch((err) => {
-      cache = null; // let the next mount retry
-      console.error("Menu categories fetch failed:", err);
-      return [];
-    });
-    cache.then((list) => alive && setTree(list));
+    tree ??= loadCategories().then(buildCategoryTree);
+    tree.then((t) => alive && setList(t));
     return () => {
       alive = false;
     };
   }, []);
-  return tree;
+  return list;
 }

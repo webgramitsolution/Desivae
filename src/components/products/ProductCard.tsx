@@ -5,7 +5,8 @@ import { Star, Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { usePrice } from "@/contexts/DeliveryLocationContext";
 import { SignedImage } from "@/components/common/SignedImage";
-import { supabase } from "@/integrations/supabase/client";
+import { reviewStatsFor, variationsFor } from "@/lib/cardData";
+import { sizedImage } from "@/lib/imageSize";
 import { WishlistButton } from "@/components/products/WishlistButton";
 
 
@@ -16,10 +17,6 @@ const SELECT_ARROW = {
   backgroundSize: "10px 10px",
   backgroundPosition: "calc(100% - 10px) 50%",
 } as const;
-
-// Shopify CDN photos are full size; ask for a card-sized copy
-const cardImage = (src: string) =>
-  src.startsWith("https://cdn.shopify.com/") ? `${src}${src.includes("?") ? "&" : "?"}width=600` : src;
 
 interface ProductCardProps {
   product: {
@@ -67,34 +64,18 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
 
   useEffect(() => {
     let cancelled = false;
-    // Use the explicit public RPC wrapper we created
-    supabase
-      .rpc("get_product_review_stats", { _product_id: product.id })
-      .then(({ data }) => {
-        if (cancelled) return;
-        const row: any = Array.isArray(data) ? data[0] : data;
-        const count = Number(row?.review_count ?? 0);
-        if (count === 0) {
-          setReviewStats({ avg: 0, count: 0 });
-        } else {
-          setReviewStats({ avg: Number(row.avg_rating), count });
-        }
-      });
+    reviewStatsFor(product.id).then((s) => { if (!cancelled) setReviewStats(s); });
     return () => { cancelled = true; };
   }, [product.id]);
 
   useEffect(() => {
     if (!product.has_variations) return;
     let cancelled = false;
-    supabase
-      .from("product_variations")
-      .select("id, size, guest_price, retail_price, regular_price")
-      .eq("product_id", product.id)
-      .eq("is_active", true)
-      .then(({ data }) => {
-        if (cancelled || !data) return;
-        const rows = (data as any[])
-          .filter((v) => v.size && v.size.trim())
+    variationsFor(product.id)
+      .then((data) => {
+        if (cancelled) return;
+        const rows = data
+          .filter((v) => v.size?.trim())
           .map((v) => ({
             id: v.id,
             size: v.size as string,
@@ -155,7 +136,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.3, delay: index * 0.03 }}
+      transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.03 }}
       className={`h-full min-w-0 rounded-lg border border-border bg-white p-2 transition-shadow hover:shadow-md sm:p-3 ${className}`}
     >
       <div className="flex h-full min-w-0 flex-col bg-white">
@@ -171,7 +152,7 @@ export function ProductCard({ product, index = 0, className = "", badge }: Produ
             <SignedImage
               key={i}
               loading="lazy"
-              src={cardImage(src)}
+              src={sizedImage(src)}
               alt={product.name}
               className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${i === imgIdx ? "opacity-100" : "opacity-0"}`}
             />

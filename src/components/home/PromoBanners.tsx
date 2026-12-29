@@ -2,6 +2,8 @@
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SignedImage } from "@/components/common/SignedImage";
+import { loadCategories } from "@/hooks/useMenuCategories";
+import { sizedImage } from "@/lib/imageSize";
 
 const isExternalHref = (href: string) => /^(https?:)?\/\//i.test(href) || /^(mailto:|tel:|whatsapp:)/i.test(href);
 
@@ -64,7 +66,7 @@ export function CategoryCircle({ name, label, imageUrl, eager = false }: { name:
     <div className="relative aspect-square transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
       <div className="h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#b58d5b] bg-white shadow-[0_2px_8px_rgb(38_56_47/0.12)]">
         <SignedImage
-          src={imageUrl}
+          src={sizedImage(imageUrl, 400)}
           alt={name}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
@@ -86,25 +88,15 @@ export const PromoBanners = ({ onFetchStatus }: PromoBannersProps) => {
   useEffect(() => {
     (async () => {
       onFetchStatus?.("loading");
-      const [categoryResult, shopAllResult] = await Promise.all([
-        supabase
-          .from("categories")
-          .select("id, name, slug, image_url, ribbon_label")
-          .eq("is_active", true)
-          .is("parent_id", null)
-          .order("sort_order", { ascending: true })
-          .order("created_at"),
+      const [allRows, shopAllResult] = await Promise.all([
+        loadCategories(),
         supabase
           .from("site_settings")
           .select("value")
           .eq("key", "shop_all_category")
           .maybeSingle(),
       ]);
-      if (categoryResult.error) {
-        onFetchStatus?.("error");
-        return;
-      }
-      const rows = ((categoryResult.data || []) as HomeCategory[]);
+      const rows: HomeCategory[] = allRows.filter((c) => !c.parent_id);
       // Only real categories (every active one from Admin → Categories); nothing to show without them.
       if (rows.length === 0) {
         setCategories([]);

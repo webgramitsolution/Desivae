@@ -14,7 +14,36 @@
     <meta name="google-site-verification" content="DxL6e9iNtV4GZZ_9rdmWzDFyTaFdvZ8Emr2EEHXWpZk" />
     <meta name="google-site-verification" content="PPPudmjxwXf6kEW77UmHbyeTx6VGflwSQboPbiBEekU" />
 
+    <!-- Perf: ask for the categories and hero before the app's JavaScript has loaded (picked up in src/lib/publicFetch.ts).
+         The addresses must match the queries in useMenuCategories.ts and HeroSection.tsx; if not, the app just asks again. -->
+    <script>
+      (function () {
+        if (/^\/admin/.test(location.pathname)) return;
+        var base = "%VITE_SUPABASE_URL%/rest/v1/", early = (window.__early = {});
+        function get(q) {
+          var p = fetch(base + q);
+          p.catch(function () {});
+          return (early[base + q] = p);
+        }
+        get("categories?select=id,name,slug,parent_id,image_url,banner_image,description,ribbon_label&is_active=eq.true&order=sort_order.asc,created_at.asc");
+        if (location.pathname !== "/") return;
+        get("promo_banners?select=*&is_active=eq.true&order=sort_order.asc,created_at.asc");
+        get("hero_slides?select=*&is_active=eq.true&order=sort_order.asc,created_at.asc")
+          .then(function (r) { return r.clone().json(); })
+          .then(function (slides) {
+            var phone = matchMedia("(max-width: 767px)").matches && slides.every(function (s) { return s.mobile_image_url; });
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.fetchPriority = "high";
+            link.href = phone ? slides[0].mobile_image_url : slides[0].image_url;
+            document.head.appendChild(link);
+          })
+          .catch(function () {});
+      })();
+    </script>
     <!-- Perf: preconnect to backend + preload logo (visible on every page) -->
+    <link rel="preconnect" href="https://api.desivae.com">
     <link rel="preconnect" href="https://api.desivae.com" crossorigin>
     <link rel="dns-prefetch" href="https://api.desivae.com">
     <link rel="preload" as="image" fetchpriority="high" type="image/webp" href="/cdn/desivae-logo-clear.webp">

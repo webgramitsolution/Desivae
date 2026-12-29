@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { loadCategories } from "@/hooks/useMenuCategories";
 
 const iconMap: Record<string, any> = {
   Home,
@@ -61,11 +62,7 @@ export function BottomNavigation() {
   useEffect(() => {
     Promise.all([
       supabase.from("site_settings").select("value").eq("key", "bottom_menu").maybeSingle(),
-      supabase
-        .from("categories")
-        .select("id, name, slug, parent_id")
-        .eq("is_active", true)
-        .not("parent_id", "is", null),
+      loadCategories(),
     ]).then(([menuRes, catsRes]) => {
       if (menuRes.data?.value) {
         const value = menuRes.data.value as { items?: BottomMenuItem[] };
@@ -75,9 +72,7 @@ export function BottomNavigation() {
         }
       }
 
-      if (catsRes.data) {
-        setSubCategories(catsRes.data as SubCategory[]);
-      }
+      setSubCategories(catsRes.filter((c): c is typeof c & SubCategory => !!c.parent_id));
     });
   }, []);
 

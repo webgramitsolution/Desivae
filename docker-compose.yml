@@ -48,7 +48,7 @@ services:
         }
         (site) {
           root * /srv
-          encode gzip
+          encode zstd gzip
           header {
             Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
             X-Content-Type-Options nosniff
@@ -62,6 +62,8 @@ services:
             -Server
           }
           header /assets/* Cache-Control "public, max-age=31536000, immutable"
+          # pictures keep their file name when replaced, so browsers may reuse them for a week, not forever
+          header /cdn/* Cache-Control "public, max-age=604800"
           # pages must be re-checked every visit, or browsers keep showing the previous deploy
           @pages not path /assets/* /cdn/*
           header @pages Cache-Control "no-cache"

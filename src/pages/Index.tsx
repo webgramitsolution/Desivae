@@ -12,6 +12,7 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { BlogSection } from "@/components/home/BlogSection";
 
 
+import { NearViewport } from "@/components/common/NearViewport";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { ResponsiveDebug } from "@/components/debug/ResponsiveDebug";
 
@@ -54,12 +55,14 @@ const Index = () => {
         <TaggedProductSection title="Bestsellers" tags={BESTSELLER_TAGS} badge="Best Seller" />
         <OffersDeals />
         <TaggedProductSection title="New Arrivals" />
+        <NearViewport>
         <TaggedProductSection title="Mega Saver Packs" tag="mega saver packs" />
         <CategorySections />
         <TopBrands />
         <TaggedProductSection title="Featured Products" tag="featured" />
         <TestimonialsSection />
         <BlogSection />
+        </NearViewport>
         {/* '''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''
                                         
                                             

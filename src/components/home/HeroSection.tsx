@@ -50,12 +50,19 @@ interface HeroSectionProps {
   onFetchStatus?: (section: string, failed: boolean) => void;
 }
 
+// The last hero this browser saw is shown at once; the current one replaces it when it arrives.
+const CACHE_KEY = "desivae_hero";
+const readCache = (): { slides: HeroSlide[]; banners: PromoBanner[] } | null => {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null"); } catch { return null; }
+};
+
 export function HeroSection({ onFetchStatus }: HeroSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
-  const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(fallbackBanners);
+  const [cached] = useState(readCache);
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(cached?.slides ?? []);
+  const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(cached?.banners ?? fallbackBanners);
   const [showPromoBanners, setShowPromoBanners] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(!!cached?.slides?.length);
   const [slider, setSlider] = useState({ autoplay: true, interval: 2800, loop: true });
 
   useEffect(() => {
@@ -64,18 +71,18 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
     const fetchData = async () => {
       for (let attempt = 1; attempt <= 3; attempt += 1) {
         try {
-          const [slidesRes, bannersRes, settingsRes] = await Promise.all([
+          const [slidesRes, bannersRes] = await Promise.all([
             supabase.from("hero_slides").select("*").eq("is_active", true).order("sort_order").order("created_at"),
-            supabase.from("promo_banners").select("*").order("sort_order").order("created_at"),
-            supabase.from("site_settings").select("value").eq("key", "homepage").maybeSingle(),
+            supabase.from("promo_banners").select("*").eq("is_active", true).order("sort_order").order("created_at"),
           ]);
 
           if (!isMounted) return;
 
-          if (slidesRes.data && slidesRes.data.length > 0) {
-            setHeroSlides(slidesRes.data as HeroSlide[]);
+          if (slidesRes.data) setHeroSlides(slidesRes.data as HeroSlide[]);
+          if (slidesRes.data && bannersRes.data) {
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ slides: slidesRes.data, banners: bannersRes.data.slice(0, 1) })); } catch { /* storage blocked */ }
           }
-          if (bannersRes.data && bannersRes.data.length > 0) {
+          if (bannersRes.data) {
             const fetched = bannersRes.data as PromoBanner[];
             const fallbackFill = fallbackBanners.filter((fallback) => !fetched.some((banner) => banner.title.toLowerCase() === fallback.title.toLowerCase()));
             setPromoBanners([...fetched, ...fallbackFill].slice(0, 5));
@@ -83,7 +90,7 @@ export function HeroSection({ onFetchStatus }: HeroSectionProps) {
           setShowPromoBanners(true);
           setLoaded(true);
 
-          const hasErrors = !!(slidesRes.error || bannersRes.error || settingsRes.error);
+          const hasErrors = !!(slidesRes.error || bannersRes.error);
           onFetchStatus?.("hero", hasErrors);
           if (!hasErrors) break;
 

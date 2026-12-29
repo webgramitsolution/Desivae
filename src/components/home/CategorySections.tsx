@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { inCategory } from "@/lib/categoryTree";
+import { loadCategories } from "@/hooks/useMenuCategories";
+import { sizedImage } from "@/lib/imageSize";
 import { ProductCard } from "@/components/products/ProductCard";
 import { SignedImage } from "@/components/common/SignedImage";
 import { ProductRail, RAIL_CARD } from "@/components/common/ProductRail";
@@ -32,7 +34,7 @@ function CategoryTile({ category }: { category: Category }) {
       <div className="aspect-square overflow-hidden rounded-md bg-white">
         {category.image_url && (
           <SignedImage
-            src={category.image_url}
+            src={sizedImage(category.image_url, 400)}
             alt={category.name}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -90,7 +92,7 @@ function CategorySection({ category, subs, brands }: { category: Category; subs:
                     <Link key={b.id} to={`/products?brand=${b.id}`} className="group w-16 shrink-0 text-center sm:w-20 lg:w-auto lg:min-w-0 lg:max-w-32 lg:flex-1">
                       <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full border border-border bg-white">
                         {b.logo_url ? (
-                          <SignedImage src={b.logo_url} alt={b.name} loading="lazy" className="h-full w-full object-contain" />
+                          <SignedImage src={sizedImage(b.logo_url, 300)} alt={b.name} loading="lazy" className="h-full w-full object-contain" />
                         ) : (
                           <span className="text-lg font-semibold text-muted-foreground">{b.name.charAt(0)}</span>
                         )}
@@ -129,16 +131,11 @@ export function CategorySections() {
   useEffect(() => {
     let mounted = true;
     Promise.all([
-      supabase
-        .from("categories")
-        .select("id, name, slug, image_url, parent_id")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .order("created_at"),
+      loadCategories(),
       supabase.from("brands").select("id, name, logo_url").eq("is_active", true),
     ]).then(([cats, brs]) => {
       if (!mounted) return;
-      setCategories((cats.data as Category[] | null) || []);
+      setCategories(cats);
       setBrands(new Map(((brs.data as Brand[] | null) || []).map((b) => [b.id, b])));
     });
     return () => {
@@ -172,18 +169,12 @@ export function PopularCategories() {
 
   useEffect(() => {
     let mounted = true;
-    supabase
-      .from("categories")
-      .select("id, name, slug, image_url, parent_id")
-      .eq("is_active", true)
-      .not("image_url", "is", null)
-      .order("sort_order", { ascending: true })
-      .then(({ data }) => {
-        if (!mounted) return;
-        const rows = (data as Category[] | null) || [];
-        const subs = rows.filter((c) => c.parent_id);
-        setTiles((subs.length ? subs : rows).slice(0, 16));
-      });
+    loadCategories().then((all) => {
+      if (!mounted) return;
+      const rows = all.filter((c) => c.image_url);
+      const subs = rows.filter((c) => c.parent_id);
+      setTiles((subs.length ? subs : rows).slice(0, 16));
+    });
     return () => {
       mounted = false;
     };
@@ -240,7 +231,7 @@ export function TopBrands() {
               className="overflow-hidden rounded-lg bg-white pb-2 text-center transition-shadow hover:shadow-md"
             >
               {b.logo_url && (
-                <SignedImage src={b.logo_url} alt="" loading="lazy" className="mx-auto h-20 w-full object-contain" />
+                <SignedImage src={sizedImage(b.logo_url, 300)} alt="" loading="lazy" className="mx-auto h-20 w-full object-contain" />
               )}
               <p className="mt-1 truncate px-2 text-xs text-foreground">{b.name}</p>
             </Link>

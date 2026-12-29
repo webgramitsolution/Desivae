@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo } from "react";
+﻿import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CategoryCircle } from "@/components/home/PromoBanners";
@@ -15,9 +15,12 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { inCategory } from "@/lib/categoryTree";
+import { loadCategories } from "@/hooks/useMenuCategories";
 import { useAuth } from "@/contexts/AuthContext";
 import { SEOHead, SchemaGenerators } from "@/components/SEOHead";
 import { SignedImage } from "@/components/common/SignedImage";
+
+const PAGE = 24; // cards added each time the visitor nears the end of the list
 
 interface Product {
   id: string;
@@ -172,7 +175,10 @@ export default function Products() {
   const brandId = searchParams.get("brand");
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [categoriesReady, setCategoriesReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [visible, setVisible] = useState(PAGE);
+  const moreRef = useRef<HTMLDivElement>(null);
   const [categoryBanner, setCategoryBanner] = useState<{ id: string; name: string; banner_image: string | null; description: string | null; artSlug: string } | null>(null);
   const [subCategories, setSubCategories] = useState<Category[]>([]);
 
@@ -244,24 +250,21 @@ export default function Products() {
   };
 
   useEffect(() => {
-    const fetchCategories = async () => {
-      const { data } = await supabase
-        .from("categories")
-        .select("id, name, slug, banner_image, image_url, description, parent_id")
-        .eq("is_active", true)
-        .order("sort_order");
-
-      if (data) {
-        setAllCategories(data);
-        setCategories(data.filter((c) => !c.parent_id));
-      }
+    let alive = true;
+    loadCategories().then((data) => {
+      if (!alive) return;
+      setAllCategories(data);
+      setCategories(data.filter((c) => !c.parent_id));
+      setCategoriesReady(true);
+    });
+    return () => {
+      alive = false;
     };
-    fetchCategories();
   }, []);
 
   // Fetch category banner and sub-categories when a category is selected
   useEffect(() => {
-    const fetchCategoryDetails = async () => {
+    const showCategoryDetails = () => {
       if (!selectedCategory || allCategories.length === 0) {
         setCategoryBanner(null);
         setSubCategories([]);
@@ -278,22 +281,18 @@ export default function Products() {
           artSlug: topCategory(allCategories, match).slug,
         });
 
-        const { data: subCats } = await supabase
-          .from("categories")
-          .select("id, name, slug, image_url")
-          .eq("parent_id", match.id)
-          .eq("is_active", true)
-          .order("sort_order");
-        setSubCategories((subCats || []) as any);
+        setSubCategories(allCategories.filter((c) => c.parent_id === match.id));
       } else {
         setCategoryBanner(null);
         setSubCategories([]);
       }
     };
-    fetchCategoryDetails();
+    showCategoryDetails();
   }, [selectedCategory, allCategories]);
 
   useEffect(() => {
+    // A category page needs the category list first; without it this would load the whole shop
+    if (selectedCategory && !categoriesReady) return;
     let alive = true; // a slower answer for the previous category must not replace this one
     const fetchProducts = async () => {
       setIsLoading(true);
@@ -350,7 +349,19 @@ export default function Products() {
     return () => {
       alive = false;
     };
-  }, [selectedCategory, searchQuery, allCategories, brandId]);
+  // The category list only matters when a category is open, so "all products" loads once
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory, searchQuery, brandId, selectedCategory ? allCategories : null]);
+
+  useEffect(() => setVisible(PAGE), [products, sortBy]);
+
+  const hasMore = !isLoading && visible < products.length;
+  useEffect(() => {
+    if (!hasMore || !moreRef.current) return;
+    const seen = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setVisible((n) => n + PAGE), { rootMargin: "1000px 0px" });
+    seen.observe(moreRef.current);
+    return () => seen.disconnect();
+  }, [hasMore, visible]);
 
   // Sort products
   const sortedProducts = [...products].sort((a, b) => {
@@ -571,9 +582,10 @@ export default function Products() {
                 </div>
               ) : (
                 <div className={`grid gap-2 sm:gap-3 min-w-0 ${viewMode === "grid" ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4" : "grid-cols-1"}`}>
-                  {sortedProducts.map((product, index) => (
-                    <ProductCard key={product.id} product={product} index={index} />
+                  {sortedProducts.slice(0, visible).map((product, index) => (
+                    <ProductCard key={product.id} product={product} index={index % PAGE} />
                   ))}
+                  {hasMore && <div ref={moreRef} className="col-span-full h-px" aria-hidden="true" />}
                 </div>
               )}
             </div>

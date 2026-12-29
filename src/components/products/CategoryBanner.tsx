@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Baby, BookOpen, Cookie, Flame, Lamp, Leaf, PawPrint, Shirt, ShoppingBag, Sofa, Sparkles, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { sizedImage } from "@/lib/imageSize";
 import { SignedImage } from "@/components/common/SignedImage";
 import { usePrice } from "@/contexts/DeliveryLocationContext";
 
@@ -61,8 +62,6 @@ const TILE = "relative aspect-square shrink-0 overflow-hidden rounded-xl bg-whit
 const TILE_STYLE = ["z-[2] h-[80%]", "z-[1] -mr-6 hidden h-[58%] -rotate-6 lg:block", "z-[1] -ml-6 hidden h-[58%] rotate-6 sm:block"];
 const TILE_ORDER = [1, 0, 2];
 
-// Shopify serves any width; ask for a sharp but light copy
-const sized = (url: string) => (/cdn\.shopify\.com/.test(url) ? `${url}${url.includes("?") ? "&" : "?"}width=700` : url);
 
 /** Home-slider style banner for category pages: headline and offer on the left, real product photos on the right. */
 export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSlide[]; couponCategoryId: string | null }) {
@@ -90,7 +89,7 @@ export function CategoryBanner({ slides, couponCategoryId }: { slides: BannerSli
             s.key,
             ((data as unknown as { name: string; images: string[] | null; guest_price: number; regular_price: number }[] | null) || [])
               .filter((p) => p.images?.[0])
-              .map((p) => ({ name: p.name, image: sized(p.images![0]!), price: Number(p.guest_price), regular: Number(p.regular_price) })),
+              .map((p) => ({ name: p.name, image: sizedImage(p.images![0]!, 700), price: Number(p.guest_price), regular: Number(p.regular_price) })),
           ] as const),
       ),
     ).then((rows) => {
