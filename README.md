@@ -31,7 +31,7 @@ Docker Manager project `backend` runs `deploy/backend.yml`: Postgres, auth, REST
 
 - **Database changes:** add a new numbered file to `supabase/vps-migrations/` (e.g. `002_add_x.sql`) and push to `main`. It is applied once, within about two minutes. Never edit a file that has already been applied.
 - **Admins:** emails listed in `ADMIN_EMAIL` (comma-separated) become admin when they sign up, or within a minute if they already have an account. Admins can also grant roles under Admin > Roles.
-- **Order e-mails** (confirmed, cancelled, delivered): set `SMTP_USER` and `SMTP_PASS` in the `backend` project's environment (never in the repo's `.env`, which is public). `SMTP_HOST` defaults to `smtp.hostinger.com`, port 465.
+- **Order e-mails** (customer: confirmed, cancelled, delivered; store: new and cancelled orders, sent to the `SMTP_USER` mailbox): set `SMTP_USER` and `SMTP_PASS` in the `backend` project's environment (never in the repo's `.env`, which is public). `SMTP_HOST` defaults to `smtp.hostinger.com`, port 465.
 - **Images** uploaded in the admin are stored on the VPS (`product-images` bucket).
 - **Not set up yet:** live updates (Realtime: chat and order lists refresh on reload), Stripe keys and Ekart courier keys.
 

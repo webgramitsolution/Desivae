@@ -18,6 +18,16 @@ describe("orderEmail", () => {
     expect(text).toContain("Discount: -$4.00 USD");
     expect(text).not.toContain("Tax");
   });
+  it("tells the store who ordered, without the customer greeting", () => {
+    const { subject, html, text } = orderEmail("admin_confirmed", { ...order, payment_status: "cod" }, "<i>@x.com");
+    expect(subject).toBe("New order - DV1001");
+    expect(text).toContain("cash on delivery");
+    expect(text).toContain("/admin/orders");
+    expect(text).not.toContain("Hi ");
+    expect(html).toContain("&lt;i&gt;@x.com");
+    expect(html).toContain("1 Main St");
+    expect(orderEmail("admin_cancelled", order).html).not.toContain("1 Main St");
+  });
   it("mentions a refund only when a paid order is cancelled", () => {
     expect(orderEmail("cancelled", order).text).toContain("refund");
     expect(orderEmail("cancelled", { ...order, payment_status: "cod" }).text).not.toContain("refund");

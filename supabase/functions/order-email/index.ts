@@ -54,9 +54,16 @@ Deno.serve(async () => {
       const order = row.orders as any;
       // the account's own address, not the profile row, which the customer can edit
       const { data: account } = await admin.auth.admin.getUserById(order.user_id);
-      const to = account?.user?.email;
-      if (!to) throw new Error("No account e-mail");
-      await mailer.sendMail({ from: { name: "Desivae", address: user }, to, ...orderEmail(row.kind, order) });
+      const customer = account?.user?.email;
+      const forAdmin = row.kind.startsWith("admin_");
+      if (!customer && !forAdmin) throw new Error("No account e-mail");
+      // the store's notice goes to the mailbox that sends the e-mails; a reply to it goes to the customer
+      await mailer.sendMail({
+        from: { name: "Desivae", address: user },
+        to: forAdmin ? user : customer,
+        ...(forAdmin && customer ? { replyTo: customer } : {}),
+        ...orderEmail(row.kind, order, customer),
+      });
       await admin.from("order_emails").update({ sent_at: new Date().toISOString(), last_error: null }).eq("id", row.id);
       sent++;
     } catch (e) {
